@@ -48,6 +48,7 @@
 		F77098912F0E3C6B00E7D164 /* KeyShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098902F0E3C6200E7D164 /* KeyShortcut.swift */; };
 		F77098932F0E411500E7D164 /* FileSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098922F0E411200E7D164 /* FileSystem.swift */; };
 		F77098952F0E427800E7D164 /* FileOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098942F0E427700E7D164 /* FileOperation.swift */; };
+		D6AA12345678900100000002 /* FileDeletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6AA12345678900100000001 /* FileDeletion.swift */; };
 		F77098972F0E436800E7D164 /* LargeImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098962F0E436600E7D164 /* LargeImage.swift */; };
 		F77098992F0E43E000E7D164 /* LayoutManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098982F0E43DF00E7D164 /* LayoutManagement.swift */; };
 		F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7790ECB2BA5CA9200406D35 /* WindowController.swift */; };
@@ -170,6 +171,7 @@
 		F77098902F0E3C6200E7D164 /* KeyShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyShortcut.swift; sourceTree = "<group>"; };
 		F77098922F0E411200E7D164 /* FileSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystem.swift; sourceTree = "<group>"; };
 		F77098942F0E427700E7D164 /* FileOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileOperation.swift; sourceTree = "<group>"; };
+		D6AA12345678900100000001 /* FileDeletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDeletion.swift; sourceTree = "<group>"; };
 		F77098962F0E436600E7D164 /* LargeImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImage.swift; sourceTree = "<group>"; };
 		F77098982F0E43DF00E7D164 /* LayoutManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutManagement.swift; sourceTree = "<group>"; };
 		F7790ECB2BA5CA9200406D35 /* WindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowController.swift; sourceTree = "<group>"; };
@@ -307,6 +309,7 @@
 				F74D554F2F0E467400C9AB85 /* DirTree.swift */,
 				F74D555B2F0E500C00C9AB85 /* EventHandler.swift */,
 				F77098942F0E427700E7D164 /* FileOperation.swift */,
+				D6AA12345678900100000001 /* FileDeletion.swift */,
 				F77098922F0E411200E7D164 /* FileSystem.swift */,
 				F77098902F0E3C6200E7D164 /* KeyShortcut.swift */,
 				F77098962F0E436600E7D164 /* LargeImage.swift */,
@@ -520,6 +523,7 @@
 				F7FAE1012F6BA00000FAE101 /* FileInfoWindow.swift in Sources */,
 				F7A075542BA1D716009C47A6 /* AppDelegate.swift in Sources */,
 				F77098952F0E427800E7D164 /* FileOperation.swift in Sources */,
+				D6AA12345678900100000002 /* FileDeletion.swift in Sources */,
 				F74636552C5237720086E920 /* ActionsSettingsViewController.swift in Sources */,
 				F73865E22C37C0A300837FE4 /* Enum.swift in Sources */,
 				F73865E02C37C06C00837FE4 /* DataModel.swift in Sources */,

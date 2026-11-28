@@ -83,6 +83,20 @@ class CustomCollectionViewManager: NSObject, NSCollectionViewDataSource, NSColle
         return DEFAULT_SIZE
     }
     
+    /// All three layouts prepare attributes in display order. Traverse the B-tree
+    /// once, under one lock, instead of performing a lookup for every item.
+    func layoutSizes(count: Int) -> [NSSize] {
+        fileDB.lock()
+        defer { fileDB.unlock() }
+        var sizes = [NSSize]()
+        sizes.reserveCapacity(count)
+        if let files = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files {
+            for (_, file) in files.prefix(count) { sizes.append(file.thumbSize ?? DEFAULT_SIZE) }
+        }
+        if sizes.count < count { sizes.append(contentsOf: repeatElement(DEFAULT_SIZE, count: count - sizes.count)) }
+        return sizes
+    }
+
     func collectionView(_ collectionView: NSCollectionView, pasteboardWriterForItemAt indexPath: IndexPath) -> NSPasteboardWriting? {
         fileDB.lock()
         defer{fileDB.unlock()}

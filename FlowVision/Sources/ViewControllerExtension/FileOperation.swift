@@ -7,6 +7,7 @@ import Foundation
 import Cocoa
 import AVFoundation
 import DiskArbitration
+import os.signpost
 
 extension ViewController {
     
@@ -939,166 +940,133 @@ extension ViewController {
         publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
     }
     
-    func handleDelete(fileUrls: [URL] = [], isShowPrompt: Bool = true) -> Bool {
-        var urls = fileUrls
-        if urls.count == 0 {
-            urls = publicVar.selectedUrls()
-        }
-        guard urls.count != 0 else {return false}
-        
-        fileDB.lock()
-        let curFolder = fileDB.curFolder
-        fileDB.unlock()
-        
-        let ifHasPermission = requestAppleEventsPermission()
-        let isShiftPressed = isShiftKeyPressed()
-        
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Delete", comment: "删除")
-        if isShiftPressed {
-            alert.informativeText = NSLocalizedString("ask-to-delete-shift", comment: "你确定要将这些文件永久删除吗？此操作无法撤销。")
-        }else if VolumeManager.shared.isExternalVolume(urls.first!) {
-            alert.informativeText = NSLocalizedString("ask-to-delete-external", comment: "此目录不支持移动到废纸篓。将立即删除这些项目，此操作无法撤销。")
-        }else{
-            if ifHasPermission{
-                alert.informativeText = NSLocalizedString("ask-to-delete", comment: "你确定要将这些文件移动到废纸篓吗？")
-            }else{
-                alert.informativeText = NSLocalizedString("ask-to-delete-nopermission", comment: "你确定要将这些文件移动到废纸篓吗？(无权限)")
-            }
-        }
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: NSLocalizedString("Delete", comment: "删除"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
-        // 设置系统警告图标
-        // Set system warning icon
-        alert.icon = NSImage(named: NSImage.cautionName)
+    // All reservations are owned by the main queue, across windows and confirmation sheets.
+    private static var pendingDeletionPaths = Set<String>()
+    private static var preparingDeleteSheets = Set<ObjectIdentifier>()
 
-        var response: NSApplication.ModalResponse = .alertFirstButtonReturn
-        if isShowPrompt || !ifHasPermission || VolumeManager.shared.isExternalVolume(urls.first!) {
-            let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-            publicVar.isKeyEventEnabled=false
-            response = alert.runModal()
-            publicVar.isKeyEventEnabled=StoreIsKeyEventEnabled
+    func handleDelete(fileUrls: [URL] = [], isShowPrompt: Bool = true,
+                      mode: FileDeletion.Mode = .trash, completion: ((Set<URL>) -> Void)? = nil) {
+        guard let window = view.window, window.attachedSheet == nil,
+              !Self.preparingDeleteSheets.contains(ObjectIdentifier(window)) else {
+            completion?([])
+            return
         }
-
-        // 在文件操作期间抑制文件系统监控触发的刷新，操作完成后主动刷新
-        // Suppress FS watcher refreshes during file operations, refresh explicitly after completion
-        publicVar.isInFileOperation = true
-        defer {
-            publicVar.isInFileOperation = false
+        let trace = OSSignpostID(log: deleteLog)
+        os_signpost(.begin, log: deleteLog, name: "Delete.Total", signpostID: trace)
+        os_signpost(.begin, log: deleteLog, name: "Delete.Selection", signpostID: trace)
+        func requestedURLs() -> [URL] {
+            if !fileUrls.isEmpty { return fileUrls }
+            if publicVar.isInLargeView, let current = URL(string: largeImageView.file.path) { return [current] }
+            return publicVar.selectedUrls()
         }
-
-        if response == .alertFirstButtonReturn {
-            // 用户确认删除
-            // User confirmed deletion
-            let fileManager = FileManager.default
-            var urlsToDelete = [URL]()
-            
-            for url in urls {
-                if fileManager.fileExists(atPath: url.path) {
-                    urlsToDelete.append(url)
-                } else {
-                    log("File does not exist: \(url.path)")
-                }
+        let selected = requestedURLs()
+        let urls = FileDeletion.availableItems(selected, pending: Self.pendingDeletionPaths)
+        os_signpost(.end, log: deleteLog, name: "Delete.Selection", signpostID: trace,
+                    "requested=%{public}d", selected.count)
+        guard !urls.isEmpty else {
+            os_signpost(.end, log: deleteLog, name: "Delete.Total", signpostID: trace)
+            completion?([])
+            return
+        }
+        let reserved = Set(urls.map(\.path))
+        Self.pendingDeletionPaths.formUnion(reserved)
+        let finishConfirmation = { (approved: Bool, selection: FileDeletion.SelectionSnapshot?) in
+            os_signpost(.end, log: deleteLog, name: "Delete.Confirmation", signpostID: trace)
+            guard approved else {
+                Self.pendingDeletionPaths.subtract(reserved)
+                os_signpost(.end, log: deleteLog, name: "Delete.Total", signpostID: trace)
+                completion?([])
+                return
             }
-            
-            // 记录操作到日志
-            // Record operation to log
-            var sourceFiles = urlsToDelete.map { url -> String in
-                return url.lastPathComponent
-            }
-            
-            let sourceFilesStr: String
-            if sourceFiles.count > 3 {
-                sourceFilesStr = sourceFiles[0...2].joined(separator: ", ") + "..."
-            } else {
-                sourceFilesStr = sourceFiles.joined(separator: ", ")
-            }
-            
-            let operationLog = "[Delete] \(sourceFilesStr)"
-            globalVar.operationLogs.append(operationLog)
-            
-            if !urlsToDelete.isEmpty {
-                // 永久删除
-                // Permanently delete
-                if isShiftPressed {
-                    for url in urlsToDelete {
-                        try? fileManager.removeItem(at: url)
-                    }
-                // 删除到回收站
-                // Delete to trash
-                } else {
-                    var appleScriptURLs = ""
-                    for url in urlsToDelete {
-                        let escapedPath = url.path
-                            .replacingOccurrences(of: "\\", with: "\\\\")
-                            .replacingOccurrences(of: "\"", with: "\\\"")
-                            //.replacingOccurrences(of: "\n", with: "\\n")
-                            //.replacingOccurrences(of: "\r", with: "\\r")
-                        appleScriptURLs += "\"\(escapedPath)\" as POSIX file, "
-                    }
-                    
-                    // Remove the trailing comma and space
-                    if appleScriptURLs.hasSuffix(", ") {
-                        appleScriptURLs = String(appleScriptURLs.dropLast(2))
-                    }
-                    
-                    let script = """
-                            tell application "Finder"
-                                move { \(appleScriptURLs) } to trash
-                            end tell
-                            """
-                    
-                    var error: NSDictionary?
-                    if let scriptObject = NSAppleScript(source: script) {
-                        scriptObject.executeAndReturnError(&error)
-                        if let error = error, let errorCode = error[NSAppleScript.errorNumber] as? Int, errorCode == -1743 {
-                            // AppleScript 无权限，回退到 NSWorkspace.shared.recycle
-                            NSWorkspace.shared.recycle(urlsToDelete, completionHandler: { (newURLs, error) in
-                                if let error = error {
-                                    log("Failed to delete: \(error)", level: .error)
-                                } else {
-                                    log("File moved to trash")
-                                }
-                            })
-                        } else if let error = error {
-                            log("Failed to delete: \(error)", level: .error)
-                        } else {
-                            log("File moved to trash")
+            os_signpost(.begin, log: deleteLog, name: "Delete.Snapshot", signpostID: trace)
+            let applyChanges = self.beginDeletionPresentation(urls: urls)
+            os_signpost(.end, log: deleteLog, name: "Delete.Snapshot", signpostID: trace)
+            let indexPath = globalVar.enhancedIndexEnabled ? EnhancedIndex.entryPath : nil
+            FileDeletion.system.perform(urls, mode: mode, selection: selection, indexPath: indexPath, trace: trace) { result in
+                os_signpost(.begin, log: deleteLog, name: "Delete.Index", signpostID: trace)
+                if !result.removedIndexPaths.isEmpty {
+                    var indexPaths = result.removedIndexPaths
+                    // The tag index can store the spelling used to open the folder.
+                    // Reconcile that spelling only while its parent still resolves
+                    // to the directory selected for this operation.
+                    for url in result.removedURLs where !indexPaths.contains(url.path) {
+                        let current = URL(fileURLWithPath: url.path, isDirectory: url.hasDirectoryPath)
+                        if result.removedIndexPaths.contains(EnhancedIndex.entryPath(current)) {
+                            indexPaths.insert(url.path)
                         }
                     }
+                    EnhancedIndex.handleFilesDeleted(indexPaths)
                 }
-                
-                EnhancedIndex.handleFilesDeleted(urlsToDelete.map { $0.path })
-
-                // 文件更改计数
-                // File change count
-                publicVar.fileChangedCount += 1
-
-                // 手动刷新
-                // Manually refresh
-                var ifRefresh = true
-                if publicVar.isRecursiveMode || curFolder.hasPrefix("file:///VirtualFinderTagsFolder") {
-                    fileDB.lock()
-                    ifRefresh = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files.count ?? 0 <= RESET_VIEW_FILE_NUM_THRESHOLD
-                    fileDB.unlock()
+                let changes = GalleryDeletionChanges(result.removedURLs, physicalPaths: result.removedIndexPaths)
+                if !changes.recreated.isEmpty { EnhancedIndex.updateFiles(changes.recreated) }
+                os_signpost(.end, log: deleteLog, name: "Delete.Index", signpostID: trace)
+                DispatchQueue.main.async {
+                    os_signpost(.begin, log: deleteLog, name: "Delete.Presentation", signpostID: trace)
+                    applyChanges(changes) {
+                        Self.pendingDeletionPaths.subtract(reserved)
+                        if !result.succeeded.isEmpty {
+                            let names = urls.lazy.filter { result.succeeded.contains($0) }.prefix(3)
+                                .map { $0.lastPathComponent }.joined(separator: ", ")
+                            globalVar.operationLogs.append("[Delete] " + names + (result.succeeded.count > 3 ? "…" : ""))
+                        }
+                        completion?(result.succeeded)
+                        os_signpost(.end, log: deleteLog, name: "Delete.Presentation", signpostID: trace)
+                        os_signpost(.end, log: deleteLog, name: "Delete.Total", signpostID: trace)
+                        guard !result.failed.isEmpty, let window = self.view.window else { return }
+                        let failure = NSAlert()
+                        failure.alertStyle = .warning
+                        failure.messageText = String(format: NSLocalizedString("delete-failed-count", comment: ""),
+                                                     result.failed.count, result.failed.count + result.succeeded.count)
+                        let names = result.failed.prefix(3).map { $0.lastPathComponent }.joined(separator: "\n")
+                        let partialMessage = result.removedDescendants.isEmpty ? nil : NSLocalizedString("delete-folder-partial", comment: "")
+                        failure.informativeText = [names, partialMessage, result.error?.localizedDescription].compactMap { $0 }
+                            .joined(separator: "\n\n")
+                        failure.addButton(withTitle: NSLocalizedString("OK", comment: ""))
+                        failure.beginSheetModal(for: window, completionHandler: nil)
+                    }
                 }
-                if ifRefresh {
-                    scheduledRefresh()
-                }
-                
-            } else {
-                log("File to delete does not exist")
             }
-            return true
+        }
+
+        os_signpost(.begin, log: deleteLog, name: "Delete.Confirmation", signpostID: trace)
+        guard isShowPrompt || mode == .permanently else {
+            finishConfirmation(true, nil)
+            return
+        }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        let approvedResponse: NSApplication.ModalResponse
+        if mode == .permanently {
+            alert.messageText = NSLocalizedString("Delete", comment: "")
+            let names = urls.prefix(3).map(\.lastPathComponent).joined(separator: "\n")
+            alert.informativeText = NSLocalizedString("ask-to-delete-shift", comment: "") + "\n\n"
+                + names + (urls.count > 3 ? "\n…" : "")
+            alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+            let delete = alert.addButton(withTitle: NSLocalizedString("Delete", comment: ""))
+            delete.keyEquivalent = ""
+            delete.hasDestructiveAction = true
+            approvedResponse = .alertSecondButtonReturn
         } else {
-            // 用户取消操作
-            // User cancelled operation
-            log("Delete operation cancelled")
-            return false
+            alert.messageText = NSLocalizedString("Move to Trash", comment: "")
+            alert.informativeText = NSLocalizedString("ask-to-delete", comment: "")
+            alert.addButton(withTitle: NSLocalizedString("Move to Trash", comment: ""))
+            alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+            approvedResponse = .alertFirstButtonReturn
+        }
+        let folder = galleryDirectoryURL
+        let windowID = ObjectIdentifier(window)
+        Self.preparingDeleteSheets.insert(windowID)
+        FileDeletion.prepareSelection(urls) { selection in
+            Self.preparingDeleteSheets.remove(windowID)
+            guard self.view.window === window, !self.willTerminate, window.attachedSheet == nil,
+                  self.galleryDirectoryURL == folder, !fileUrls.isEmpty || requestedURLs() == selected else {
+                finishConfirmation(false, nil)
+                return
+            }
+            alert.beginSheetModal(for: window) { finishConfirmation($0 == approvedResponse, selection) }
         }
     }
-    
+
     enum ReplaceDialogUserChoice {
         case replace
         case replaceAll

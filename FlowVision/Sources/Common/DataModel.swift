@@ -554,6 +554,58 @@ class DirModel {
     var isFiltered: Bool = false
     var lock: NSLock = NSLock()
     
+    /// Update a snapshot of this directory in the same order as the collection.
+    /// The caller holds the database lock and supplies the pre-deletion rows.
+    func removeGalleryItems(at removed: IndexSet, from oldFiles: [(SortKeyFile, FileModel)],
+                            layout: LayoutType, showAll: Bool, searchExtensions: [String]) -> Bool {
+        guard let firstRemoved = removed.first else { return false }
+        let previousReady = layoutCalcPos
+        var firstAffectedRow = firstRemoved
+        if layout == .justified && firstRemoved < previousReady {
+            let line = oldFiles[firstRemoved].1.lineNo
+            while firstAffectedRow > 0 && oldFiles[firstAffectedRow - 1].1.lineNo == line {
+                firstAffectedRow -= 1
+            }
+        }
+        // Removing by old offsets avoids evaluating EXIF or tag sort keys again.
+        for range in removed.rangeView.reversed() {
+            files.remove(atOffsets: range)
+        }
+        for index in removed {
+            let file = oldFiles[index].1
+            file.id = -1
+            if file.isDir {
+                folderCount = max(0, folderCount - 1)
+            } else {
+                fileCount = max(0, fileCount - 1)
+                if !file.isAlias {
+                    if file.type == .image { imageCount = max(0, imageCount - 1) }
+                    if file.type == .video { videoCount = max(0, videoCount - 1) }
+                    if showAll || searchExtensions.contains(file.ext) {
+                        searchCount = max(0, searchCount - 1)
+                    }
+                }
+            }
+        }
+        var imageID = 0
+        var mediaID = 0
+        for (offset, element) in files.enumerated() {
+            let file = element.1
+            file.id = offset
+            if file.type == .image {
+                file.idInImage = imageID
+                imageID += 1
+            }
+            if file.type == .image || file.type == .video {
+                file.idInImageAndVideo = mediaID
+                mediaID += 1
+            }
+        }
+        let needsGeometry = layout == .justified && firstRemoved < previousReady
+        layoutCalcPos = needsGeometry ? firstAffectedRow : previousReady - removed.count(in: 0..<previousReady)
+        return needsGeometry || previousReady < oldFiles.count
+    }
+
     func changeSortType(_ sortType: SortType, isSortFolderFirst: Bool, isSortUseFullPath: Bool, randomSeed: Int){
         let oldFiles=files
         files=Map<SortKeyFile,FileModel>()
@@ -620,6 +672,21 @@ class TreeNode: NSObject {
         self.name = name
         self.children = children
         self.fullPath = fullPath
+    }
+
+    /// Drop loaded branches without enumerating the disk or replacing surviving nodes.
+    func removeLoadedFolders(matching deleted: (String) -> Bool) -> Bool {
+        guard let children, !children.isEmpty else { return false }
+        let remaining = children.filter { !deleted($0.fullPath) }
+        var changed = remaining.count != children.count
+        if changed {
+            self.children = remaining
+            hasChild = !remaining.isEmpty
+        }
+        for child in remaining {
+            if child.removeLoadedFolders(matching: deleted) { changed = true }
+        }
+        return changed
     }
 }
 

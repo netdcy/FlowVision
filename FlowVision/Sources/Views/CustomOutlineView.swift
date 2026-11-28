@@ -144,7 +144,7 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
                 
                 menu.addItem(NSMenuItem.separator())
                 
-                let actionItemDelete = menu.addItem(withTitle: NSLocalizedString("Move to Trash", comment: "移动到废纸篓"), action: #selector(actDelete), keyEquivalent: "\u{8}")
+                let actionItemDelete = menu.addItem(withTitle: NSLocalizedString("Move to Trash", comment: "移动到废纸篓"), action: #selector(trashClickedFolder), keyEquivalent: "\u{8}")
                 actionItemDelete.keyEquivalentModifierMask = []
                 
                 menu.addItem(NSMenuItem.separator())
@@ -341,20 +341,14 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
         getViewController(self)?.clearCutItemsDimEffect()
     }
     
-    @objc func actDelete(isByKeyboard: Bool = false, isShowPrompt: Bool = true) {
-        var url: URL?
-        if isByKeyboard {
-            url = getFirstSelectedUrl()
-        }else{
-            url=URL(string: curRightClickedPath)
-        }
-        guard let url = url else {return}
-        
-        let result = getViewController(self)?.handleDelete(fileUrls: [url], isShowPrompt: isByKeyboard && isShowPrompt)
-        
-        if result == true && curRightClickedIndex != self.selectedRowIndexes.first {
-            refreshTreeView()
-        }
+    @objc private func trashClickedFolder() {
+        guard let url = URL(string: curRightClickedPath) else { return }
+        getViewController(self)?.handleDelete(fileUrls: [url], isShowPrompt: false, mode: .trash)
+    }
+
+    func deleteSelectedFolder(isShowPrompt: Bool = true, mode: FileDeletion.Mode = .trash) {
+        guard let url = getFirstSelectedUrl() else { return }
+        getViewController(self)?.handleDelete(fileUrls: [url], isShowPrompt: isShowPrompt, mode: mode)
     }
     
     @objc func actPaste() {

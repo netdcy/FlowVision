@@ -1078,7 +1078,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             // 如果焦点在OutlineView
             // If focus is on OutlineView
             if mainViewController.publicVar.isOutlineViewFirstResponder{
-                mainViewController.outlineView.actDelete(isByKeyboard: true)
+                mainViewController.outlineView.deleteSelectedFolder()
             }
             // 如果焦点在CollectionView
             // If focus is on CollectionView

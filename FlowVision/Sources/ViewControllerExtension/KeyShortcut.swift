@@ -43,6 +43,8 @@ extension ViewController {
         
         let characters = (event.charactersIgnoringModifiers ?? "").lowercased()
         let specialKey = event.specialKey ?? .f30
+        let isDeletionKey = specialKey == .delete || specialKey == .backspace || specialKey == .deleteForward
+        if isDeletionKey && event.window?.firstResponder is NSText { return event }
 
         // 把按键信息打印出来，用于调试不同键盘的键值差异
         var modifierStrings: [String] = []
@@ -103,6 +105,21 @@ extension ViewController {
             }
         }
         
+        // Consume repeats before the general throttle can forward them to the Delete menu item.
+        if publicVar.isKeyEventEnabled && isDeletionKey {
+            guard noModifierKey || isOnlyCommandPressed || isOnlyShiftPressed else { return event }
+            let outline = !publicVar.isInLargeView && publicVar.isOutlineViewFirstResponder
+            guard outline || publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder else { return event }
+            guard !event.isARepeat else { return nil }
+            let mode: FileDeletion.Mode = isOnlyShiftPressed ? .permanently : .trash
+            if outline {
+                outlineView.deleteSelectedFolder(isShowPrompt: !isCommandPressed, mode: mode)
+            } else {
+                handleDelete(isShowPrompt: !isCommandPressed, mode: mode)
+            }
+            return nil
+        }
+
         // 防止过快触发事件
         // Prevent events from triggering too quickly
         if !publicVar.timer.intervalSafe(name: "keyEvent", second: 0.1) {
@@ -470,23 +487,6 @@ extension ViewController {
                     }
                 } else {
                     self.view.window?.close()
-                }
-            }
-            
-            // 检查按键是否是 Delete(117) Backspace(51) 键
-            // Check if key is Delete(117) Backspace(51)
-            if specialKey == .delete || specialKey == .backspace || specialKey == .deleteForward {
-                // 如果焦点在OutlineView
-                // If focus is on OutlineView
-                if publicVar.isOutlineViewFirstResponder{
-                    outlineView.actDelete(isByKeyboard: true, isShowPrompt: !isCommandPressed)
-                    return nil
-                }
-                // 如果焦点在CollectionView
-                // If focus is on CollectionView
-                if publicVar.isCollectionViewFirstResponder{
-                    handleDelete(isShowPrompt: !isCommandPressed)
-                    return nil
                 }
             }
             
