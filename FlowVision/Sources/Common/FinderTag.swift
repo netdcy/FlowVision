@@ -581,26 +581,60 @@ class EnhancedIndex {
         if changed { scheduleSave() }
     }
 
+    // canonicalPath resolves ancestor links and actual case while retaining the final
+    // directory entry (two hard links or a symlink and its target remain distinct).
+    static func entryPath(_ url: URL) -> String {
+        guard globalVar.enhancedIndexEnabled else { return url.path }
+        if let path = try? url.resourceValues(forKeys: [.canonicalPathKey]).canonicalPath { return path }
+        return pathInResolvedParent(url)
+    }
+
+    // Used after removal, when the final entry can no longer be queried.
+    private static func pathInResolvedParent(_ url: URL) -> String {
+        let parent = url.deletingLastPathComponent().resolvingSymlinksInPath()
+        guard url.path != "/", let path = try? parent.resourceValues(forKeys: [.canonicalPathKey]).canonicalPath else {
+            return url.path
+        }
+        return (path as NSString).appendingPathComponent(url.lastPathComponent)
+    }
+
     /// 文件/文件夹删除后清理索引，自动处理子路径。
-    static func handleFilesDeleted(_ paths: [String]) {
+    static func handleFilesDeleted(_ paths: Set<String>) {
         guard globalVar.enhancedIndexEnabled else { return }
         waitUntilLoaded()
         indexLock.lock()
         var changed = false
+        func removeIndexedEntry(_ key: String) {
+            removePathFromIndices(key)
+            fileIndex.removeValue(forKey: key)
+            sortedPaths.remove(key)
+            changed = true
+        }
+        var liveEntries = Set<URL>()
         for path in paths {
-            let childPrefix = path + "/"
-            let affectedChildren = indexedPaths(withPrefix: childPrefix)
-            var affectedPaths = affectedChildren
-            if fileIndex[path] != nil { affectedPaths.insert(path, at: 0) }
+            var keys = indexedPaths(withPrefix: path + "/")
+            if fileIndex[path] != nil { keys.append(path) }
+            guard !keys.isEmpty else { continue }
 
-            for p in affectedPaths {
-                removePathFromIndices(p)
-                fileIndex.removeValue(forKey: p)
-                sortedPaths.remove(p)
-                changed = true
+            var entry = stat()
+            if lstat(path, &entry) != 0 {
+                guard errno == ENOENT || errno == ENOTDIR else { continue }
+                // The root is gone, so none of its descendants needs an individual disk lookup.
+                for key in keys { removeIndexedEntry(key) }
+                continue
+            }
+            // The name was reused before the completion arrived. Another window may
+            // already have indexed the replacement or its children under these keys.
+            for key in keys {
+                if key != path && lstat(key, &entry) != 0 {
+                    if errno == ENOENT || errno == ENOTDIR { removeIndexedEntry(key) }
+                    continue
+                }
+                liveEntries.insert(URL(fileURLWithPath: key))
             }
         }
         indexLock.unlock()
+        if !liveEntries.isEmpty { updateFiles(Array(liveEntries)) }
         if changed { scheduleSave() }
     }
 

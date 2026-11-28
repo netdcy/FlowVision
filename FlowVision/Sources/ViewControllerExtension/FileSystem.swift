@@ -33,7 +33,7 @@ private final class FileInfoScanState {
 
 extension ViewController {
     
-    func scanFiles(at folderURL: URL, contents: inout [URL], properties: [URLResourceKey]) {
+    func scanFiles(at folderURL: URL, properties: [URLResourceKey]) -> [URL] {
         let options: FileManager.DirectoryEnumerationOptions = publicVar.isShowHiddenFile ? [] : [.skipsHiddenFiles]
         let enumerator = FileManager.default.enumerator(at: folderURL, includingPropertiesForKeys: properties, options: options, errorHandler: { (url, error) -> Bool in
             log("Error enumerating \(url): \(error.localizedDescription)", level: .warn)
@@ -190,8 +190,9 @@ extension ViewController {
         }
         
         lock.lock()
-        contents.append(contentsOf: scannedURLs)
+        let result = scannedURLs
         lock.unlock()
+        return result
     }
     
     func scanVirtualFiles(at folderURL: URL, contents: inout [URL], properties: [URLResourceKey],
@@ -250,7 +251,7 @@ extension ViewController {
         return false
     }
     
-    func treeTraversal(folderURL: URL, round: Int, initURL: URL, direction: RightMouseGestureDirection, sameLevel: Bool = false, skip: Bool = false, dryRun: Bool = false) {
+    func treeTraversal(folderURL: URL, round: Int, initURL: URL, direction: RightMouseGestureDirection, sameLevel: Bool = false, skip: Bool = false, dryRun: Bool = false, sortConfirmed: Bool = false) {
         // guard let root = root else { return }
         // let aaa=folderURL.absoluteString
         
@@ -295,7 +296,9 @@ extension ViewController {
                         let tagName = folderURL.lastPathComponent
                         scanVirtualFiles(at: folderURL, contents: &dirURLCache, properties: properties, tagName: tagName)
                     }else if publicVar.isRecursiveMode {
-                        scanFiles(at: folderURL, contents: &dirURLCache, properties: properties)
+                        dirURLCache = collectGalleryListing {
+                            scanFiles(at: folderURL, properties: properties)
+                        }
                     }else{
                         dirURLCache = try FileManager.default.contentsOfDirectory(at: folderURL, includingPropertiesForKeys: properties, options: [])
                     }
@@ -451,18 +454,29 @@ extension ViewController {
         
         // Exif排序时间警告
         // Exif sort time warning
-        if publicVar.profile.sortType == .exifDateA || publicVar.profile.sortType == .exifDateZ
-            || publicVar.profile.sortType == .exifPixelA || publicVar.profile.sortType == .exifPixelZ
-            || publicVar.profile.sortType == .ratingA || publicVar.profile.sortType == .ratingZ {
-            
-            if isExifSortTimeExceedCancel(folderURL: folderURL, imageCount: imageCount, videoCount: videoCount) {
+        let sortNeedsMetadata = [.exifDateA, .exifDateZ, .exifPixelA, .exifPixelZ, .ratingA, .ratingZ].contains(publicVar.profile.sortType)
+        if sortNeedsMetadata && !sortConfirmed {
+            let beforePrompt = dirURLCache
+            let session = GalleryDirectoryScan()
+            activeGalleryScans.append(session)
+            let cancelled = isExifSortTimeExceedCancel(folderURL: folderURL, imageCount: imageCount, videoCount: videoCount)
+            activeGalleryScans.removeLast()
+            if cancelled {
                 contents.removeAll()
                 fileContents.removeAll()
                 subFolders.removeAll()
                 filesUrlInFolder.removeAll()
+            } else if !session.deletions.isEmpty {
+                // A completed deletion can enter the EXIF warning's modal loop
+                // after counts and sort inputs were prepared. Rebuild both from
+                // the reconciled listing, retaining the user's confirmation.
+                dirURLCache = session.reconciled(beforePrompt)
+                treeTraversal(folderURL: folderURL, round: round, initURL: initURL, direction: direction,
+                              sameLevel: sameLevel, skip: skip, dryRun: dryRun, sortConfirmed: true)
+                return
             }
         }
-        
+
         // 好像没必要排序
         // Seems no need to sort
         var filesInFolder = filesUrlInFolder.map{$0.absoluteString}
@@ -659,7 +673,7 @@ extension ViewController {
                         file.finderTags=finderTags
                         // 检查文件或文件夹是否有变化(文件夹fileSize为nil)
                         // Check if file or folder has changed (folder fileSize is nil)
-                        if fileSize != file.fileSize || modDate != file.modDate {
+                        if fileSize != file.fileSize || modDate != file.modDate || createDate != file.createDate {
                             dirModel.files[fileSortKey] = newFileModel
                         }
                     }else{
@@ -830,6 +844,11 @@ extension ViewController {
             publicVar.isNeedChangeLayoutType = false
         }
         
+        if let url = URL(string: path), let spelling = try? url.resourceValues(forKeys: [.canonicalPathKey]).canonicalPath {
+            galleryDirectoryURL = URL(fileURLWithPath: spelling, isDirectory: true)
+        } else {
+            galleryDirectoryURL = URL(string: path)
+        }
         // 清空collectionView
         // Clear collectionView
         fileDB.lock()
@@ -998,6 +1017,10 @@ extension ViewController {
     ///   - isFinal: true=全量模式（检查所有items、清空列表、滚动定位）；false=增量模式（仅检查指定范围、不清空、不滚动）
     ///   - checkRange: 增量模式下要检查的indexPaths范围；全量模式下忽略此参数
     func selectItemsNewChanged(isFinal: Bool = true, checkRange: [IndexPath]? = nil) {
+        if var anchor = pendingGalleryAnchor {
+            let complete = restoreGalleryAnchor(&anchor)
+            pendingGalleryAnchor = complete || isFinal || anchor.folder != fileDB.curFolder ? nil : anchor
+        }
 
         let elapsedThreshold = 2.0
         
@@ -1139,7 +1162,9 @@ extension ViewController {
         quickSearchText = ""
         quickSearchState = false
 
-        stopWatchingDirectory()
+        // A layout or sort refresh may reopen this same folder using its cached listing.
+        // Keep the pending disk notification until the destination is known.
+        stopWatchingDirectory(keepingRefreshFor: galleryDirectoryURL?.path)
         collectionView.deselectAll(nil)
         // publicVar.selectedUrls=[URL]()
         

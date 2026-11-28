@@ -345,6 +345,18 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     
     var resizeTimer: Timer?
     var folderMonitorTimer: Timer?
+    var folderMonitorPath: String?
+    // Directory notifications do not identify the changed item. Defer them until
+    // the system has reported which requested URLs actually moved.
+    var deletionWatchParents: [UUID: Set<String>] = [:]
+    var deferredDeletionWatchPath: String?
+    var recentDeletionWatchPath: String?
+    var recentDeletionTime = Date.distantPast
+    var deletionWatchRevision = 0
+    var pendingGalleryAnchor: GalleryAnchor?
+    // The spelling returned by the volume matches the URLs produced by directory enumeration.
+    var galleryDirectoryURL: URL?
+    var activeGalleryScans = [GalleryDirectoryScan]()
     
     var watchFileDescriptor: Int32 = -1
     var watchDispatchSource: DispatchSourceFileSystemObject?
@@ -933,8 +945,6 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         // Stop all timers
         resizeTimer?.invalidate()
         resizeTimer = nil
-        folderMonitorTimer?.invalidate()
-        folderMonitorTimer = nil
         autoPlayTimer?.invalidate()
         autoPlayTimer = nil
         autoScrollTimer?.invalidate()
@@ -1355,6 +1365,12 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                 guard let self = self else { return }
                                 
                                 fileDB.lock()
+                                guard ver == dirModel.ver, file.id >= 0,
+                                      dirModel.files.elementSafe(atOffset: file.id)?.1 === file else {
+                                    fileDB.unlock()
+                                    return
+                                }
+                                let i = file.id
                                 file.imageInfo = imageInfo
                                 file.originalSize = originalSize
                                 file.canBeCalcued=true
@@ -1718,11 +1734,12 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                         
                                         fileDB.lock()
                                         let curFolder=fileDB.curFolder
-                                        fileDB.unlock() 
-                                        
-                                        if ver != dirModel.ver {return}
-                                        
-                                        fileDB.lock()
+                                        let i = file.id
+                                        guard ver == dirModel.ver, i >= 0,
+                                              dirModel.files.elementSafe(atOffset: i)?.1 === file else {
+                                            fileDB.unlock()
+                                            return
+                                        }
                                         file.image=image
                                         file.getThumbFailed=getThumbFailed
                                         file.folderImages=folderImages
@@ -2192,7 +2209,9 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         lastScrollSwitchLargeImageTime=event.timestamp
     }
 
-    func startWatchingDirectory(atPath path: String) {
+    func startWatchingDirectory(atPath directoryPath: String) {
+        let path = galleryDirectoryURL?.path ?? directoryPath
+        stopWatchingDirectory(keepingRefreshFor: path)
         // TODO: 有大量write事件且造成go-nfsv4进程繁忙
         // TODO: Has many write events and causes go-nfsv4 process to be busy
         if path.contains("Cryptomator") {
@@ -2211,7 +2230,6 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             return
         }
         
-        stopWatchingDirectory()
         watchFileDescriptor = open(path, O_EVTONLY)
         guard watchFileDescriptor != -1 else {
             log("Failed to open directory, errno: \(errno)", level: .warn)
@@ -2240,18 +2258,25 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             let isInProgress = (publicVar.isInStageOneProgress || publicVar.isInStageTwoProgress || publicVar.isInStageThreeProgress
                                 || !isReadInfoFinish || !isLoadThumbFinish)
             // log(publicVar.isInStageOneProgress,publicVar.isInStageTwoProgress,publicVar.isInStageThreeProgress,!isReadInfoFinish,!isLoadThumbFinish,level: .debug)
-            if publicVar.isInFileOperation {
-                // 文件操作（粘贴/移动）进行中，忽略文件系统事件，操作完成后会主动刷新
-                // File operation (paste/move) in progress, ignore FS events, will refresh after operation completes
-            }else if VolumeManager.shared.isExternalVolume(path) && isInProgress && publicVar.fileChangedCount == 0 {
-                // samba的smb读取时会改变atime，产生write和attrib事件
-                // Samba SMB reading will change atime, generating write and attrib events
-                // log("ExternalVol FileSystemEvent DoNot Refresh.",level: .debug)
-            }else{
-                // log("FileSystemEvent Refreshd",level: .debug)
-                scheduledRefresh()
+            if publicVar.isInFileOperation { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.watchDispatchSource != nil,
+                      self.galleryDirectoryURL?.path == path else { return }
+                if self.deletionWatchParents.values.contains(where: { $0.contains(path) }) {
+                    self.deferredDeletionWatchPath = path
+                    return
+                }
+                if self.recentDeletionWatchPath == path && Date().timeIntervalSince(self.recentDeletionTime) < 2 {
+                    self.scheduleDeletionReconciliation(path: path)
+                    return
+                }
+                guard !publicVar.isInFileOperation else { return }
+                // SMB reads can produce atime/write events while thumbnail loading is active.
+                if VolumeManager.shared.isExternalVolume(path) && isInProgress && publicVar.fileChangedCount == 0 {
+                    return
+                }
+                scheduledRefresh(preserveGalleryPosition: recentDeletionWatchPath == path)
             }
-            
         }
         
         let fd = watchFileDescriptor
@@ -2262,20 +2287,28 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         watchDispatchSource?.resume()
     }
 
-    func stopWatchingDirectory() {
+    func stopWatchingDirectory(keepingRefreshFor path: String? = nil) {
         watchDispatchSource?.cancel()
         watchDispatchSource = nil
+        if let path, path == folderMonitorPath { return }
+        deletionWatchRevision += 1
+        folderMonitorTimer?.invalidate()
+        folderMonitorTimer = nil
+        folderMonitorPath = nil
     }
     
-    func scheduledRefresh(){
+    func scheduledRefresh(preserveGalleryPosition: Bool = false) {
         publicVar.fileChangedCount = 0
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            folderMonitorTimer?.invalidate()
-            folderMonitorTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { [weak self] _ in
-                self?.dirURLCache.removeAll()
-                self?.refreshAll(needStopAutoScroll: false, needLoadThumbPriority: true)
-            }
+        deletionWatchRevision += 1
+        // A deletion starting on the next main-queue turn must see this timer.
+        folderMonitorTimer?.invalidate()
+        let path = galleryDirectoryURL?.path
+        folderMonitorPath = path
+        folderMonitorTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { [weak self] _ in
+            guard let self, galleryDirectoryURL?.path == path else { return }
+            if preserveGalleryPosition { pendingGalleryAnchor = currentGalleryAnchor() }
+            dirURLCache.removeAll()
+            refreshAll(needStopAutoScroll: false, needLoadThumbPriority: true)
         }
     }
     

@@ -284,7 +284,7 @@ extension ViewController {
                             largeImageView.animator().alphaValue = 1
                             largeImageBgEffectView.animator().alphaValue = 1
                         }, completionHandler: {
-                            self.publicVar.isInLargeViewAfterAnimate=true
+                            self.publicVar.isInLargeViewAfterAnimate = self.publicVar.isInLargeView
                         })
                     }
                     
@@ -366,45 +366,7 @@ extension ViewController {
         fileDB.unlock()
         
         if ifFoundNextImage {
-            // 复原之前图片的旋转
-            // Restore the rotation of the previous image
-            largeImageView.file.rotate=0
-            
-            // 复原镜像
-            // Restore mirror
-            if !publicVar.isMirrorLocked {
-                largeImageView.imageView.isMirroredH=false
-            }
-            
-            currLargeImagePos=nextLargeImagePos
-
-            lastDoNotGenResized=false
-            lastResizeFailed=false
-            lastUseHDR=false
-            lastLargeImageRotate=0
-            
-            // 取消OCR
-            // Cancel OCR
-            largeImageView.unSetOcr()
-            
-            if globalVar.portableMode {
-                fileDB.lock()
-                let refSize = fileDB.db[SortKeyDir(curFolder)]!.files.elementSafe(atOffset: nextLargeImagePos)?.1.originalSize
-                fileDB.unlock()
-                adjustWindowPortable(refSize: refSize, firstShowThumb: firstShowThumb, animate: false)
-            }else{
-                changeLargeImage(firstShowThumb: firstShowThumb)
-            }
-            
-            // 选中新的项目
-            // Select new item
-            collectionView.deselectAll(nil)
-            if currLargeImagePos < collectionView.numberOfItems(inSection: 0) {
-                let indexPath=IndexPath(item: currLargeImagePos, section: 0)
-                collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [indexPath])
-                collectionView.selectItems(at: [indexPath], scrollPosition: [])
-                collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: [indexPath])
-            }
+            showLargeImage(at: nextLargeImagePos, firstShowThumb: firstShowThumb)
         }else {
             if direction == -1 {
                 if globalVar.loopBrowsing && !noLoopBrowsing {
@@ -422,6 +384,87 @@ extension ViewController {
         }
     }
     
+    func closeDeletedLargeImage() {
+        largeImageLoadTask?.cancel()
+        currLargeImagePos = -1
+        initLargeImagePos = -1
+        publicVar.openFromFinderPath = ""
+        publicVar.isInLargeViewAfterAnimate = true
+        closeLargeImage(self)
+    }
+
+    func showLargeImageAfterDeletion(_ file: FileModel) {
+        if file.originalSize != nil {
+            showLargeImage(at: file.id, firstShowThumb: true)
+            return
+        }
+        // A neighbouring item can still be in the metadata queue on a network
+        // drive. Present its cached thumbnail while the new image is inspected.
+        let folder = fileDB.curFolder
+        let skipRead = file.doNotActualRead
+        currLargeImagePos = file.id
+        largeImageLoadTask?.cancel()
+        largeImageView.stopVideo()
+        largeImageView.imageView.image = file.image
+        largeImageView.file = file
+        guard let url = URL(string: file.path) else { return }
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let info = skipRead ? nil : getImageInfo(url: url, needMetadata: true)
+            DispatchQueue.main.async { [weak self] in
+                guard let self, publicVar.isInLargeView, fileDB.curFolder == folder,
+                      file.id >= 0, currLargeImagePos == file.id, largeImageView.file === file else { return }
+                if file.originalSize == nil {
+                    file.imageInfo = info
+                    file.originalSize = info?.size ?? DEFAULT_SIZE
+                    file.isGetImageSizeFail = info?.size == nil
+                }
+                showLargeImage(at: file.id, firstShowThumb: true)
+            }
+        }
+    }
+
+    func showLargeImage(at nextLargeImagePos: Int, firstShowThumb: Bool) {
+        // 复原之前图片的旋转
+        // Restore the rotation of the previous image
+        largeImageView.file.rotate=0
+
+        // 复原镜像
+        // Restore mirror
+        if !publicVar.isMirrorLocked {
+            largeImageView.imageView.isMirroredH=false
+        }
+
+        currLargeImagePos=nextLargeImagePos
+
+        lastDoNotGenResized=false
+        lastResizeFailed=false
+        lastUseHDR=false
+        lastLargeImageRotate=0
+
+        // 取消OCR
+        // Cancel OCR
+        largeImageView.unSetOcr()
+
+        if globalVar.portableMode {
+            fileDB.lock()
+            let refSize = fileDB.db[SortKeyDir(fileDB.curFolder)]!.files.elementSafe(atOffset: nextLargeImagePos)?.1.originalSize
+            fileDB.unlock()
+            adjustWindowPortable(refSize: refSize, firstShowThumb: firstShowThumb, animate: false)
+        }else{
+            changeLargeImage(firstShowThumb: firstShowThumb)
+        }
+
+        // 选中新的项目
+        // Select new item
+        collectionView.deselectAll(nil)
+        if currLargeImagePos < collectionView.numberOfItems(inSection: 0) {
+            let indexPath=IndexPath(item: currLargeImagePos, section: 0)
+            collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [indexPath])
+            collectionView.selectItems(at: [indexPath], scrollPosition: [])
+            collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: [indexPath])
+        }
+    }
+
     func previousLargeImage(isShowReachEndPrompt: Bool = true, firstShowThumb: Bool = true, noLoopBrowsing: Bool = false){
         locateLargeImage(direction: -1, isShowReachEndPrompt: isShowReachEndPrompt, firstShowThumb: firstShowThumb, noLoopBrowsing: noLoopBrowsing)
     }
@@ -468,7 +511,10 @@ extension ViewController {
             }
         }
         if rangeCount != 0 {
-            if let file = fileDB.db[SortKeyDir(folderPath)]?.files[SortKeyFile(file.path, needGetProperties: true, sortType: publicVar.profile.sortType, isSortFolderFirst: publicVar.profile.isSortFolderFirst, isSortUseFullPath: publicVar.profile.isSortUseFullPath, randomSeed: publicVar.randomSeed)] {
+            let files = fileDB.db[SortKeyDir(folderPath)]?.files
+            let indexed = files?.elementSafe(atOffset: file.id)?.1
+            let listed = indexed?.path == file.path ? indexed : files?.first(where: { $0.1.path == file.path })?.1
+            if let file = listed {
                 let idInRange = globalVar.useInternalPlayer ? file.idInImageAndVideo : file.idInImage
                 indexInfo = String(format: "(%d/%d)",idInRange+1,rangeCount)
                 publicVar.lastLargeImageIdInImage=idInRange
@@ -612,7 +658,7 @@ extension ViewController {
         // Preload after sorting
         fileDB.lock()
         fileQueue.sort { $0.1 > $1.1 }
-        for (file,priority) in fileQueue {
+        for (file,priority) in fileQueue where file.originalSize != nil {
             preloadLargeImageForFile(file: file, priority: priority)
         }
         fileDB.unlock()
@@ -628,28 +674,9 @@ extension ViewController {
         // print(maxBounds)
         
         var largeSize: NSSize
-        var originalSize: NSSize? = file.originalSize
-        
-        // 当文件被修改，列表重新读取但大小还没来得及获取时可能为空，此时需要获取一下
-        // When file is modified, list is re-read but size may not be obtained yet, need to get it
-        // 或者由于外置卷，使用的默认大小 || VolumeManager.shared.isExternalVolume(url)
-        // Or due to external volume, use default size || VolumeManager.shared.isExternalVolume(url)
-        if originalSize == nil {
-            let imageInfo = getImageInfo(url: url, needMetadata: true)
-            originalSize = imageInfo?.size
-            file.imageInfo = imageInfo
-            file.originalSize = originalSize
+        // Dimension discovery belongs to the background metadata queue.
+        if let originalSize = file.originalSize {
 
-            if originalSize == nil {
-                originalSize = DEFAULT_SIZE
-                file.isGetImageSizeFail = true
-            }else{
-                file.isGetImageSizeFail = false
-            }
-        }
-        
-        if let originalSize=originalSize{
-            
             // 判断HDR
             // Determine HDR
             var isHDR = (file.imageInfo?.isHDR ?? false) && publicVar.isEnableHDR
@@ -963,8 +990,6 @@ extension ViewController {
                 var task: DispatchWorkItem? = nil
                 task = DispatchWorkItem { [weak self] in
                     guard let self = self else { return }
-                    if pos != currLargeImagePos && !isThisFromFinder {return}
-                    
                     largeImageLoadQueueLock.lock()
                     
                     if task?.isCancelled ?? false {
@@ -1009,7 +1034,11 @@ extension ViewController {
                     if largeImage != nil{
                         
                         func doReplace() {
-                            if pos != currLargeImagePos && !isThisFromFinder {return}
+                            // Finder's temporary model can be replaced by the indexed model
+                            // for the same photo while its full-size image is decoding.
+                            guard task?.isCancelled == false,
+                                  largeImageView.file === file || (isThisFromFinder && largeImageView.file.path == file.path)
+                            else { return }
                             if rotate != largeImageView.file.rotate {return}
                             if largeImageView.file.largeSize != nil && largeSize != largeImageView.file.largeSize {return}
                             largeImageView.imageView.image=largeImage
