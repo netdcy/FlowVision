@@ -1095,6 +1095,14 @@ extension ViewController {
     
     func switchDirByDirection(direction rawdirection: RightMouseGestureDirection, dest: String = "", doCollapse: Bool = true, expandLast: Bool = true, skip: Bool = false, stackDeep: Int, dryRun: Bool = false, needStopAutoScroll: Bool = true){
         
+        if rawdirection == .down || rawdirection == .back {
+            if publicVar.folderStepStack.count == 0 {return}
+            if publicVar.folderStepStack[0] == "" {return}
+        }
+        if rawdirection == .forward {
+            if publicVar.folderStepForwardStack.count == 0 {return}
+            if publicVar.folderStepForwardStack[0] == "" {return}
+        }
         if rawdirection == .zero {
             publicVar.isInStageOneProgress = true
         }
@@ -1174,8 +1182,6 @@ extension ViewController {
         // 返回上一次目录
         // Return to previous directory
         if direction == .down || direction == .back {
-            if publicVar.folderStepStack.count == 0 {return}
-            if publicVar.folderStepStack[0] == "" {return}
             fileDB.lock()
             publicVar.folderStepForwardStack.insert(fileDB.curFolder, at: 0)
             fileDB.unlock()
@@ -1188,8 +1194,6 @@ extension ViewController {
         // 前进
         // Forward
         if direction == .forward {
-            if publicVar.folderStepForwardStack.count == 0 {return}
-            if publicVar.folderStepForwardStack[0] == "" {return}
             switchDirByDirection(direction: .zero, dest: publicVar.folderStepForwardStack.removeFirst(), stackDeep: stackDeep+1)
             return
         }
