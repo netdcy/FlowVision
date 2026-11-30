@@ -450,12 +450,84 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     var quickSearchText: String = ""
     var quickSearchState: Bool = false
     
+    enum SwipeState {
+        case none, pending, tracking
+    }
+    var swipeState: SwipeState = .none
+    var swipeDelta: NSSize = .zero
+    var swipeDirection: RightMouseGestureDirection = .zero
+    
     override func swipe(with event: NSEvent) {
         guard !publicVar.isInLargeView, event.deltaX != 0 else {
             super.swipe(with: event)
             return
         }
         switchDirByDirection(direction: event.deltaX > 0 ? .back : .forward, stackDeep: 0)
+    }
+    
+    // Swipe between pages - Scroll Left or Right with Two Fingers
+    func handleScrollWheelSwipe(_ event: NSEvent) -> Bool {
+        // Check if "Swipe between pages" is on
+        if !event.hasPreciseScrollingDeltas || !NSEvent.isSwipeTrackingFromScrollEventsEnabled {
+            return false
+        }
+        // Ignore the event if AppKit is tracking a swipe right now
+        if swipeState == .tracking {
+            return false
+        }
+        // Drop pending swipe if fingers are lifted
+        if event.phase == .ended || event.phase == .cancelled {
+            swipeState = .none
+            return false
+        }
+        let isRTL = view.userInterfaceLayoutDirection == .rightToLeft
+        // New gesture's first scroll starts a pending swipe and decides the direction
+        if event.phase == .began {
+            // Not when viewing picture
+            swipeState = publicVar.isInLargeView ? .none : .pending
+            swipeDelta = .zero
+            swipeDirection = (event.scrollingDeltaX > 0) != isRTL ? .back : .forward
+        }
+        guard swipeState == .pending else {
+            return false
+        }
+        swipeDelta.width += event.scrollingDeltaX
+        swipeDelta.height += event.scrollingDeltaY
+        // Give up if too vertical
+        if abs(swipeDelta.height) >= abs(swipeDelta.width) * 0.5 {
+            swipeState = .none
+            return false
+        }
+        // Start when it has moved 15 pt horizontally
+        if abs(swipeDelta.width) < 15 {
+            return true
+        }
+        // Not pending anymore
+        swipeState = .none
+        let direction = swipeDirection
+        // AppKit follows the swipe only the way it started
+        let isPositive = (direction == .back) != isRTL
+        let maxAmount: CGFloat = isPositive ? 1 : 0
+        let minAmount: CGFloat = isPositive ? 0 : -1
+        event.trackSwipeEvent(dampenAmountThresholdMin: minAmount, max: maxAmount) { [weak self] _, phase, isComplete, stop in
+            // Stop the swipe if window is closing
+            guard let self = self, !self.willTerminate else {
+                stop.pointee = true
+                return
+            }
+            if phase == .began {
+                self.swipeState = .tracking
+            }
+            if phase == .ended && !self.publicVar.isInLargeView {
+                self.switchDirByDirection(direction: direction, stackDeep: 0)
+            }
+            // End instantly when fingers lift
+            if phase == .ended || phase == .cancelled || isComplete {
+                self.swipeState = .none
+                stop.pointee = true
+            }
+        }
+        return true
     }
     
     override func viewDidLoad() {
@@ -769,6 +841,9 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                 return event
             }
             if self.coreAreaView.frame.contains(event.locationInWindow) {
+                if self.handleScrollWheelSwipe(event) {
+                    return nil
+                }
                 self.handleScrollWheel(event)
                 if publicVar.isInLargeView && largeImageView.file.type == .video {
                     // 视频播放器默认行为会利用滚动事件调整播放进度，所以不传递事件
