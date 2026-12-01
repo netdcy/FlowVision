@@ -451,11 +451,12 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     var quickSearchState: Bool = false
     
     enum SwipeState {
-        case none, pending, tracking
+        case pending, tracking, completed, cancelled
     }
-    var swipeState: SwipeState = .none
-    var swipeDelta: NSSize = .zero
-    var swipeDirection: RightMouseGestureDirection = .zero
+    var swipeState: SwipeState = .pending
+    var touchStartPoint: NSPoint = .zero
+    var touchCurrentPoint: NSPoint = .zero
+    var gestureTotalY: CGFloat = 0
     
     override func swipe(with event: NSEvent) {
         guard !publicVar.isInLargeView, event.deltaX != 0 else {
@@ -465,67 +466,75 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         switchDirByDirection(direction: event.deltaX > 0 ? .back : .forward, stackDeep: 0)
     }
     
-    // Swipe between pages - Scroll Left or Right with Two Fingers
-    func handleScrollWheelSwipe(_ event: NSEvent) -> Bool {
-        // Check if "Swipe between pages" is on
-        if !event.hasPreciseScrollingDeltas || !NSEvent.isSwipeTrackingFromScrollEventsEnabled {
-            return false
+    // Average position of fingers
+    func averagePositionInTouchEvent(_ event: NSEvent) -> NSPoint {
+        let touches = event.touches(matching: .any, in: nil)
+        var position = NSPoint.zero
+        for touch in touches {
+            position.x += touch.normalizedPosition.x
+            position.y += touch.normalizedPosition.y
         }
-        // Ignore the event if AppKit is tracking a swipe right now
-        if swipeState == .tracking {
-            return false
+        if touches.count > 1 {
+            position.x /= CGFloat(touches.count)
+            position.y /= CGFloat(touches.count)
         }
-        // Drop pending swipe if fingers are lifted
-        if event.phase == .ended || event.phase == .cancelled {
-            swipeState = .none
-            return false
+        return position
+    }
+    
+    override func touchesBegan(with event: NSEvent) {
+        swipeState = .pending
+        touchStartPoint = averagePositionInTouchEvent(event)
+        gestureTotalY = 0
+        super.touchesBegan(with: event)
+    }
+    
+    override func touchesMoved(with event: NSEvent) {
+        _ = processTouchEventForSwipe(event)
+        super.touchesMoved(with: event)
+    }
+    
+    override func touchesCancelled(with event: NSEvent) {
+        if processTouchEventForSwipe(event) {
+            swipeState = .cancelled
         }
-        let isRTL = view.userInterfaceLayoutDirection == .rightToLeft
-        // New gesture's first scroll starts a pending swipe and decides the direction
-        if event.phase == .began {
-            // Not when viewing picture
-            swipeState = publicVar.isInLargeView ? .none : .pending
-            swipeDelta = .zero
-            swipeDirection = (event.scrollingDeltaX > 0) != isRTL ? .back : .forward
-        }
-        guard swipeState == .pending else {
-            return false
-        }
-        swipeDelta.width += event.scrollingDeltaX
-        swipeDelta.height += event.scrollingDeltaY
-        // Give up if too vertical
-        if abs(swipeDelta.height) >= abs(swipeDelta.width) * 0.5 {
-            swipeState = .none
-            return false
-        }
-        // Start when it has moved 15 pt horizontally
-        if abs(swipeDelta.width) < 15 {
-            return true
-        }
-        // Not pending anymore
-        swipeState = .none
-        let direction = swipeDirection
-        // AppKit follows the swipe only the way it started
-        let isPositive = (direction == .back) != isRTL
-        let maxAmount: CGFloat = isPositive ? 1 : 0
-        let minAmount: CGFloat = isPositive ? 0 : -1
-        event.trackSwipeEvent(dampenAmountThresholdMin: minAmount, max: maxAmount) { [weak self] _, phase, isComplete, stop in
-            // Stop the swipe if window is closing
-            guard let self = self, !self.willTerminate else {
-                stop.pointee = true
-                return
+        super.touchesCancelled(with: event)
+    }
+    
+    override func touchesEnded(with event: NSEvent) {
+        if processTouchEventForSwipe(event) {
+            // Switch when fingers moved 8% of the trackpad horizontally
+            let xDelta = touchCurrentPoint.x - touchStartPoint.x
+            if abs(xDelta) >= 0.08 && !publicVar.isInLargeView {
+                let isNaturalScrolling = UserDefaults.standard.object(forKey: "com.apple.swipescrolldirection") as? Bool ?? false
+                switchDirByDirection(direction: (xDelta > 0) != isNaturalScrolling ? .forward : .back, stackDeep: 0)
             }
-            if phase == .began {
-                self.swipeState = .tracking
+            swipeState = .completed
+        }
+        super.touchesEnded(with: event)
+    }
+    
+    func processTouchEventForSwipe(_ event: NSEvent) -> Bool {
+        // Check if this swipe is already over
+        if swipeState == .cancelled || swipeState == .completed {
+            return false
+        }
+        let position = averagePositionInTouchEvent(event)
+        let xDelta = abs(position.x - touchStartPoint.x)
+        if swipeState == .pending {
+            // Start tracking when two fingers moved 1% of the trackpad horizontally and "Swipe between pages" is on
+            if xDelta < 0.01 || event.touches(matching: .touching, in: nil).count != 2 || !NSEvent.isSwipeTrackingFromScrollEventsEnabled {
+                return false
             }
-            if phase == .ended && !self.publicVar.isInLargeView {
-                self.switchDirByDirection(direction: direction, stackDeep: 0)
-            }
-            // End instantly when fingers lift
-            if phase == .ended || phase == .cancelled || isComplete {
-                self.swipeState = .none
-                stop.pointee = true
-            }
+            swipeState = .tracking
+        } else {
+            // Count total vertical movement both up and down since tracking started
+            gestureTotalY += abs(position.y - touchCurrentPoint.y)
+        }
+        touchCurrentPoint = position
+        // Cancel if too vertical
+        if gestureTotalY > 2 * xDelta || (gestureTotalY * 1.3 > xDelta && gestureTotalY > 0.01) || gestureTotalY > 0.24 {
+            swipeState = .cancelled
+            return false
         }
         return true
     }
@@ -841,9 +850,6 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                 return event
             }
             if self.coreAreaView.frame.contains(event.locationInWindow) {
-                if self.handleScrollWheelSwipe(event) {
-                    return nil
-                }
                 self.handleScrollWheel(event)
                 if publicVar.isInLargeView && largeImageView.file.type == .video {
                     // 视频播放器默认行为会利用滚动事件调整播放进度，所以不传递事件

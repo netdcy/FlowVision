@@ -130,6 +130,8 @@ class CoreAreaView: NSView {
     override func awakeFromNib() {
         super.awakeFromNib()
         registerForDraggedTypes([.fileURL] + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
+        // Trackpad touches
+        allowedTouchTypes.insert(.indirect)
     }
     
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
