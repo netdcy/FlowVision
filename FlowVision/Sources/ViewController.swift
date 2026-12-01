@@ -451,12 +451,12 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     var quickSearchState: Bool = false
     
     enum SwipeState {
-        case pending, tracking, completed, cancelled
+        case pending, completed, cancelled
     }
     var swipeState: SwipeState = .completed
     var touchStartPoint: NSPoint = .zero
     var touchCurrentPoint: NSPoint = .zero
-    var gestureTotalY: CGFloat = 0
+    var touchTotalY: CGFloat = 0
     
     override func swipe(with event: NSEvent) {
         guard !publicVar.isInLargeView, event.deltaX != 0 else {
@@ -481,16 +481,27 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         return position
     }
     
+    // Count total vertical movement both up and down
+    func updateCurrentPointFromTouchEvent(_ event: NSEvent) {
+        if event.touches(matching: .any, in: nil).count != 2 {
+            return
+        }
+        let position = averagePositionInTouchEvent(event)
+        touchTotalY += abs(position.y - touchCurrentPoint.y)
+        touchCurrentPoint = position
+    }
+    
     override func touchesBegan(with event: NSEvent) {
-        swipeState = .pending
+        // Two fingers and exclude trackpad dragging
+        swipeState = event.touches(matching: .touching, in: nil).count == 2 && NSEvent.pressedMouseButtons == 0 ? .pending : .cancelled
         touchStartPoint = averagePositionInTouchEvent(event)
         touchCurrentPoint = touchStartPoint
-        gestureTotalY = 0
+        touchTotalY = 0
         super.touchesBegan(with: event)
     }
     
     override func touchesMoved(with event: NSEvent) {
-        _ = processTouchEventForSwipe(event)
+        updateCurrentPointFromTouchEvent(event)
         super.touchesMoved(with: event)
     }
     
@@ -500,42 +511,17 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     }
     
     override func touchesEnded(with event: NSEvent) {
-        if processTouchEventForSwipe(event) {
-            // Switch when fingers moved 8% of the trackpad horizontally and not viewing picture
+        if swipeState == .pending {
+            updateCurrentPointFromTouchEvent(event)
+            // Switch when fingers moved 8% of the trackpad horizontally and not too vertical and "Swipe between pages" is on and not viewing picture
             let xDelta = touchCurrentPoint.x - touchStartPoint.x
-            if abs(xDelta) >= 0.08 && !publicVar.isInLargeView {
+            if abs(xDelta) >= 0.08 && touchTotalY * 1.3 <= abs(xDelta) && touchTotalY <= 0.24 && NSEvent.isSwipeTrackingFromScrollEventsEnabled && !publicVar.isInLargeView {
                 let isNaturalScrolling = UserDefaults.standard.object(forKey: "com.apple.swipescrolldirection") as? Bool ?? false
                 switchDirByDirection(direction: (xDelta > 0) != isNaturalScrolling ? .forward : .back, stackDeep: 0)
             }
         }
         swipeState = .completed
         super.touchesEnded(with: event)
-    }
-    
-    func processTouchEventForSwipe(_ event: NSEvent) -> Bool {
-        // Check if this swipe is already over
-        if swipeState == .cancelled || swipeState == .completed {
-            return false
-        }
-        let position = averagePositionInTouchEvent(event)
-        let xDelta = abs(position.x - touchStartPoint.x)
-        if swipeState == .tracking {
-            // Count total vertical movement both up and down when tracking
-            gestureTotalY += abs(position.y - touchCurrentPoint.y)
-        }
-        touchCurrentPoint = position
-        if swipeState == .pending {
-            // Start tracking when two fingers moved 1% of the trackpad horizontally and "Swipe between pages" is on and not viewing picture
-            if xDelta < 0.01 || event.touches(matching: .touching, in: nil).count != 2 || !NSEvent.isSwipeTrackingFromScrollEventsEnabled || publicVar.isInLargeView {
-                return false
-            }
-            swipeState = .tracking
-        }
-        // Cancel if too vertical
-        if gestureTotalY > 2 * xDelta || (gestureTotalY * 1.3 > xDelta && gestureTotalY > 0.01) || gestureTotalY > 0.24 {
-            swipeState = .cancelled
-        }
-        return swipeState == .tracking
     }
     
     override func viewDidLoad() {
