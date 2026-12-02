@@ -450,12 +450,78 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     var quickSearchText: String = ""
     var quickSearchState: Bool = false
     
+    enum SwipeState {
+        case pending, completed, cancelled
+    }
+    var swipeState: SwipeState = .completed
+    var touchStartPoint: NSPoint = .zero
+    var touchCurrentPoint: NSPoint = .zero
+    var touchTotalY: CGFloat = 0
+    
     override func swipe(with event: NSEvent) {
         guard !publicVar.isInLargeView, event.deltaX != 0 else {
             super.swipe(with: event)
             return
         }
         switchDirByDirection(direction: event.deltaX > 0 ? .back : .forward, stackDeep: 0)
+    }
+    
+    // Average position of fingers
+    func averagePositionInTouchEvent(_ event: NSEvent) -> NSPoint {
+        let touches = event.touches(matching: .any, in: nil)
+        var position = NSPoint.zero
+        for touch in touches {
+            position.x += touch.normalizedPosition.x
+            position.y += touch.normalizedPosition.y
+        }
+        if touches.count > 1 {
+            position.x /= CGFloat(touches.count)
+            position.y /= CGFloat(touches.count)
+        }
+        return position
+    }
+    
+    // Count total vertical movement both up and down
+    func updateCurrentPointFromTouchEvent(_ event: NSEvent) {
+        if event.touches(matching: .any, in: nil).count != 2 {
+            return
+        }
+        let position = averagePositionInTouchEvent(event)
+        touchTotalY += abs(position.y - touchCurrentPoint.y)
+        touchCurrentPoint = position
+    }
+    
+    override func touchesBegan(with event: NSEvent) {
+        // Two fingers and exclude trackpad dragging
+        swipeState = event.touches(matching: .touching, in: nil).count == 2 && NSEvent.pressedMouseButtons == 0 ? .pending : .cancelled
+        touchStartPoint = averagePositionInTouchEvent(event)
+        touchCurrentPoint = touchStartPoint
+        touchTotalY = 0
+        super.touchesBegan(with: event)
+    }
+    
+    override func touchesMoved(with event: NSEvent) {
+        updateCurrentPointFromTouchEvent(event)
+        super.touchesMoved(with: event)
+    }
+    
+    override func touchesCancelled(with event: NSEvent) {
+        swipeState = .cancelled
+        super.touchesCancelled(with: event)
+    }
+    
+    override func touchesEnded(with event: NSEvent) {
+        if swipeState == .pending {
+            updateCurrentPointFromTouchEvent(event)
+            // Switch when fingers moved 8% of the trackpad horizontally and not too vertical and "Swipe between pages" is on and not viewing picture
+            let xDelta = touchCurrentPoint.x - touchStartPoint.x
+            if abs(xDelta) >= 0.08 && touchTotalY * 1.3 <= abs(xDelta) && touchTotalY <= 0.24 && NSEvent.isSwipeTrackingFromScrollEventsEnabled && !publicVar.isInLargeView {
+                let isNaturalScrolling = UserDefaults.standard.object(forKey: "com.apple.swipescrolldirection") as? Bool ?? false
+                switchDirByDirection(direction: (xDelta > 0) != isNaturalScrolling ? .forward : .back, stackDeep: 0)
+            }
+        }
+        swipeState = .completed
+        super.touchesEnded(with: event)
     }
     
     override func viewDidLoad() {
