@@ -1359,7 +1359,7 @@ class LargeImageView: NSView {
         // applyZoom(scale: scale, originalSize: currentSize, centerPoint: CGPoint(x: imageView.bounds.size.width/2, y: imageView.bounds.size.height/2))
         
         let zoomFactor: CGFloat = 1.25
-        let locationInView = self.convert(NSPoint(x: self.frame.size.width / 2, y: self.frame.size.height / 2), from: nil)
+        let locationInView = NSPoint(x: bounds.midX, y: bounds.midY)
         let locationInImageView = imageView.convert(locationInView, from: self)
         
         if direction > 0 {
@@ -1410,9 +1410,11 @@ class LargeImageView: NSView {
     
     func zoom100(point _point: NSPoint? = nil) {
         if file.type == .image{
-            let point = _point ?? NSPoint(x: self.frame.size.width / 2, y: self.frame.size.height / 2)
             let zoomSize=customZoomSize()
-            let locationInView = self.convert(point, from: nil)
+            // 传入的鼠标位置是窗口坐标；默认中心已经是本视图坐标
+            // An explicit mouse position is in window coordinates; the default center is local
+            let locationInView = _point.map { convert($0, from: nil) }
+                ?? NSPoint(x: bounds.midX, y: bounds.midY)
             let locationInImageView = imageView.convert(locationInView, from: self)
             
             let zoomFactorWidth = zoomSize.width / imageView.frame.width
@@ -1848,8 +1850,9 @@ class LargeImageView: NSView {
         mouseUp(with: event)
         viewController.publicVar.isRightMouseDown = false
         
-        let rightMouseUpYmax = viewController.mainScrollView.bounds.height - (globalVar.autoHideToolbar ? 40 : 0)
-        if !doNotPopRightMenu && event.locationInWindow.y < rightMouseUpYmax {
+        let scrollBoundsInWindow = viewController.mainScrollView.convert(viewController.mainScrollView.bounds, to: nil)
+        if !doNotPopRightMenu && event.locationInWindow.y < scrollBoundsInWindow.maxY,
+           !viewController.isPointInAutoHiddenToolbar(event.locationInWindow) {
             // 弹出菜单
             // Pop up menu
             let menu = NSMenu(title: "Custom Menu")
@@ -1977,7 +1980,7 @@ class LargeImageView: NSView {
         guard let viewController = getViewController(self) else { return }
         // 保证鼠标在图像上才缩放
         // Only zoom when mouse is on image
-        // guard imageView.frame.contains(event.locationInWindow) else { return }
+        // guard imageView.frame.contains(convert(event.locationInWindow, from: nil)) else { return }
         
         // 注意：触控板按下右键的同时会触发deltaY为0的滚动事件
         // Note: Pressing right button on trackpad simultaneously triggers scroll event with deltaY=0

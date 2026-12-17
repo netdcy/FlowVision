@@ -686,16 +686,20 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
 
             if publicVar.isInLargeView && largeImageView.file.type == .video,
                let videoView = largeImageView.videoView {
-                let clickLocation = event.locationInWindow
+                // 统一在largeImageView坐标系中判断，避免分屏窗格偏移影响命中区域
+                // Hit-test in largeImageView coordinates to account for split pane offsets
+                let clickLocation = largeImageView.convert(event.locationInWindow, from: nil)
                 let videoControlYmin = videoView.frame.minY
                 let videoControlYmax = videoView.frame.maxY
                 let videoControlXmin = videoView.frame.minX
                 let videoControlXmax = videoView.frame.maxX
-                let coreAreaYmax = coreAreaView.frame.maxY - (globalVar.autoHideToolbar ? 40 : 0)
+                let coreAreaBounds = largeImageView.convert(coreAreaView.bounds, from: coreAreaView)
+                let coreAreaYmax = coreAreaBounds.maxY
                 
                 if clickLocation.y > videoControlYmin + 40 && clickLocation.y < videoControlYmax,
                    clickLocation.x > videoControlXmin && clickLocation.x < videoControlXmax,
-                   clickLocation.y < coreAreaYmax {
+                   clickLocation.y < coreAreaYmax,
+                   !self.isPointInAutoHiddenToolbar(event.locationInWindow) {
                     // 仅在视频范围内响应，范围外的由largeImageView中的鼠标事件正常处理
                     // Only respond within video range, outside range handled normally by mouse events in largeImageView
                     largeImageView.mouseDown(with: event)
@@ -712,16 +716,20 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
 
             if publicVar.isInLargeView && largeImageView.file.type == .video,
                let videoView = largeImageView.videoView {
-                let clickLocation = event.locationInWindow
+                // 统一在largeImageView坐标系中判断，避免分屏窗格偏移影响命中区域
+                // Hit-test in largeImageView coordinates to account for split pane offsets
+                let clickLocation = largeImageView.convert(event.locationInWindow, from: nil)
                 let videoControlYmin = videoView.frame.minY
                 let videoControlYmax = videoView.frame.maxY
                 let videoControlXmin = videoView.frame.minX
                 let videoControlXmax = videoView.frame.maxX
-                let coreAreaYmax = coreAreaView.frame.maxY - (globalVar.autoHideToolbar ? 40 : 0)
+                let coreAreaBounds = largeImageView.convert(coreAreaView.bounds, from: coreAreaView)
+                let coreAreaYmax = coreAreaBounds.maxY
                 
                 if clickLocation.y > videoControlYmin + 40 && clickLocation.y < videoControlYmax,
                    clickLocation.x > videoControlXmin && clickLocation.x < videoControlXmax,
-                   clickLocation.y < coreAreaYmax {
+                   clickLocation.y < coreAreaYmax,
+                   !self.isPointInAutoHiddenToolbar(event.locationInWindow) {
                     // 仅在视频范围内响应，范围外的由largeImageView中的鼠标事件正常处理
                     // Only respond within video range, outside range handled normally by mouse events in largeImageView
                     largeImageView.mouseUp(with: event)
@@ -739,7 +747,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
 //            if event.window != self.view.window { return event }
 //
 //            if publicVar.isInLargeView && largeImageView.file.type == .video {
-//                let clickLocation = event.locationInWindow
+//                let clickLocation = largeImageView.convert(event.locationInWindow, from: nil)
 //                let videoControlYmin = largeImageView.videoView.frame.minY
 //                let videoControlYmax = largeImageView.videoView.frame.maxY
 //                let videoControlXmin = largeImageView.videoView.frame.minX
@@ -2335,7 +2343,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
 
     func _rightMouseDragged(with event: NSEvent) {
         if !largeImageView.isHidden {return}
-        if event.locationInWindow.y > self.mainScrollView.bounds.height {
+        let scrollBoundsInWindow = mainScrollView.convert(mainScrollView.bounds, to: nil)
+        if event.locationInWindow.y > scrollBoundsInWindow.maxY {
             return
         }
         
@@ -2396,7 +2405,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             })
         }
         
-        if event.locationInWindow.y > self.mainScrollView.bounds.height {
+        let scrollBoundsInWindow = mainScrollView.convert(mainScrollView.bounds, to: nil)
+        if event.locationInWindow.y > scrollBoundsInWindow.maxY {
             popTitlebarMenu(with: event)
         }
 

@@ -710,12 +710,10 @@ func captureSnapshot(of view: NSView) -> NSView? {
     let rect = view.convert(view.bounds, to: nil)
     var screenRect = window.convertToScreen(rect)
 
-    // 将y坐标转换为从上到下
-    // Convert y coordinate from top to bottom
-    if screenRect.origin.y == window.frame.origin.y {
-        if let screen = NSScreen.screens.first {
-            screenRect.origin.y = screen.frame.height - screenRect.origin.y - screenRect.height
-        }
+    // 所有视图都需要从AppKit屏幕坐标转换为Quartz屏幕坐标，包括上方窗格
+    // Convert every view from AppKit to Quartz screen coordinates, including upper panes
+    if let screen = NSScreen.screens.first {
+        screenRect.origin.y = screen.frame.maxY - screenRect.maxY
     }
 
     // 获取当前窗口的windowNumber
