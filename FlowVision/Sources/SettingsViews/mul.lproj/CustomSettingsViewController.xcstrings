@@ -38,7 +38,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anteprima:"
+            "value" : "Miniature:"
           }
         },
         "ja" : {
@@ -50,7 +50,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "축소판:"
+            "value" : "썸네일:"
           }
         },
         "nl" : {
@@ -80,7 +80,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эскиз:"
+            "value" : "Миниатюры:"
           }
         },
         "sv" : {
@@ -104,7 +104,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "縮圖:"
+            "value" : "縮圖："
           }
         }
       }
@@ -182,7 +182,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preto em Ecrã Total"
+            "value" : "Preto em Ecrã Inteiro"
           }
         },
         "ru" : {
@@ -194,7 +194,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svart i fullskärm"
+            "value" : "Svart i helskärm"
           }
         },
         "tr" : {
@@ -212,7 +212,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全螢幕時為黑色"
+            "value" : "僅全螢幕時為黑色"
           }
         }
       }
@@ -380,7 +380,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Map Directory Uit:"
+            "value" : "Map uitsluiten:"
           }
         },
         "pl" : {
@@ -464,7 +464,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Options lors de l'utilisation de Cmd + F pour la recherche, uniquement efficace en mode de correspondance normal."
+            "value" : "Ces options de recherche avec Cmd + F ne s’appliquent qu’en mode de correspondance normale."
           }
         },
         "it" : {
@@ -506,13 +506,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opções ao usar Cmd + F para pesquisa, apenas eficaz no modo de correspondência normal."
+            "value" : "Estas opções de pesquisa com Cmd + F só se aplicam no modo de correspondência normal."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Параметры при использовании Cmd + F для поиска, действуют только в режиме нормального совпадения"
+            "value" : "Эти параметры поиска по Cmd + F действуют только в режиме обычного сопоставления."
           }
         },
         "sv" : {
@@ -536,7 +536,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在使用 Cmd + F 搜索時的選項，僅在正常匹配模式下有效"
+            "value" : "使用 Cmd + F 搜尋時的選項，僅在一般比對模式下生效。"
           }
         }
       }
@@ -572,7 +572,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "État de maintien :"
+            "value" : "Conserver l’état :"
           }
         },
         "it" : {
@@ -584,7 +584,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "状態を維持"
+            "value" : "状態の保持："
           }
         },
         "ko" : {
@@ -596,7 +596,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Staat behouden:"
+            "value" : "Status behouden:"
           }
         },
         "pl" : {
@@ -656,7 +656,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "للصينيين استخدم الأحرف الأولى من بينيين للبحث"
+            "value" : "البحث بالأحرف الأولى من نظام بينيين للكتابة الصينية"
           }
         },
         "de" : {
@@ -674,7 +674,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para chino use iniciales en Pinyin para la búsqueda"
+            "value" : "Buscar por iniciales del pinyin en chino"
           }
         },
         "fr" : {
@@ -698,13 +698,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "중국어 검색에 병음 이니셜 사용"
+            "value" : "중국어 검색에 병음 첫 글자 사용"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor Chinees Initialen van Pinyin gebruiken voor zoeken"
+            "value" : "Zoeken met pinyin-initialen voor Chinees"
           }
         },
         "pl" : {
@@ -728,7 +728,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для китайского используйте инициалы пиньинь для поиска"
+            "value" : "Поиск по первым буквам пиньиня для китайского текста"
           }
         },
         "sv" : {
@@ -752,7 +752,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對於中文使用拼音首字母來搜尋"
+            "value" : "使用漢語拼音首字母搜尋"
           }
         }
       }
@@ -794,7 +794,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniautine delle cartelle sovrapposte invece di affiancate"
+            "value" : "Sovrapponi le miniature delle cartelle invece di affiancarle"
           }
         },
         "ja" : {
@@ -806,13 +806,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "폴더 썸네일이 타일 대신 겹쳐져 있습니다"
+            "value" : "폴더 썸네일을 나란히 표시하는 대신 겹쳐서 표시"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapminiaturen van mappen gestapeld in plaats van betegeld"
+            "value" : "Mapminiaturen stapelen in plaats van naast elkaar tonen"
           }
         },
         "pl" : {
@@ -836,7 +836,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эскизы папок сложены стопкой вместо плиток"
+            "value" : "Показывать миниатюры папок стопкой вместо плитки"
           }
         },
         "sv" : {
@@ -878,7 +878,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schleifen-Browsen"
+            "value" : "Endlos blättern"
           }
         },
         "en" : {
@@ -920,7 +920,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loop Bladeren"
+            "value" : "Doorlopend bladeren"
           }
         },
         "pl" : {
@@ -1016,7 +1016,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "背景"
+            "value" : "背景："
           }
         },
         "ko" : {
@@ -1040,7 +1040,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fundo:"
+            "value" : "Plano de fundo:"
           }
         },
         "pt-PT" : {
@@ -1076,7 +1076,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "背景"
+            "value" : "背景："
           }
         }
       }
@@ -1088,7 +1088,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مصغرة مجلد عشوائي"
+            "value" : "صورة مصغرة عشوائية للمجلد"
           }
         },
         "de" : {
@@ -1112,19 +1112,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniature de Dossier Aléatoire"
+            "value" : "Vignette de dossier aléatoire"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anteprima della cartella casuale"
+            "value" : "Miniatura casuale della cartella"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ランダムフォルダーサムネイル"
+            "value" : "フォルダのサムネイルをランダムに選択"
           }
         },
         "ko" : {
@@ -1136,13 +1136,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Willekeurige Map Miniatuurafbeelding"
+            "value" : "Willekeurige mapminiatuur"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Losowy miniaturka folderu"
+            "value" : "Losowa miniatura folderu"
           }
         },
         "pt-BR" : {
@@ -1166,7 +1166,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slumpmässig Mappminiatyr "
+            "value" : "Slumpmässig mappminiatyr"
           }
         },
         "tr" : {
@@ -1262,7 +1262,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como o macOS suporta nativamente apenas formatos de vídeo como \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\" e \"vob\", outros formatos ainda precisam ser reproduzidos usando um player externo."
+            "value" : "Como o macOS suporta nativamente apenas formatos de vídeo como \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\" e \"vob\", outros formatos ainda precisam ser reproduzidos com um leitor externo."
           }
         },
         "ru" : {
@@ -1292,7 +1292,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由於 macOS 僅原生支持 \"mp4\"、\"mov\"、\"m2ts\"、\"ts\"、\"mpeg\"、\"mpg\"、\"m4v\" 和 \"vob\" 等視頻格式，其他格式仍需使用外部播放器播放"
+            "value" : "由於macOS原生僅支援 \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\", \"vob\" 影片，其他格式仍須使用外部播放器播放。"
           }
         }
       }
@@ -1322,7 +1322,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haga clic en los bordes para cambiar las imágenes"
+            "value" : "Hacer clic en los bordes para cambiar de imagen"
           }
         },
         "fr" : {
@@ -1340,13 +1340,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エッジをクリックすると画像が切り替わります"
+            "value" : "画面の端をクリックして画像を切り替える"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모서리를 클릭하여 이미지를 전환하세요"
+            "value" : "가장자리를 클릭하여 이미지 전환"
           }
         },
         "nl" : {
@@ -1400,7 +1400,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按一下邊緣以切換影像"
+            "value" : "按一下邊緣切換圖像"
           }
         }
       }
@@ -1412,13 +1412,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "احتفظ بالحالة المتكررة والفلتر عند تبديل الدلائل"
+            "value" : "الاحتفاظ بحالة الوضع التكراري والفلتر عند التبديل بين المجلدات"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beibehalten des rekursiven und Filterstatus beim Wechseln von Verzeichnissen"
+            "value" : "Rekursiven Modus und Filter beim Ordnerwechsel beibehalten"
           }
         },
         "en" : {
@@ -1484,19 +1484,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранять рекурсивное и фильтрующее состояние при переключении директорий"
+            "value" : "Сохранять рекурсивный режим и фильтры при смене папки"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behåll rekursivt och filtertillstånd vid byte av kataloger"
+            "value" : "Behåll rekursivt läge och filterinställningar vid byte av kataloger"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dizinleri Değiştirirken Özyinelemeli ve Filtre Durumunu Koru"
+            "value" : "Dizinleri Değiştirirken Özyinelemeli Modu ve Filtre Ayarlarını Koru"
           }
         },
         "zh-Hans" : {
@@ -1508,7 +1508,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切換目錄時保持遞迴和篩選狀態"
+            "value" : "切換目錄時保留遞迴和篩選狀態"
           }
         }
       }
@@ -1586,7 +1586,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preto em Ecrã Total"
+            "value" : "Preto em Ecrã Inteiro"
           }
         },
         "ru" : {
@@ -1616,7 +1616,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全螢幕時為黑色"
+            "value" : "僅全螢幕時為黑色"
           }
         }
       }
@@ -1628,7 +1628,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عرض الفيديو"
+            "value" : "عرض الفيديو:"
           }
         },
         "de" : {
@@ -1724,7 +1724,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "影片視圖："
+            "value" : "影片檢視："
           }
         }
       }
@@ -1736,13 +1736,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قم بالتمرير على عجلة الفأرة للتكبير بدلاً من تبديل الصور"
+            "value" : "استخدام عجلة الفأرة للتكبير أو التصغير بدلاً من تبديل الصور"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scrollen Sie das Mausrad zum Zoomen anstatt zum Wechseln der Bilder"
+            "value" : "Mit dem Mausrad zoomen statt Bilder wechseln"
           }
         },
         "en" : {
@@ -1754,49 +1754,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desplaza la rueda del mouse para hacer zoom en lugar de cambiar imágenes"
+            "value" : "Girar la rueda del ratón para hacer zoom en lugar de cambiar de imagen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites défiler la molette de la souris pour zoomer au lieu de passer d'images"
+            "value" : "Utiliser la molette pour zoomer au lieu de changer d’image"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scorri la rotella del mouse per ingrandire invece di cambiare immagine"
+            "value" : "Scorri la rotella del mouse per ingrandire o ridurre invece di cambiare immagine"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マウスホイールをスクロールして画像を切り替える代わりにズーム"
+            "value" : "マウスホイールで画像を切り替えずに拡大・縮小"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마우스 휠 스크롤로 이미지를 전환하는 대신 확대하기"
+            "value" : "마우스 휠로 이미지 전환 대신 확대/축소"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scroll met muiswiel om in te zoomen in plaats van afbeeldingen te wisselen"
+            "value" : "Met het muiswiel zoomen in plaats van door afbeeldingen bladeren"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przewiń kółkiem myszy, aby powiększyć zamiast przełączać obrazy"
+            "value" : "Zmieniaj powiększenie kółkiem myszy zamiast przełączać obrazy"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Role a roda do mouse para ampliar em vez de alternar imagens"
+            "value" : "Usar a roda do mouse para aplicar zoom em vez de trocar de imagem"
           }
         },
         "pt-PT" : {
@@ -1808,7 +1808,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прокручивайте колесо мыши для увеличения вместо переключения изображений"
+            "value" : "Менять масштаб колёсиком мыши вместо переключения изображений"
           }
         },
         "sv" : {
@@ -1820,7 +1820,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüntüleri Değiştirmek Yerine Yakınlaştırmak İçin Fare Tekerleğini Kaydır"
+            "value" : "Görüntüyü Değiştirmek Yerine Fare Tekerleğiyle Yakınlaştır ve Uzaklaştır"
           }
         },
         "zh-Hans" : {
@@ -1832,7 +1832,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "滾動鼠標滾輪以縮放而非切換圖片"
+            "value" : "轉動滑鼠滾輪以縮放而非切換圖像"
           }
         }
       }
@@ -1880,7 +1880,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "イメージビュー"
+            "value" : "画像表示："
           }
         },
         "ko" : {
@@ -1928,7 +1928,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüntü Görüntüleyici:"
+            "value" : "Resim Görünümü:"
           }
         },
         "zh-Hans" : {
@@ -1940,7 +1940,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "影像檢視"
+            "value" : "圖像檢視："
           }
         }
       }
@@ -2204,7 +2204,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "背景:"
+            "value" : "背景："
           }
         },
         "ko" : {
@@ -2252,7 +2252,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arka plan:"
+            "value" : "Arka Plan:"
           }
         },
         "zh-Hans" : {
@@ -2294,7 +2294,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vidrio"
+            "value" : "Cristal"
           }
         },
         "fr" : {
@@ -2384,7 +2384,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالنسبة للصينية، استخدم بينيين الكامل للبحث"
+            "value" : "البحث بالتهجئة الصينية الكاملة بنظام بينيين"
           }
         },
         "de" : {
@@ -2402,7 +2402,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para el chino usa el pinyin completo para la búsqueda"
+            "value" : "Buscar por pinyin completo en chino"
           }
         },
         "fr" : {
@@ -2420,7 +2420,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中国語では検索に全ピンインを使用"
+            "value" : "中国語の検索にピンインの完全なつづりを使用"
           }
         },
         "ko" : {
@@ -2432,7 +2432,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor Chinees Volledig Pinyin Gebruiken voor Zoeken"
+            "value" : "Zoeken met volledig pinyin voor Chinees"
           }
         },
         "pl" : {
@@ -2480,7 +2480,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對於中文使用全拼搜索"
+            "value" : "使用漢語拼音全拼搜尋"
           }
         }
       }
@@ -2492,7 +2492,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالنسبة إلى الدلائل في قائمة الاستبعاد، لن تُستخدم الصور بداخلها عند إنشاء الصور المصغرة لأنفسها أو لمجلداتها الرئيسية."
+            "value" : "لن تُستخدم الصور الموجودة في المجلدات المستبعدة عند إنشاء الصور المصغرة لهذه المجلدات أو للمجلدات التي تحتويها مباشرةً."
           }
         },
         "de" : {
@@ -2510,7 +2510,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para los directorios en la lista de exclusión, las imágenes dentro de ellos no se utilizarán al generar miniaturas para ellos mismos o sus carpetas principales."
+            "value" : "Las imágenes de los directorios excluidos no se utilizarán para generar miniaturas de esos directorios ni de sus carpetas superiores."
           }
         },
         "fr" : {
@@ -2552,7 +2552,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para diretórios na lista de exclusão, as imagens dentro deles não serão usadas ao gerar miniaturas para eles mesmos ou suas pastas principais."
+            "value" : "As imagens dos diretórios excluídos não serão usadas para gerar miniaturas desses diretórios nem de suas pastas superiores."
           }
         },
         "pt-PT" : {
@@ -2588,7 +2588,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在排除清單中的目錄中，生成它們自身或其父檔案夾的縮圖時，其內的圖片將不會被使用"
+            "value" : "若目錄在排除清單中，為該目錄及其上層資料夾產生縮圖時，將不會使用其中的圖像。"
           }
         }
       }
@@ -2636,13 +2636,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黒色"
+            "value" : "ブラック"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "검정색"
+            "value" : "검정"
           }
         },
         "nl" : {
@@ -2672,7 +2672,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Черное"
+            "value" : "Черный"
           }
         },
         "sv" : {
@@ -2726,7 +2726,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar Reproductor de Video Interno"
+            "value" : "Usar reproductor de video interno"
           }
         },
         "fr" : {
@@ -2774,13 +2774,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilizar Leitor de Vídeo Interno"
+            "value" : "Usar Leitor de Vídeo Interno"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Использовать встроенный видеоплеер"
+            "value" : "Использовать внутренний видеоплеер"
           }
         },
         "sv" : {
@@ -2804,7 +2804,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用內部視頻播放器"
+            "value" : "使用內建影片播放器"
           }
         }
       }

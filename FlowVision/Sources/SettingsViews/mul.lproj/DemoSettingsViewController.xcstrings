@@ -59,6 +59,12 @@
             "value" : "Hernoemen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień nazwę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Byt namn"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Adlandır"
           }
         },
         "zh-Hans" : {
@@ -146,13 +158,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "빠른 검색: "
+            "value" : "빠른 검색:"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snel zoeken:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie wyszukiwanie:"
           }
         },
         "pt-BR" : {
@@ -177,6 +195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snabbsökning:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hızlı Arama:"
           }
         },
         "zh-Hans" : {
@@ -248,7 +272,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toetsenbord sneltoetsen:"
+            "value" : "Sneltoetsen:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróty klawiaturowe:"
           }
         },
         "pt-BR" : {
@@ -273,6 +303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tangentbordsgenvägar:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klavye Kısayolları:"
           }
         },
         "zh-Hans" : {
@@ -347,6 +383,12 @@
             "value" : "Enter-toets:"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz Enter:"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -371,6 +413,12 @@
             "value" : "Enter-tangenten:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter Tuşu:"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -380,7 +428,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter 鍵："
+            "value" : "Enter鍵："
           }
         }
       }
@@ -392,7 +440,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انقر نقرًا مزدوجًا لفتح/إغلاق الصورة. \nاضغط مع الاستمرار على زر الفأرة الأيمن/الأيسر وقم بتمرير العجلة للتكبير.\nاضغط مع الاستمرار على زر الفأرة الأوسط واسحب لتحريك النافذة.\nاضغط مطولاً على زر الفأرة الأيسر للتبديل إلى التكبير بنسبة 100%.\nاضغط مطولاً على زر الفأرة الأيمن لتناسب الصورة مع العرض."
+            "value" : "انقر نقرًا مزدوجًا لفتح/إغلاق الصورة. \nاضغط مع الاستمرار على زر الفأرة الأيمن/الأيسر وقم بتمرير العجلة للتكبير أو التصغير.\nاضغط مع الاستمرار على زر الفأرة الأوسط واسحب لتحريك النافذة.\nاضغط مطولاً على زر الفأرة الأيسر للتبديل إلى التكبير بنسبة 100%.\nاضغط مطولاً على زر الفأرة الأيمن لتناسب الصورة مع العرض."
           }
         },
         "de" : {
@@ -416,7 +464,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double-cliquez pour ouvrir/fermer l'image.\nMaintenez enfoncé le bouton droit/gauche de la souris et faites défiler la molette pour zoomer.\nMaintenez enfoncé le bouton central de la souris et faites glisser pour déplacer la fenêtre.\nMaintenez enfoncé le bouton gauche de la souris pour passer à un zoom de 100%.  \nMaintenez enfoncé le bouton droit de la souris pour adapter l'image à l'affichage."
+            "value" : "Double-cliquez pour ouvrir/fermer l'image.\nMaintenez enfoncé le bouton droit/gauche de la souris et faites défiler la molette pour zoomer.\nMaintenez enfoncé le bouton central de la souris et faites glisser pour déplacer la fenêtre.\nMaintenez enfoncé le bouton gauche de la souris pour passer à un zoom de 100%.\nMaintenez enfoncé le bouton droit de la souris pour adapter l'image à l'affichage."
           }
         },
         "it" : {
@@ -434,13 +482,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미지를 열거나 닫으려면 더블 클릭하세요.\n확대하려면 오른쪽/왼쪽 마우스 버튼을 누른 상태에서 휠을 스크롤하세요.\n창을 이동하려면 가운데 마우스 버튼을 누른 상태에서 드래그하세요.\n100% 확대를 위해 왼쪽 마우스 버튼을 길게 누르세요.\n이미지 크기를 보기 맞춤으로 조정하려면 오른쪽 마우스 버튼을 길게 누르세요."
+            "value" : "이미지를 열거나 닫으려면 더블 클릭하세요.\n확대하거나 축소하려면 오른쪽/왼쪽 마우스 버튼을 누른 상태에서 휠을 스크롤하세요.\n창을 이동하려면 가운데 마우스 버튼을 누른 상태에서 드래그하세요.\n100% 확대를 위해 왼쪽 마우스 버튼을 길게 누르세요.\n이미지 크기를 보기 맞춤으로 조정하려면 오른쪽 마우스 버튼을 길게 누르세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dubbelklik om de afbeelding te openen/sluiten.\nHoud de rechter/linker muisknop ingedrukt en scroll met het wiel om in te zoomen.\nHoud de middelste muisknop ingedrukt en sleep om het venster te verplaatsen.\nHoud de linker muisknop lang ingedrukt om naar 100% zoom te schakelen.\nHoud de rechter muisknop lang ingedrukt om de afbeelding aan te passen aan de weergave."
+            "value" : "Dubbelklik om de afbeelding te openen/sluiten.\nHoud de rechter/linker muisknop ingedrukt en scroll met het wiel om in of uit te zoomen.\nHoud de middelste muisknop ingedrukt en sleep om het venster te verplaatsen.\nHoud de linker muisknop lang ingedrukt om naar 100% zoom te schakelen.\nHoud de rechter muisknop lang ingedrukt om de afbeelding aan te passen aan de weergave."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij dwukrotnie, aby otworzyć/zamknąć obraz. \nPrzytrzymaj prawy/lewy przycisk myszy i przewiń kółkiem, aby powiększyć lub pomniejszyć obraz.\nPrzytrzymaj środkowy przycisk myszy i przeciągnij, aby przesunąć okno.\nDługie naciśnięcie lewego przycisku myszy przełącza na 100% powiększenie.\nDługie naciśnięcie prawego przycisku myszy dopasowuje obraz do widoku."
           }
         },
         "pt-BR" : {
@@ -458,13 +512,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дважды щелкните, чтобы открыть/закрыть изображение. \nУдерживайте правую/левую кнопку мыши и прокручивайте колесо для увеличения.\nУдерживайте среднюю кнопку мыши и перетащите, чтобы переместить окно.\nДолгое нажатие на левую кнопку мыши переключает на 100% увеличение.\nДолгое нажатие на правую кнопку мыши подгоняет изображение по размеру окна."
+            "value" : "Дважды щелкните, чтобы открыть/закрыть изображение. \nУдерживайте правую/левую кнопку мыши и прокручивайте колесо для изменения масштаба.\nУдерживайте среднюю кнопку мыши и перетащите, чтобы переместить окно.\nДолгое нажатие на левую кнопку мыши переключает на 100% увеличение.\nДолгое нажатие на правую кнопку мыши подгоняет изображение по размеру окна."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dubbelklicka för att öppna/stänga bilden. \nHåll ned höger/vänster musknapp och rulla hjulet för att zooma.\nHåll ned mittenknappen och dra för att flytta fönstret.\nHåll vänster musknapp nedtryckt för att växla till 100% zoom.\nHåll höger musknapp nedtryckt för att anpassa bilden till vyn."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntüyü açmak/kapatmak için çift tıklayın. \nYakınlaştırmak veya uzaklaştırmak için sağ/sol fare düğmesini basılı tutun ve tekerleği kaydırın.\nPencereyi taşımak için orta fare düğmesini basılı tutun ve sürükleyin.\n%100 yakınlaştırmaya geçmek için sol fare düğmesine uzun basın.\nGörüntüyü görünüme sığdırmak için sağ fare düğmesine uzun basın."
           }
         },
         "zh-Hans" : {
@@ -476,7 +536,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "雙擊以開啟/關閉圖片。\n按住右鍵/左鍵並滾動滾輪以縮放。\n按住中鍵並拖曳以移動窗口。\n長按左鍵切換至100%縮放。\n長按右鍵使圖片適合視窗顯示。"
+            "value" : "雙擊開啟/關閉圖片。\n按住右鍵/左鍵並轉動滾輪即可縮放。\n按住中鍵拖曳即可移動視窗。\n長按左鍵切換至 100%縮放。\n長按右鍵將圖片縮放至符合檢視範圍。"
           }
         }
       }
@@ -488,7 +548,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اضغط على Opt + 1~9 للتبديل إلى الملف الشخصي المقابل  \nاضغط على Opt + Cmd + 1~9 لحفظ التخطيط والنمط الحاليين إلى الملف الشخصي المقابل  \nتشمل التكوينات المتضمنة في التبديل: ما إذا كان سيتم عرض الشريط الجانبي، نوع العرض، طريقة الفرز، حجم الصورة المصغرة، والأنماط المخصصة (مثل ما إذا كان سيتم عرض أسماء الملفات وعرض حدود الصورة المصغرة)"
+            "value" : "اضغط على Opt + 1~9 للتبديل إلى ملف الإعدادات المقابل.\nاضغط على Opt + Cmd + 1~9 لحفظ التخطيط والنمط الحاليين في ملف الإعدادات المقابل.\nيشمل التبديل إظهار الشريط الجانبي أو إخفاءه ونوع العرض وطريقة الفرز وحجم الصور المصغرة والأنماط المخصصة، مثل إظهار أسماء الملفات وعرض حدود الصور المصغرة."
           }
         },
         "de" : {
@@ -506,7 +566,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presiona Opt + 1~9 para cambiar al perfil correspondiente.  \nPresiona Opt + Cmd + 1~9 para guardar el diseño y estilo actuales en el perfil correspondiente.  \nLas configuraciones involucradas en el cambio incluyen: si mostrar la barra lateral, tipo de vista, método de clasificación, tamaño de la miniatura y estilos personalizados (como si mostrar los nombres de archivo y el ancho del borde de la miniatura)."
+            "value" : "Presiona Opt + 1~9 para cambiar al perfil correspondiente.\nPresiona Opt + Cmd + 1~9 para guardar el diseño y estilo actuales en el perfil correspondiente.\nAl cambiar de perfil se aplican la visibilidad de la barra lateral, el tipo de vista, el criterio de ordenación, el tamaño de las miniaturas y los estilos personalizados (como la visibilidad de los nombres de archivo y el grosor del borde de las miniaturas)."
           }
         },
         "fr" : {
@@ -518,19 +578,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premi Opt + 1~9 per passare al profilo corrispondente.\nPremi Opt + Cmd + 1~9 per salvare il layout e lo stile attuali nel profilo corrispondente.\nLe configurazioni coinvolte nel passaggio includono: se visualizzare la barra laterale, il tipo di vista, il metodo di ordinamento, la dimensione delle miniature e gli stili personalizzati (come se visualizzare i nomi dei file e la larghezza del bordo della miniatura)"
+            "value" : "Premi Opt + 1~9 per passare al profilo corrispondente.\nPremi Opt + Cmd + 1~9 per salvare il layout e lo stile attuali nel profilo corrispondente.\nIl profilo comprende la visibilità della barra laterale, il tipo di vista, il criterio di ordinamento, le dimensioni delle miniature e gli stili personalizzati (come la visualizzazione dei nomi dei file e lo spessore del bordo delle miniature)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opt + 1〜9 を押して対応するプロファイルに切り替えます。\nAlt + Cmd + 1〜9 を押して現在のレイアウトとスタイルを対応するプロファイルに保存します 。\n切り替えに関与する設定にはサイドバーを表示するか否かビュータイプソート方法サムネイルサイズカスタムスタイル（ファイル名を表示するかどうかやサムネイル枠の幅など）が含まれます。"
+            "value" : "Opt + 1〜9 で対応するプロファイルに切り替えます。\nOpt + Cmd + 1〜9 で現在のレイアウトとスタイルを対応するプロファイルに保存します。\n切り替えの対象は、サイドバーの表示、表示形式、並べ替え方法、サムネイルのサイズ、カスタムスタイル（ファイル名の表示やサムネイルの枠線の幅など）です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opt + 1~9를 눌러 해당 프로필로 전환하세요.\nAlt + Cmd + 1~9를 눌러 현재 레이아웃과 스타일을 해당 프로필에 저장하세요.\n전환 시 포함되는 구성 요소는 사이드바 표시 여부, 보기 유형, 정렬 방법, 썸네일 크기 및 사용자 정의 스타일(파일 이름 표시 여부 및 썸네일 테두리 너비 등)입니다."
+            "value" : "Opt + 1~9를 눌러 해당 프로필로 전환하세요.\nOpt + Cmd + 1~9를 눌러 현재 레이아웃과 스타일을 해당 프로필에 저장하세요.\n전환 시 포함되는 구성 요소는 사이드바 표시 여부, 보기 유형, 정렬 방법, 썸네일 크기 및 사용자 정의 스타일(파일 이름 표시 여부 및 썸네일 테두리 너비 등)입니다."
           }
         },
         "nl" : {
@@ -539,28 +599,40 @@
             "value" : "Druk op Opt + 1~9 om over te schakelen naar het overeenkomstige profiel.\nDruk op Opt + Cmd + 1~9 om de huidige indeling en stijl op te slaan in het overeenkomstige profiel.\nDe configuraties die bij het schakelen betrokken zijn, zijn onder andere: of de zijbalk wordt weergegeven, weergavetype, sorteermethode, miniatuurgrootte en aangepaste stijlen (zoals of bestandsnamen worden weergegeven en de breedte van de miniatuurrand)."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij Opt + 1~9, aby przełączyć się na odpowiedni profil\nNaciśnij Opt + Cmd + 1~9, aby zapisać bieżący układ i styl do odpowiedniego profilu\nProfil obejmuje widoczność paska bocznego, typ widoku, sposób sortowania, rozmiar miniatur i ustawienia stylu (takie jak widoczność nazw plików i szerokość obramowania miniatur)."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pressione Opt + 1~9 para alternar para o perfil correspondente.\nPressione Opt + Cmd + 1~9 para salvar o layout e estilo atual no perfil correspondente.\nAs configurações envolvidas na alternância incluem: exibir ou não a barra lateral, tipo de visualização, método de ordenação, tamanho das miniaturas e estilos personalizados (como exibir ou não nomes de arquivos e a largura da borda da miniatura)."
+            "value" : "Pressione Opt + 1~9 para alternar para o perfil correspondente.\nPressione Opt + Cmd + 1~9 para salvar o layout e o estilo atuais no perfil correspondente.\nAs configurações envolvidas na alternância incluem: exibir ou não a barra lateral, tipo de visualização, método de ordenação, tamanho das miniaturas e estilos personalizados (como exibir ou não nomes de arquivos e a largura da borda da miniatura)."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carregue Opt + 1~9 para mudar para o perfil correspondente.  \nCarregue Opt + Cmd + 1~9 para guardar a disposição e estilo atuais no perfil correspondente.  \nAs configurações envolvidas na mudança incluem: se deve mostrar a barra lateral, tipo de visualização, método de ordenação, tamanho da miniatura e estilos personalizados (como se deve mostrar os nomes dos ficheiros e a largura da borda da miniatura)."
+            "value" : "Carregue Opt + 1~9 para mudar para o perfil correspondente.\nCarregue Opt + Cmd + 1~9 para guardar a disposição e estilo atuais no perfil correspondente.\nAs configurações envolvidas na mudança incluem: se deve mostrar a barra lateral, tipo de visualização, método de ordenação, tamanho da miniatura e estilos personalizados (como se deve mostrar os nomes dos ficheiros e a largura da borda da miniatura)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите Opt + 1~9, чтобы переключиться на соответствующий профиль.  \nНажмите Opt + Cmd + 1~9, чтобы сохранить текущую раскладку и стиль в соответствующий профиль.  \nКонфигурации, участвующие в переключении, включают: отображение боковой панели, тип просмотра, метод сортировки, размер миниатюр и пользовательские стили (например, отображать ли имена файлов и ширину границы миниатюры)."
+            "value" : "Нажмите Opt + 1~9, чтобы переключиться на соответствующий профиль.\nНажмите Opt + Cmd + 1~9, чтобы сохранить текущую раскладку и стиль в соответствующий профиль.\nПри смене профиля применяются следующие настройки: видимость боковой панели, тип представления, порядок сортировки, размер миниатюр и параметры оформления (например, отображение имён файлов и толщина рамки миниатюры)."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tryck på Opt + 1~9 för att byta till motsvarande profil.\nTryck på Opt + Cmd + 1~9 för att spara aktuell layout och stil till motsvarande profil.\nKonfigurationerna som är involverade i bytet inkluderar: om sidopanelen ska visas, vytyp, sorteringsmetod, miniatyrbildsstorlek och anpassade stilar (till exempel om filnamn ska visas och bredden på miniatyrbildens kant)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opt + 1~9 tuşlarına basarak ilgili profile geçiş yapın\nOpt + Cmd + 1~9 tuşlarına basarak mevcut düzeni ve stili ilgili profile kaydedin\nGeçişte yer alan yapılandırmalar şunları içerir: kenar çubuğunun görüntülenip görüntülenmeyeceği, görünüm türü, sıralama yöntemi, küçük resim boyutu ve özel stiller (örneğin dosya adlarının görüntülenip görüntülenmeyeceği ve küçük resim kenarlığının genişliği)"
           }
         },
         "zh-Hans" : {
@@ -572,7 +644,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按 Opt + 1～9 切換到對應的配置檔案。  \n按 Opt + Cmd + 1～9 保存當前佈局和樣式到對應的配置檔案。\n切換涉及的配置包括：是否顯示側邊欄、檢視類型、排序方式、縮圖大小、自定樣式（如是否顯示檔案名稱及縮圖邊框寬度）。"
+            "value" : "按 Opt + 1~9 切換至對應的設定檔。\n按 Opt + Cmd + 1~9 將目前的佈局與樣式儲存至對應的設定檔。\n切換的設定包括：是否顯示側邊欄、檢視類型、排序方式、縮圖大小、自訂樣式（例如是否顯示檔名、縮圖邊框寬度）。"
           }
         }
       }
@@ -635,6 +707,12 @@
             "value" : "Afbeelding bekijken:"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeglądanie obrazów:"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -659,6 +737,12 @@
             "value" : "Bildvisning:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resimlere Göz Atma:"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -668,7 +752,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "圖片查看："
+            "value" : "圖像瀏覽："
           }
         }
       }
@@ -686,7 +770,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In der Miniaturansicht: W/S/A/D/E entsprechen Rechtsklick-Gesten hoch/runter/links/rechts/rechts-oben.  \nIn der Bildansicht: W/S vergrößern/verkleinern, Z auf 100% zoomen, X anpassen, A/D vorheriges/nächstes Bild."
+            "value" : "In der Miniaturansicht: W/S/A/D/E entsprechen Rechtsklick-Gesten hoch/runter/links/rechts/rechts-oben.\nIn der Bildansicht: W/S vergrößern/verkleinern, Z auf 100% zoomen, X anpassen, A/D vorheriges/nächstes Bild."
           }
         },
         "en" : {
@@ -704,7 +788,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En mode vignette : W/S/A/D/E correspondent aux gestes de clic droit haut/bas/gauche/droite/haut-droit.\nEn mode image : W/S zoom avant/zoom arrière, Z zoom 100 %, X ajuster au cadre, A/D image précédente/suivante."
+            "value" : "En mode vignette : W/S/A/D/E correspondent aux gestes de clic droit haut/bas/gauche/droite/haut-droite.\nEn mode image : W/S zoom avant/zoom arrière, Z zoom 100 %, X ajuster au cadre, A/D image précédente/suivante."
           }
         },
         "it" : {
@@ -716,19 +800,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サムネイル表示: W/S/A/D/E は右クリックジェスチャーの上下左右および右上に対応します   \n画像表示: W/S でズームイン/ズームアウト, Z で 100% にズーム, X でフィットにズーム, A/D で前/次の画像"
+            "value" : "サムネイル表示：W/S/A/D/E は右クリックジェスチャーの上／下／左／右／右上にそれぞれ対応します。\n画像表示：W/S で拡大／縮小、Z で100%表示、X で画面に合わせて表示、A/D で前／次の画像に移動します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "썸네일 보기에서: W/S/A/D/E는 오른쪽 클릭 제스처와 상/하/좌/우/상우에 대응합니다.  \n이미지 보기에서: W/S 확대/축소, Z 100%까지 확대, X 맞춤 확대, A/D 이전/다음 이미지."
+            "value" : "썸네일 보기에서: W/S/A/D/E는 오른쪽 클릭 제스처와 위/아래/왼쪽/오른쪽/오른쪽 위에 대응합니다.\n이미지 보기에서: W/S 확대/축소, Z 100%까지 확대, X 맞춤 확대, A/D 이전/다음 이미지."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In miniatuurweergave: W/S/A/D/E komen overeen met rechtsklikgebaren omhoog/omlaag/linksom/rechtsom/omhoog-rechts.\nIn beeldweergave: W/S inzoomen/uitzoomen, Z zoom naar 100%, X zoom passend, A/D vorige/volgende afbeelding."
+            "value" : "In de miniatuurweergave komen W/S/A/D/E overeen met de volgende gebaren met de rechtermuisknop: omhoog, omlaag, naar links, naar rechts en schuin rechts omhoog.\nIn de afbeeldingsweergave: W/S om in of uit te zoomen, Z voor 100%, X om de afbeelding passend te maken en A/D voor de vorige of volgende afbeelding."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W widoku miniatur: W/S/A/D/E odpowiadają gestom prawego przycisku myszy góra/dół/lewo/prawo/góra-prawo\nW widoku obrazu: W/S powiększ/pomniejsz, Z powiększ do 100%, X dopasuj do ekranu, A/D poprzedni/następny obraz"
           }
         },
         "pt-BR" : {
@@ -746,13 +836,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В режиме миниатюр: W/S/A/D/E соответствуют жестам правой кнопки мыши вверх/вниз/влево/вправо/вверх-вправо  \nВ режиме просмотра изображений: W/S приближение/отдаление, Z увеличение до 100%, X вписать в размер, A/D предыдущая/следующая картинка"
+            "value" : "В режиме миниатюр: W/S/A/D/E соответствуют жестам правой кнопки мыши вверх/вниз/влево/вправо/вверх-вправо\nВ режиме просмотра изображений: W/S приближение/отдаление, Z увеличение до 100%, X вписать в размер, A/D предыдущая/следующая картинка"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "I miniatyrvy: W/S/A/D/E motsvarar högerklicksgester upp/ner/vänster/höger/upp-höger.\nI bildvy: W/S zooma in/zooma ut, Z zooma till 100%, X zooma för att passa, A/D föregående/nästa bild."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küçük resim görünümünde: W/S/A/D/E tuşları sırasıyla sağ fare tuşuyla yapılan hareketlere (yukarı/aşağı/sol/sağ/yukarı-sağ) karşılık gelir.\nGörüntü görünümünde: W/S yakınlaştır/uzaklaştır, Z %100'e yakınlaştır, X sığdırmak için yakınlaştır, A/D önceki/sonraki görüntü."
           }
         },
         "zh-Hans" : {
@@ -764,7 +860,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在縮略圖檢視中：W/S/A/D/E 對應右鍵手勢 上/下/左/右/右上。\n在圖片檢視中：W/S 放大/縮小，Z 縮放至 100%，X 適合縮放，A/D 上一張/下一張圖片。"
+            "value" : "縮圖檢視時：W/S/A/D/E 分別對應右鍵手勢上/下/左/右/右上。\n圖像檢視時：W/S 放大/縮小，Z 縮放至100%， X 縮放至符合檢視範圍，A/D 上一張/下一張。"
           }
         }
       }
@@ -806,13 +902,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gesti controllo-Click:"
+            "value" : "Gesti con il tasto destro:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右クリックジェスチャー"
+            "value" : "右クリックジェスチャー："
           }
         },
         "ko" : {
@@ -824,7 +920,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klik met de rechtermuisknop-bewegingen:"
+            "value" : "Gebaren met de rechtermuisknop:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesty prawym przyciskiem myszy:"
           }
         },
         "pt-BR" : {
@@ -851,6 +953,12 @@
             "value" : "Högerklicksgester:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ Tıklama Hareketleri:"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -872,7 +980,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التبديل بين الملفات الشخصية:"
+            "value" : "تبديل ملفات الإعدادات:"
           }
         },
         "de" : {
@@ -923,6 +1031,12 @@
             "value" : "Profielwissel:"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełączanie profilu:"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -947,6 +1061,12 @@
             "value" : "Profilväxling:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil Değiştirme:"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -956,7 +1076,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配置檔切換："
+            "value" : "設定檔切換："
           }
         }
       }
@@ -968,7 +1088,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يسار/يمين: الانتقال إلى المجلد التالي/السابق مع الصور/الفيديوهات (ما يعادل منطقياً المجلد التالي عند ترتيب جميع المجلدات على القرص).  \nأعلى: الانتقال إلى الدليل الرئيسي.  \nأسفل: العودة إلى الدليل السابق.  \nأعلى يمين: الانتقال إلى المجلد التالي مع الصور على نفس مستوى المجلد الحالي.  \nأسفل يمين: إغلاق علامة التبويب/النافذة."
+            "value" : "يمينًا أو يسارًا: انتقل إلى المجلد التالي أو السابق الذي يحتوي على صور أو مقاطع فيديو، وفق ترتيب جميع المجلدات على القرص.\nلأعلى: انتقل إلى المجلد الأب.\nلأسفل: عُد إلى المجلد السابق.\nإلى أعلى اليمين: انتقل إلى المجلد التالي الذي يحتوي على صور في مستوى المجلد الحالي نفسه.\nإلى أسفل اليمين: أغلق علامة التبويب أو النافذة."
           }
         },
         "de" : {
@@ -998,13 +1118,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Destra/Sinistra: Passa alla cartella successiva/precedente con immagini/video (logicamente equivalente alla cartella successiva quando si ordinano tutte le cartelle sul disco).  \nSu: Passa alla directory superiore.  \nGiù: Ritorna alla directory precedente.  \nSu-Destra: Passa alla cartella successiva con immagini allo stesso livello della cartella attuale.  \nGiù-Destra: Chiudi la scheda/finestra."
+            "value" : "Destra/Sinistra: Passa alla cartella successiva/precedente con immagini/video (logicamente equivalente alla cartella successiva quando si ordinano tutte le cartelle sul disco).\nSu: Passa alla directory superiore.\nGiù: Ritorna alla directory precedente.\nSu-Destra: Passa alla cartella successiva con immagini allo stesso livello della cartella attuale.\nGiù-Destra: Chiudi la scheda/finestra."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右/左: 次/前の画像/ビデオを含むフォルダに切り替えます (ディスク上のすべてのフォルダを並べ替えたときに論理的に次のフォルダに相当します )\n上: 親ディレクトリに切り替えます\n下: 前のディレクトリに戻ります\n上右: 現在のフォルダーと同じレベルで画像を含む次のフォルダに切り替えます\n下右: タブ/ウィンドウを閉じます"
+            "value" : "右／左：ディスク上のすべてのフォルダを並べた順に、画像やビデオがある次／前のフォルダに移動します。\n上：親フォルダに移動します。\n下：直前のフォルダに戻ります。\n右上：同じ階層で画像がある次のフォルダに移動します。\n右下：タブまたはウィンドウを閉じます。"
           }
         },
         "ko" : {
@@ -1017,6 +1137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechts/Links: Schakel naar de volgende/vorige map met afbeeldingen/video's (logisch equivalent aan de volgende map bij het sorteren van alle mappen op de schijf)\nOmhoog: Ga naar de bovenliggende map\nOmlaag: Ga terug naar de vorige map\nOmhoog-Rechts: Schakel naar de volgende map met afbeeldingen op hetzelfde niveau als de huidige map\nOmlaag-Rechts: Sluit het tabblad/venster"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawo/Lewo: Przełącz na następny/poprzedni folder z obrazami/filmami (logicznie równoważny z następnym folderem przy sortowaniu wszystkich folderów na dysku).\nGóra: Przełącz na katalog nadrzędny.\nDół: Wróć do poprzedniego katalogu.\nGóra-Prawo: Przełącz na następny folder z obrazami na tym samym poziomie co bieżący folder.\nDół-Prawo: Zamknij kartę/okno."
           }
         },
         "pt-BR" : {
@@ -1043,6 +1169,12 @@
             "value" : "Höger/Vänster: Byt till nästa/föregående mapp med bilder/videor (logiskt motsvarande nästa mapp när alla mappar på disken sorteras).\nUpp: Byt till överordnad katalog.\nNer: Återgå till föregående katalog.\nUpp-Höger: Byt till nästa mapp med bilder på samma nivå som den aktuella mappen.\nNer-Höger: Stäng fliken/fönstret."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ/Sol: Görüntülerin/videoların bulunduğu bir sonraki/önceki klasöre geç (diskteki tüm klasörleri sıralarken mantıksal olarak bir sonraki klasöre eşdeğer).\nYukarı: Üst dizine geç.\nAşağı: Önceki dizine dön.\nYukarı-Sağ: Mevcut klasörle aynı seviyede görüntülerin bulunduğu bir sonraki klasöre geç.\nAşağı-Sağ: Sekmeyi/pencereyi kapat."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1052,7 +1184,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右/左：切換到包含圖片/影片的下一個/前一個資料夾（在磁碟上排序所有資料夾時邏輯上等同於下一個資料夾）  \n上：切換到上一層目錄  \n下：返回到前一個目錄  \n右上：切換到與當前資料夾同層的下一個包含圖片的資料夾  \n右下：關閉標籤/視窗"
+            "value" : "向右/左：切換至下一個/上一個有圖片/影片的資料夾(相當於依整個磁碟中所有資料夾的排序前往下一個或上一個資料夾)。\n向上：切換至上層目錄。\n向下：返回上次瀏覽的目錄。\n右上：切換至與目前資料夾同一層且含有圖片的下一個資料夾。\n右下：關閉目前的分頁/視窗。"
           }
         }
       }
@@ -1064,7 +1196,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اضغط على Q في عرض الصور المصغرة لتفعيل البحث السريع، مما يسمح لك بإدخال الكلمات المفتاحية للبحث في وقت قصير لتحديد الملفات. في هذا الوضع، تُستخدم مفاتيح الأرقام والحروف ومفتاح المسافة للخلف للإدخال. لأداء وظيفة بحث شاملة، يرجى استخدام Cmd + F."
+            "value" : "اضغط على Q في عرض الصور المصغرة لتفعيل البحث السريع، مما يسمح لك بإدخال الكلمات المفتاحية للبحث في وقت قصير لتحديد الملفات. في هذا الوضع، تُستخدم مفاتيح الأرقام والحروف ومفتاح الحذف للخلف للإدخال. لأداء وظيفة بحث شاملة، يرجى استخدام Cmd + F."
           }
         },
         "de" : {
@@ -1094,7 +1226,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premi Q nella vista miniatura per attivare Ricerca Rapida, permettendoti di inserire parole chiave di ricerca in breve tempo per individuare file. In questa modalità, i tasti numerici, i tasti lettera e il tasto backspace sono usati per l'input. Per una funzione di ricerca più completa, utilizza Cmd + F."
+            "value" : "Premi Q nella vista miniature per attivare “Ricerca veloce”. Digita subito le parole chiave per individuare un file. In questa modalità, i tasti numerici, le lettere e il tasto Backspace servono per inserire e correggere il testo. Per una ricerca più completa, usa Cmd + F."
           }
         },
         "ja" : {
@@ -1112,7 +1244,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Druk op Q in de miniatuurweergave om de snelle zoekfunctie te activeren, waarmee je binnen korte tijd zoekwoorden kunt invoeren om bestanden te vinden. In deze modus worden voor invoer de cijfertoetsen, lettertoetsen en de backspace-toets gebruikt. Voor een meer uitgebreide zoekfunctie, gebruik Cmd + F."
+            "value" : "Druk in de miniatuurweergave op Q om ‘Snel zoeken’ te activeren. U kunt dan korte tijd zoekwoorden typen om een bestand te vinden. In deze modus gebruikt u de cijfer- en lettertoetsen en Backspace om tekst in te voeren en te corrigeren. Gebruik Cmd + F voor uitgebreidere zoekopties."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij Q w widoku miniatur, aby aktywować Szybkie Wyszukiwanie, co pozwala na wprowadzenie słów kluczowych wyszukiwania w krótkim czasie w celu zlokalizowania plików. W tym trybie do wprowadzania używane są klawisze numeryczne, literowe oraz klawisz backspace. Aby uzyskać bardziej kompleksową funkcję wyszukiwania, użyj Cmd + F."
           }
         },
         "pt-BR" : {
@@ -1139,6 +1277,12 @@
             "value" : "Tryck på Q i miniatyrvyn för att aktivera Snabbsökning, vilket gör att du kan ange sökord inom en kort tid för att hitta filer. I det här läget används sifferknappar, bokstavstangenter och backstegstangenten för inmatning. För en mer omfattande sökfunktion, använd Cmd + F."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küçük resim görünümünde Hızlı Arama'yı etkinleştirmek için Q'ya basın, dosyaları bulmak için kısa sürede arama anahtar kelimeleri girmenizi sağlar. Bu modda, giriş için sayı tuşları, harf tuşları ve geri silme tuşu kullanılır. Daha kapsamlı bir arama işlevi için lütfen Cmd + F kullanın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1148,7 +1292,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在縮圖檢視中按下 Q 鍵以啟用快速搜尋，讓您在短時間內輸入搜尋關鍵字來定位檔案。在此模式下，數字鍵、字母鍵和退格鍵可用於輸入。若需更全面的搜尋功能，請使用 Cmd + F。"
+            "value" : "在縮圖檢視中按Q啟用快速搜尋，可在短時間內輸入搜尋關鍵字來定位檔案。此時數字鍵、字母鍵和退格鍵會用於輸入。若要使用更完整的搜尋功能，請按Cmd + F。"
           }
         }
       }
@@ -1211,6 +1355,12 @@
             "value" : "Openen / Sluiten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz / Zamknij"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1235,6 +1385,12 @@
             "value" : "Öppna / Stäng"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç / Kapat"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1244,7 +1400,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟 / 關閉"
+            "value" : "開啟/關閉"
           }
         }
       }

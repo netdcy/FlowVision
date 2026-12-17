@@ -413,13 +413,13 @@ extension ViewController {
                 if globalVar.loopBrowsing && !noLoopBrowsing {
                     locateLargeImage(direction: 2, isShowReachEndPrompt: isShowReachEndPrompt, firstShowThumb: firstShowThumb)
                 } else if isShowReachEndPrompt {
-                    largeImageView.showInfo(NSLocalizedString("Have Reached the First", comment: "已经是第一张图片"))
+                    largeImageView.showInfo(NSLocalizedString("Have Reached the First", comment: "已经是第一张"))
                 }
             }else if direction == 1 {
                 if globalVar.loopBrowsing && !noLoopBrowsing {
                     locateLargeImage(direction: -2, isShowReachEndPrompt: isShowReachEndPrompt, firstShowThumb: firstShowThumb)
                 }else if isShowReachEndPrompt {
-                    largeImageView.showInfo(NSLocalizedString("Have Reached the Last", comment: "已经是最后一张图片"))
+                    largeImageView.showInfo(NSLocalizedString("Have Reached the Last", comment: "已经是最后一张"))
                 }
             }
         }

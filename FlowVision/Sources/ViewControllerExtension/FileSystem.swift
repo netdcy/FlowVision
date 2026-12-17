@@ -136,7 +136,7 @@ extension ViewController {
                     if now.timeIntervalSince(lastUpdateTime) >= 0.25 {
                         lastUpdateTime = now
                         DispatchQueue.main.async {
-                            statusLabel.stringValue = String(format: NSLocalizedString("scanned-files-progress", comment: "已扫描 %d 个文件，其中图像 %d 个，视频 %d 个"), fc, ic, vc)
+                            statusLabel.stringValue = String(format: NSLocalizedString("scanned-files-progress", comment: "已扫描项目：%d · 图像：%d · 视频：%d"), fc, ic, vc)
                         }
                     }
                 }
@@ -179,7 +179,7 @@ extension ViewController {
             let ic = imageCount
             let vc = videoCount
             lock.unlock()
-            statusLabel.stringValue = String(format: NSLocalizedString("scanned-files-progress", comment: "已扫描 %d 个文件，其中图像 %d 个，视频 %d 个"), fc, ic, vc)
+            statusLabel.stringValue = String(format: NSLocalizedString("scanned-files-progress", comment: "已扫描项目：%d · 图像：%d · 视频：%d"), fc, ic, vc)
             progressIndicator.startAnimation(nil)
             
             NSApp.runModal(for: panel)
@@ -1688,7 +1688,7 @@ extension ViewController {
     private func folderStatisticPairs(_ stat: FolderStatisticInfo) -> [(String, String)] {
         let stat = stat.snapshot()
         return [
-            (NSLocalizedString("Folders", comment: "目录"), "\(stat.folderCount)"),
+            (NSLocalizedString("Folders", comment: "文件夹"), "\(stat.folderCount)"),
             (NSLocalizedString("Files", comment: "文件"), "\(stat.fileCount)"),
             (NSLocalizedString("Images", comment: "图像"), "\(stat.imageCount)"),
             (NSLocalizedString("Videos", comment: "视频"), "\(stat.videoCount)"),

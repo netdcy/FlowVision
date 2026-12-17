@@ -410,7 +410,7 @@ extension ViewController {
                 if publicVar.isInLargeView{
                     previousLargeImage()
                 } else {
-                    switchDirByDirection(direction: .back, stackDeep: 0)
+                    handleHistoryBack()
                 }
                 return nil
             }
@@ -421,7 +421,7 @@ extension ViewController {
                 if publicVar.isInLargeView{
                     nextLargeImage()
                 } else {
-                    switchDirByDirection(direction: .forward, stackDeep: 0)
+                    handleHistoryForward()
                 }
                 return nil
             }

@@ -104,7 +104,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "了解更多…"
+            "value" : "瞭解更多…"
           }
         }
       }
@@ -140,7 +140,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comme Spotlight de macOS ne peut pas indexer les disques externes, les lecteurs réseau ou le contenu des répertoires exclus dans les paramètres de \"Confidentialité de la recherche\", cette application introduit une fonctionnalité d'indexation améliorée : lorsque vous parcourez un dossier dans l'application, elle enregistre les tags associés aux fichiers à l'intérieur de ce dossier.\n\nPlus tard, lorsque vous sélectionnez le tag correspondant dans l'arborescence du répertoire, l'application complétera les résultats de recherche du système en affichant les fichiers pertinents."
+            "value" : "Spotlight ne peut pas indexer les disques externes, les lecteurs réseau ni le contenu des dossiers exclus dans les réglages de confidentialité de la recherche. Pour compléter cet index, l’application enregistre les tags des fichiers de chaque dossier que vous consultez.\n\nLorsque vous sélectionnez ensuite un tag dans l’arborescence, l’application ajoute les fichiers correspondants aux résultats de recherche de macOS."
           }
         },
         "it" : {
@@ -152,13 +152,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS Spotlightは外部ディスク、ネットワークドライブ、または「検索プライバシー」設定で除外されたディレクトリの内容をインデックス化できないため、このアプリは強化されたインデックス機能を導入します: アプリ内でフォルダを閲覧すると、そのフォルダ内のファイルに関連付けられたタグを記録します。\n\n後でディレクトリツリーで対応するタグを選択すると、アプリは関連するファイルを表示することでシステムの検索結果を補完します。"
+            "value" : "macOSのSpotlightでは、外付けディスク、ネットワークドライブ、および「検索のプライバシー」で除外されたフォルダの内容を索引に登録できません。これを補うため、拡張インデックス機能では、アプリ内でフォルダを開くと、その中のファイルに付いたタグを記録します。\n\n次回からフォルダツリーで該当するタグを選択すると、システムの検索結果に加えて、記録したタグに一致するファイルも表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS Spotlight은 외장 디스크, 네트워크 드라이브 또는 \"검색 개인 정보 보호\" 설정에서 제외된 디렉토리의 내용을 인덱싱할 수 없기 때문에, 이 앱은 향상된 인덱싱 기능을 도입합니다: 앱 내에서 폴더를 탐색할 때 해당 폴더 안의 파일과 관련된 태그를 기록합니다.\n\n나중에 디렉토리 트리에서 해당 태그를 선택하면, 앱은 관련 파일을 표시하여 시스템의 검색 결과를 보완합니다."
+            "value" : "macOS의 Spotlight는 외장 디스크, 네트워크 드라이브 또는 \"검색 개인 정보 보호\" 설정에서 제외된 디렉토리의 내용을 인덱싱할 수 없기 때문에, 이 앱은 향상된 인덱싱 기능을 도입합니다: 앱 내에서 폴더를 탐색할 때 해당 폴더 안의 파일과 관련된 태그를 기록합니다.\n\n나중에 디렉토리 트리에서 해당 태그를 선택하면, 앱은 관련 파일을 표시하여 시스템의 검색 결과를 보완합니다."
           }
         },
         "nl" : {
@@ -194,7 +194,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eftersom macOS Spotlight inte kan indexera externa diskar, nätverksenheter eller innehållet i kataloger som är undantagna i inställningarna för \"Sök integritet\", introducerar den här appen en förbättrad indexeringsfunktion: när du bläddrar i en mapp inom appen, registrerar den taggarna som är associerade med filerna i den mappen.\n\nSenare, när du väljer motsvarande tagg i katalogträdet, kommer appen att komplettera systemets sökresultat genom att visa de relevanta filerna."
+            "value" : "Eftersom macOS Spotlight inte kan indexera externa diskar, nätverksenheter eller innehållet i kataloger som är undantagna i inställningarna för \"Integritet vid sökning\", introducerar den här appen en förbättrad indexeringsfunktion: när du bläddrar i en mapp inom appen, registrerar den taggarna som är associerade med filerna i den mappen.\n\nSenare, när du väljer motsvarande tagg i katalogträdet, kommer appen att komplettera systemets sökresultat genom att visa de relevanta filerna."
           }
         },
         "tr" : {
@@ -212,7 +212,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由於 macOS Spotlight 無法索引外部磁碟、網路驅動器或在「搜尋隱私」設定中排除的目錄內容，這個應用程式引入了一個增強的索引功能：當您在應用程式中瀏覽資料夾時，它會記錄該資料夾內檔案的標籤。\n\n稍後，當您在目錄樹中選擇相應的標籤時，應用程式將透過顯示相關檔案來補充系統的搜尋結果。"
+            "value" : "由於 macOS 的 Spotlight 無法索引外接磁碟、網路磁碟機及“搜尋隱私權”設定中排除的目錄內容，本應用程式提供了增強索引功能：當您在應用程式內瀏覽資料夾時，程式會記錄該資料夾內檔案的標籤資訊。\n\n之後，在目錄樹中選取相應標籤時，程式會在系統搜尋結果中補充顯示相關檔案。"
           }
         }
       }
@@ -290,7 +290,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativar Índice Aprimorado"
+            "value" : "Ativar Índice Melhorado"
           }
         },
         "ru" : {
@@ -356,7 +356,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balises personnalisées :"
+            "value" : "Tags personnalisés :"
           }
         },
         "it" : {
@@ -392,7 +392,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tags Personalizados:"
+            "value" : "Tags Personalizadas:"
           }
         },
         "pt-PT" : {
@@ -440,7 +440,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فهرس محسّن:"
+            "value" : "الفهرس المحسّن:"
           }
         },
         "de" : {
@@ -470,7 +470,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indice migliorato:"
+            "value" : "Indice avanzato:"
           }
         },
         "ja" : {
@@ -512,7 +512,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Улучшенный индекс:"
+            "value" : "Расширенный индекс:"
           }
         },
         "sv" : {
@@ -524,7 +524,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geliştirilmiş Dizin:"
+            "value" : "Gelişmiş Dizin:"
           }
         },
         "zh-Hans" : {
@@ -548,13 +548,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يستخدم التطبيق آلية الوسم القياسية في macOS. يرجى التأكد من أن أسماء الوسوم والألوان في هذا التطبيق تتطابق تمامًا مع تلك الموجودة في Finder؛ وإلا، قد تواجه تناقضات في ألوان الوسوم عند عرض أو كتابة الوسوم."
+            "value" : "يستخدم التطبيق نظام العلامات القياسي في macOS. تأكد من أن أسماء العلامات وألوانها في التطبيق تطابق تمامًا ما في Finder، وإلا فقد تختلف الألوان عند عرض العلامات أو كتابتها."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Anwendung verwendet das standardmäßige Tagging-Mechanismus von macOS. Bitte stellen Sie sicher, dass die Tag-Namen und Farben in dieser App genau mit denen im Finder übereinstimmen; andernfalls können Inkonsistenzen bei den Tag-Farben auftreten, wenn Tags angezeigt oder geschrieben werden."
+            "value" : "Die Anwendung verwendet den standardmäßigen Tagging-Mechanismus von macOS. Bitte stellen Sie sicher, dass die Tag-Namen und Farben in dieser App genau mit denen im Finder übereinstimmen; andernfalls können Inkonsistenzen bei den Tag-Farben auftreten, wenn Tags angezeigt oder geschrieben werden."
           }
         },
         "en" : {
@@ -572,13 +572,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'application utilise le mécanisme de marquage standard de macOS. Veuillez vous assurer que les noms et les couleurs des balises dans cette application correspondent exactement à ceux du Finder ; sinon, vous pourriez rencontrer des incohérences dans les couleurs des balises lors de l'affichage ou de l'écriture des balises."
+            "value" : "L’application utilise les tags standard de macOS. Vérifiez que leurs noms et leurs couleurs correspondent exactement à ceux du Finder. Sinon, les couleurs peuvent différer lors de l’affichage ou de l’enregistrement des tags."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'applicazione utilizza il meccanismo di etichettatura standard di macOS. Assicurati che i nomi e i colori delle etichette in questa app corrispondano esattamente a quelli in Finder; altrimenti, potresti riscontrare incongruenze nei colori delle etichette durante la visualizzazione o la scrittura delle etichette."
+            "value" : "L’app usa i tag standard di macOS. Assicurati che i nomi e i colori dei tag nell’app corrispondano esattamente a quelli del Finder. In caso contrario, i colori potrebbero non coincidere quando visualizzi o scrivi i tag."
           }
         },
         "ja" : {
@@ -644,7 +644,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此應用程式使用 macOS 的標準標籤機制。請確保此應用程式中的標籤名稱和顏色與 Finder 中的完全匹配，否則在顯示或寫入標籤時可能會遇到標籤顏色不一致的情況。"
+            "value" : "本應用程式使用 macOS 標準標籤機制。請確認應用程式中的標籤名稱與顏色和 Finder 中的設定完全一致，以免顯示或寫入標籤時出現顏色不一致的情況。"
           }
         }
       }

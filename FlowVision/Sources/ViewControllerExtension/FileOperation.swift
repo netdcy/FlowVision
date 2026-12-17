@@ -442,8 +442,8 @@ extension ViewController {
         // If there are files with same name, show dialog asking whether to continue
         if hasDuplicates {
             let alert = NSAlert()
-            alert.messageText = NSLocalizedString("has-same-name-files", comment: "发现同名文件")
-            alert.informativeText = NSLocalizedString("has-same-name-files-info", comment: "来源文件中包含同名文件，是否自动重命名？")
+            alert.messageText = NSLocalizedString("has-same-name-files", comment: "存在同名项目")
+            alert.informativeText = NSLocalizedString("has-same-name-files-info", comment: "所选项目中有名称相同的文件或文件夹。是否自动重命名？\n\n例如，来自不同文件夹的三个 abc.jpg，在目标文件夹中可能会被命名为 abc.jpg、abc_2.jpg 和 abc_3.jpg。如果这些名称已被占用，编号会继续顺延。\n\n请确认命名方式符合预期后再继续。")
             alert.alertStyle = .warning
             // 设置系统提示图标
             // Set system notification icon
@@ -731,8 +731,8 @@ extension ViewController {
         // If there are files with same name, show dialog asking whether to continue
         if hasDuplicates {
             let alert = NSAlert()
-            alert.messageText = NSLocalizedString("has-same-name-files", comment: "发现同名文件")
-            alert.informativeText = NSLocalizedString("has-same-name-files-info", comment: "来源文件中包含同名文件，是否自动重命名？")
+            alert.messageText = NSLocalizedString("has-same-name-files", comment: "存在同名项目")
+            alert.informativeText = NSLocalizedString("has-same-name-files-info", comment: "所选项目中有名称相同的文件或文件夹。是否自动重命名？\n\n例如，来自不同文件夹的三个 abc.jpg，在目标文件夹中可能会被命名为 abc.jpg、abc_2.jpg 和 abc_3.jpg。如果这些名称已被占用，编号会继续顺延。\n\n请确认命名方式符合预期后再继续。")
             alert.alertStyle = .warning
             // 设置系统提示图标
             // Set system notification icon
@@ -965,7 +965,7 @@ extension ViewController {
             if ifHasPermission{
                 alert.informativeText = NSLocalizedString("ask-to-delete", comment: "你确定要将这些文件移动到废纸篓吗？")
             }else{
-                alert.informativeText = NSLocalizedString("ask-to-delete-nopermission", comment: "你确定要将这些文件移动到废纸篓吗？(无权限)")
+                alert.informativeText = NSLocalizedString("ask-to-delete-nopermission", comment: "你确定要将所选项目移动到废纸篓吗？\n\nFlowVision 尚未获得控制 Finder 所需的“自动化”权限。如果继续，FlowVision 只能调用 macOS 的系统 API 来移动这些项目。该 API 不会保留项目的原位置信息。\n\n因此，在废纸篓中右键点按这些项目时，菜单中不会出现“放回原处”选项。")
             }
         }
         alert.alertStyle = .warning

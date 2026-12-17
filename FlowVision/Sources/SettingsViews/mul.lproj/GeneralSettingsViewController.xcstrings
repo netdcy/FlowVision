@@ -62,7 +62,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etykieta:"
+            "value" : "Podpowiedź:"
           }
         },
         "pt-BR" : {
@@ -146,7 +146,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Homepage"
+            "value" : "Pagina principale"
           }
         },
         "ja" : {
@@ -320,7 +320,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "權限："
+            "value" : "權限設定："
           }
         }
       }
@@ -428,7 +428,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇資料夾..."
+            "value" : "選擇目錄…"
           }
         }
       }
@@ -536,7 +536,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關閉最後一個窗口時退出應用程序"
+            "value" : "關閉最後一個視窗時結束應用程式"
           }
         }
       }
@@ -644,7 +644,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動隱藏工具欄"
+            "value" : "自動隱藏工具列"
           }
         }
       }
@@ -800,13 +800,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最後のフォルダ"
+            "value" : "前回開いたフォルダ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막 폴더"
+            "value" : "마지막으로 연 폴더"
           }
         },
         "nl" : {
@@ -860,7 +860,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上一個資料夾"
+            "value" : "上次開啟的目錄"
           }
         }
       }
@@ -968,7 +968,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主頁"
+            "value" : "首頁"
           }
         }
       }
@@ -1076,7 +1076,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點擊按鈕以將此應用程序設置為常見圖像格式的默認程序。對於其他圖像格式，如PSD和RAW，請手動關聯。"
+            "value" : "按一下按鈕將此應用程式設為常見圖像格式的預設程式。其他圖像格式如PSD和RAW等請手動關聯。"
           }
         }
       }
@@ -1094,7 +1094,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Curser:"
+            "value" : "Mauszeiger:"
           }
         },
         "en" : {
@@ -1184,7 +1184,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "游標："
+            "value" : "滑鼠指標："
           }
         }
       }
@@ -1262,7 +1262,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Definir como Aplicação Padrão"
+            "value" : "Definir como Aplicação Predefinida"
           }
         },
         "ru" : {
@@ -1508,7 +1508,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新啟動應用程式以使更改生效"
+            "value" : "重新啟動應用程式以套用變更。"
           }
         }
       }
@@ -1628,13 +1628,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عند تفعيل هذا الخيار، لا يمكن استخدام شريط التبويبات المتعددة. أعد تشغيل التطبيق لتصبح التغييرات سارية المفعول."
+            "value" : "عند تفعيل هذا الخيار، لا يمكن استخدام شريط التبويبات المتعددة.\nأعد تشغيل التطبيق لتصبح التغييرات سارية المفعول."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn diese Option aktiviert ist, kann die Multi-Tab-Leiste nicht verwendet werden \nStarten Sie die Anwendung neu, damit die Änderungen wirksam werden"
+            "value" : "Wenn diese Option aktiviert ist, steht die Tableiste nicht zur Verfügung.\nStarten Sie die App neu, damit die Änderungen wirksam werden."
           }
         },
         "en" : {
@@ -1646,37 +1646,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando esta opción está habilitada, la barra de pestañas múltiples no se puede usar\nReinicie la aplicación para que los cambios surtan efecto"
+            "value" : "Si activas esta opción, no podrás usar la barra de pestañas.\nReinicia la aplicación para que los cambios surtan efecto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorsque cette option est activée, la barre multi-onglets ne peut pas être utilisée. Redémarrez l'application pour que les modifications prennent effet."
+            "value" : "Lorsque cette option est activée, la barre multi-onglets ne peut pas être utilisée.\nRedémarrez l'application pour que les modifications prennent effet."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando questa opzione è abilitata, la barra multi-tab non può essere utilizzata. Riavvia l'applicazione affinché le modifiche abbiano effetto."
+            "value" : "Quando questa opzione è abilitata, la barra multi-tab non può essere utilizzata.\nRiavvia l'applicazione affinché le modifiche abbiano effetto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このオプションを有効にすると、マルチタブバーを使用できません。変更を有効にするにはアプリケーションを再起動してください。"
+            "value" : "このオプションを有効にすると、マルチタブバーを使用できません。\n変更を有効にするにはアプリケーションを再起動してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 옵션을 활성화하면 멀티탭 바를 사용할 수 없습니다. 변경 사항이 적용되려면 응용 프로그램을 다시 시작하십시오."
+            "value" : "이 옵션을 활성화하면 멀티탭 바를 사용할 수 없습니다.\n변경 사항이 적용되려면 응용 프로그램을 다시 시작하십시오."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wanneer deze optie is ingeschakeld, kan de multi-tabbladenbalk niet worden gebruikt. Start de applicatie opnieuw op om de wijzigingen door te voeren."
+            "value" : "Wanneer deze optie is ingeschakeld, kan de multi-tabbladenbalk niet worden gebruikt.\nStart de applicatie opnieuw op om de wijzigingen door te voeren."
           }
         },
         "pl" : {
@@ -1688,25 +1688,25 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando esta opção está ativada, a barra de várias abas não pode ser usada. Reinicie o aplicativo para que as alterações tenham efeito."
+            "value" : "Quando esta opção está ativada, a barra de várias abas não pode ser usada.\nReinicie o aplicativo para que as alterações tenham efeito."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando esta opção está ativada, a barra de múltiplas abas não pode ser utilizada. Reinicie a aplicação para que as alterações tenham efeito."
+            "value" : "Quando esta opção está ativa, não é possível usar a barra de separadores.\nReinicie a aplicação para que as alterações tenham efeito."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если эта опция включена, многофункциональная панель вкладок не может использоваться. Перезапустите приложение, чтобы изменения вступили в силу"
+            "value" : "При включении этой настройки панель вкладок будет недоступна.\nПерезапустите приложение, чтобы изменения вступили в силу."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "När detta alternativ är aktiverat kan flikfältet inte användas. Starta om programmet för att ändringarna ska träda i kraft."
+            "value" : "När detta alternativ är aktiverat kan flikfältet inte användas.\nStarta om programmet för att ändringarna ska träda i kraft."
           }
         },
         "tr" : {
@@ -1724,7 +1724,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "啟用此選項時，無法使用多標籤欄。重啟應用程式以使變更生效"
+            "value" : "啟用此選項時無法使用分頁列。重新啟動應用程式以套用變更。"
           }
         }
       }
@@ -1742,7 +1742,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tooltip bei Mauszeiger anzeigen"
+            "value" : "Hilfetipps beim Bewegen des Zeigers anzeigen"
           }
         },
         "en" : {
@@ -1772,19 +1772,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マウスホバーでツールチップを表示"
+            "value" : "ポインタを重ねるとツールチップを表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마우스 호버 시 툴팁 표시"
+            "value" : "마우스를 올려놓으면 툴팁 표시"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toon tooltip bij muisaanwijzer"
+            "value" : "Knopinfo tonen bij aanwijzen"
           }
         },
         "pl" : {
@@ -1820,7 +1820,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fare Tüyosunu Fare Üzerine Getirince Göster"
+            "value" : "İmleç Üzerine Geldiğinde Araç İpucunu Göster"
           }
         },
         "zh-Hans" : {
@@ -1844,7 +1844,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اللغة"
+            "value" : "اللغة:"
           }
         },
         "de" : {
@@ -1868,7 +1868,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Langue:"
+            "value" : "Langue :"
           }
         },
         "it" : {
@@ -1940,7 +1940,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語言:"
+            "value" : "介面語言："
           }
         }
       }
@@ -1982,13 +1982,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sensibilità di Scorrimento"
+            "value" : "Sensibilità di scorrimento:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スクロール感度"
+            "value" : "スクロール感度："
           }
         },
         "ko" : {
@@ -2000,7 +2000,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scroll Gevoeligheid:"
+            "value" : "Scrollgevoeligheid:"
           }
         },
         "pl" : {
@@ -2012,7 +2012,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sensibilidade de Rolagem"
+            "value" : "Sensibilidade de Rolagem:"
           }
         },
         "pt-PT" : {
@@ -2048,7 +2048,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "滾動靈敏度:"
+            "value" : "捲動靈敏度："
           }
         }
       }
@@ -2096,7 +2096,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開く動作:"
+            "value" : "開くときの動作："
           }
         },
         "ko" : {
@@ -2132,7 +2132,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть поведение:"
+            "value" : "Действие при открытии:"
           }
         },
         "sv" : {
@@ -2204,7 +2204,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クローズ時の動作："
+            "value" : "閉じるときの動作："
           }
         },
         "ko" : {
@@ -2324,7 +2324,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Machtigingsinstellingen"
+            "value" : "Bevoegdheidsinstellingen openen"
           }
         },
         "pl" : {
@@ -2390,7 +2390,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisches Ausblenden des Cursors im Vollbildmodus"
+            "value" : "Mauszeiger im Vollbildmodus automatisch ausblenden"
           }
         },
         "en" : {
@@ -2432,7 +2432,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch verbergen cursor bij volledig scherm"
+            "value" : "Cursor automatisch verbergen bij volledig scherm"
           }
         },
         "pl" : {
@@ -2450,7 +2450,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocultar automaticamente o cursor em ecrã completo"
+            "value" : "Ocultar automaticamente o cursor em ecrã inteiro"
           }
         },
         "ru" : {
@@ -2480,115 +2480,115 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全屏時自動隱藏光標"
+            "value" : "全螢幕時自動隱藏游標"
           }
         }
       }
     },
     "Z13-dJ-JBv.title" : {
-      "comment" : "Class = \"NSTextFieldCell\"; title = \"\\\"Files and Folders\\\" permission is required to open directories and files.\\n\\\"Automation\\\" permission is required to retain original location information when deleting to the Trash (without this permission, the \\\"Put Back\\\" feature in the Trash will not work).\"; ObjectID = \"Z13-dJ-JBv\";",
+      "comment" : "Class = \"NSTextFieldCell\"; title = \"\\\"Files and Folders\\\" permission is required to open directories and files.\\n\\\"Automation\\\" lets FlowVision save the original locations of items moved to the Trash. Without this permission, \\\"Put Back\\\" won’t appear for those items.\"; ObjectID = \"Z13-dJ-JBv\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يلزم الحصول على إذن \"الملفات والمجلدات\" لفتح الأدلة والملفات. يلزم الحصول على إذن \"الأتمتة\" للاحتفاظ بمعلومات الموقع الأصلي عند الحذف إلى سلة المهملات (بدون هذا الإذن، لن تعمل ميزة \"إعادة الوضع\" في سلة المهملات)."
+            "value" : "يلزم الحصول على إذن \"الملفات والمجلدات\" لفتح الأدلة والملفات.\nيتيح إذن \"الأتمتة\" حفظ المواقع الأصلية للعناصر عند نقلها إلى سلة المهملات. من دونه، لن يظهر خيار \"إرجاع\" لهذه العناصر."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Berechtigung \"Dateien und Ordner\" ist erforderlich, um Verzeichnisse und Dateien zu öffnen. Die Berechtigung \"Automatisierung\" ist erforderlich, um ursprüngliche Standortinformationen beim Löschen in den Papierkorb beizubehalten (ohne diese Berechtigung funktioniert die Funktion \"Zurücklegen\" im Papierkorb nicht)."
+            "value" : "Die Berechtigung \"Dateien und Ordner\" ist erforderlich, um Verzeichnisse und Dateien zu öffnen.\nOhne \"Automatisierung\" wird der ursprüngliche Speicherort beim Verschieben in den Papierkorb nicht erfasst. Dann fehlt der Befehl \"Zurücklegen\"."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "\"Files and Folders\" permission is required to open directories and files.\n\"Automation\" permission is required to retain original location information when deleting to the Trash (without this permission, the \"Put Back\" feature in the Trash will not work)."
+            "value" : "\"Files and Folders\" permission is required to open directories and files.\n\"Automation\" lets FlowVision save the original locations of items moved to the Trash. Without this permission, \"Put Back\" won’t appear for those items."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se requiere permiso de \"Archivos y Carpetas\" para abrir directorios y archivos. Se requiere permiso de \"Automatización\" para conservar la información de ubicación original al eliminar a la Papelera (sin este permiso, la función de \"Restaurar\" en la Papelera no funcionará)."
+            "value" : "Se requiere permiso de \"Archivos y Carpetas\" para abrir directorios y archivos.\nSin el permiso de \"Automatización\", no se guarda la ubicación original de los elementos y su menú no muestra la opción \"Sacar de la papelera\"."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'autorisation \"Fichiers et dossiers\" est requise pour ouvrir des répertoires et des fichiers  \nL'autorisation \"Automatisation\" est requise pour conserver les informations de localisation d'origine lors de la suppression vers la Corbeille (sans cette autorisation, la fonctionnalité \"Remettre\" dans la Corbeille ne fonctionnera pas)"
+            "value" : "L’autorisation « Fichiers et dossiers » est nécessaire pour ouvrir les dossiers et les fichiers.\nSans l’autorisation « Automatisation », l’emplacement d’origine n’est pas conservé et l’option « Remettre » n’apparaît pas dans la corbeille."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È necessario il permesso \"File e cartelle\" per aprire directory e file. È necessario il permesso \"Automazione\" per mantenere le informazioni sulla posizione originale quando si spostano elementi nel Cestino (senza questo permesso, la funzione \"Ripristina\" nel Cestino non funzionerà)."
+            "value" : "È necessario il permesso \"File e cartelle\" per aprire directory e file.\nSenza l’autorizzazione \"Automazione\", la posizione originale non viene salvata e nel Cestino non compare l’opzione \"Ripristina\"."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ディレクトリやファイルを開くには「ファイルとフォルダ」権限が必要です。「自動化」権限がないと、ゴミ箱に削除する際に元の場所情報を保持できません（この権限がないと、ゴミ箱の「元に戻す」機能が使えません）。"
+            "value" : "フォルダやファイルを開くには「ファイルとフォルダ」のアクセス権が必要です。\nゴミ箱に移動する項目の元の場所を記録するには「オートメーション」の許可が必要です。許可しないと、その項目のメニューに「戻す」は表示されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"파일 및 폴더\" 권한이 디렉토리 및 파일을 열기 위해 필요합니다. 휴지통으로 삭제할 때 원래 위치 정보를 유지하려면 \"자동화\" 권한이 필요합니다 (이 권한이 없으면 휴지통의 \"되돌리기\" 기능이 작동하지 않습니다)."
+            "value" : "\"파일 및 폴더\" 권한이 디렉토리 및 파일을 열기 위해 필요합니다.\n휴지통으로 이동한 항목의 원래 위치를 저장하려면 \"자동화\" 권한이 필요합니다. 이 권한이 없으면 해당 항목의 메뉴에 \"되돌려 놓기\"가 표시되지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toestemming voor \"Bestanden en Mappen\" is vereist om mappen en bestanden te openen. Toestemming voor \"Automatisering\" is vereist om oorspronkelijke locatie-informatie te behouden bij het verwijderen naar de prullenbak (zonder deze toestemming zal de functie \"Zet Terug\" in de prullenbak niet werken)."
+            "value" : "Toestemming voor \"Bestanden en Mappen\" is vereist om mappen en bestanden te openen.\nMet \"Automatisering\" bewaart FlowVision de oorspronkelijke locatie van onderdelen die naar de prullenmand gaan. Zonder deze toestemming ontbreekt \"Zet terug\" voor die onderdelen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wymagane jest uprawnienie „Pliki i foldery” do otwierania katalogów i plików.\nWymagane jest uprawnienie „Automatyzacja” do zachowania informacji o oryginalnej lokalizacji podczas usuwania do Kosza (bez tego uprawnienia funkcja „Przywróć” w Koszu nie będzie działać)."
+            "value" : "Wymagane jest uprawnienie „Pliki i foldery” do otwierania katalogów i plików.\nBez uprawnienia „Automatyzacja” pierwotne położenie elementów nie jest zapisywane, a w Koszu nie pojawia się polecenie „Przywróć z Kosza”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "É necessária a permissão de \"Arquivos e Pastas\" para abrir diretórios e arquivos. É necessária a permissão de \"Automação\" para reter as informações de localização original ao excluir para a Lixeira (sem essa permissão, o recurso \"Recolocar\" na Lixeira não funcionará)."
+            "value" : "É necessária a permissão de \"Arquivos e Pastas\" para abrir diretórios e arquivos.\n\"Automação\" permite salvar a localização original dos itens movidos para o Lixo. Sem essa permissão, a opção \"Colocar de Volta\" não aparece para esses itens."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "É necessário permissão de \"Ficheiros e Pastas\" para abrir diretórios e ficheiros. É necessária permissão de \"Automação\" para reter a informação da localização original ao eliminar para o Lixo (sem esta permissão, a funcionalidade \"Repor\" no Lixo não funcionará)."
+            "value" : "É necessária a permissão de \"Ficheiros e Pastas\" para abrir diretórios e ficheiros.\n\"Automação\" permite guardar a localização original dos itens movidos para o Lixo. Sem esta permissão, a opção \"Repor\" não aparece para esses itens."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для открытия каталогов и файлов требуется разрешение \"Файлы и папки\". Для сохранения исходной информации о местоположении при удалении в корзину требуется разрешение \"Автоматизация\" (без этого разрешения функция \"Вернуть обратно\" в корзине не будет работать)."
+            "value" : "Для открытия каталогов и файлов требуется разрешение \"Файлы и папки\".\nБез разрешения \"Автоматизация\" исходное расположение объектов не сохраняется. В Корзине для них не появится команда \"Восстановить\"."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behörighet för \"Filer och mappar\" krävs för att öppna kataloger och filer \"Automatisering\" behörighet krävs för att behålla ursprunglig platsinformation när du raderar till papperskorgen (utan denna behörighet kommer funktionen \"Återställ\" i papperskorgen inte att fungera)"
+            "value" : "Behörigheten ”Filer och mappar” krävs för att öppna mappar och filer.\nMed ”Automatisering” kan FlowVision spara den ursprungliga platsen för objekt som flyttas till papperskorgen. Utan behörigheten visas inte ”Lägg tillbaka” för de objekten."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Dizinleri ve dosyaları açmak için \"Dosyalar ve Klasörler\" izni gereklidir.\nÇöp Kutusuna silerken orijinal konum bilgisini korumak için \"Otomasyon\" izni gereklidir (bu izin olmadan Çöp Kutusundaki \"Geri Koy\" özelliği çalışmaz)."
+            "value" : "Dizinleri ve dosyaları açmak için “Dosyalar ve Klasörler” izni gerekir.\nÇöp Sepeti’ne taşınan öğelerin özgün konumlarını kaydetmek için “Otomasyon” izni gerekir. Bu izin olmadan bu öğelerin menüsünde “Yerine Koy” görünmez."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要“文件和文件夹”权限以打开目录和文件。\n需要“自动化”权限以支持删除到废纸篓时保留原位置信息（不授予时无法在废纸篓使用“还原到原位置”功能）。"
+            "value" : "需要“文件和文件夹”权限以打开目录和文件。\n将项目移动到废纸篓时，需要“自动化”权限才能保留项目的原位置信息。若未授权，这些项目的右键菜单中不会出现“放回原处”选项。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要“文件和文件夾”權限才能打開目錄和文件。將文件刪除至垃圾桶時需要“自動化”權限才能保留原始位置資訊（若無此權限，垃圾桶中的“放回”功能將無法使用）。"
+            "value" : "需要“檔案與資料夾”權限才能開啟目錄和檔案。\n將項目移至垃圾桶時，需要“自動化”權限才能保留項目的原始位置資訊。若未授權，這些項目的右鍵選單中不會出現“還原”選項。"
           }
         }
       }

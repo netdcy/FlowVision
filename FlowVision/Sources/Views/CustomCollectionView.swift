@@ -261,7 +261,7 @@ class CustomCollectionView: NSCollectionView {
         let currentFilters = viewController?.publicVar.finderTagFilters ?? []
         
         for (_, tag) in FinderTag.all.enumerated() {
-            let item = filterMenu.addItem(withTitle: NSLocalizedString(tag.name, comment: ""), action: #selector(actFilterByFinderTag(_:)), keyEquivalent: "")
+            let item = filterMenu.addItem(withTitle: tag.name, action: #selector(actFilterByFinderTag(_:)), keyEquivalent: "")
             item.target = self
             item.keyEquivalentModifierMask = [.command, .shift]
             item.representedObject = tag.name
@@ -411,7 +411,7 @@ extension NSMenu {
         finderTagMenuItem.isEnabled = isEnabled
 
         for (i, tag) in allTags.enumerated() {
-            let item = finderTagMenu.addItem(withTitle: NSLocalizedString(tag.name, comment: ""), action: NSSelectorFromString("actToggleFinderTag:"), keyEquivalent: (i + 1 <= 9) ? "\(i + 1)" : "")
+            let item = finderTagMenu.addItem(withTitle: tag.name, action: NSSelectorFromString("actToggleFinderTag:"), keyEquivalent: (i + 1 <= 9) ? "\(i + 1)" : "")
             item.target = target
             item.keyEquivalentModifierMask = [.command]
             item.representedObject = tag.name

@@ -462,7 +462,11 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             super.swipe(with: event)
             return
         }
-        switchDirByDirection(direction: event.deltaX > 0 ? .back : .forward, stackDeep: 0)
+        if event.deltaX > 0 {
+            handleHistoryBack()
+        } else {
+            handleHistoryForward()
+        }
     }
     
     override func viewDidLoad() {
@@ -1213,9 +1217,9 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             statisticInfo += String(format: "(")
             if folderCount != 0 {
                 if folderCount == 1 {
-                    statisticInfo += String(format: "%d %@ ", folderCount, NSLocalizedString("Folder", comment: "目录"))
+                    statisticInfo += String(format: "%d %@ ", folderCount, NSLocalizedString("Folder", comment: "文件夹"))
                 }else{
-                    statisticInfo += String(format: "%d %@ ", folderCount, NSLocalizedString("Folders", comment: "目录"))
+                    statisticInfo += String(format: "%d %@ ", folderCount, NSLocalizedString("Folders", comment: "文件夹"))
                 }
             }
             if imageCount != 0 {

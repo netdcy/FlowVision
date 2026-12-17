@@ -76,7 +76,7 @@
                                                 <action selector="fileNewTab:" target="Voe-Tx-rLC" id="lvF-oG-YUt"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Reopen Closed Tabs" keyEquivalent="T" id="zBc-1w-QcQ">
+                                        <menuItem title="Reopen Last Closed Tab" keyEquivalent="T" id="zBc-1w-QcQ">
                                             <connections>
                                                 <action selector="reopenClosedTabs:" target="Voe-Tx-rLC" id="H1g-La-A9P"/>
                                             </connections>

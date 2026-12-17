@@ -122,7 +122,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kleiner"
+            "value" : "Tieferstellen"
           }
         },
         "en" : {
@@ -134,19 +134,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minimizar"
+            "value" : "Bajar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inférieur"
+            "value" : "Abaisser"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inferiore"
+            "value" : "Abbassa"
           }
         },
         "ja" : {
@@ -158,7 +158,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "낮음"
+            "value" : "내리기"
           }
         },
         "nl" : {
@@ -170,37 +170,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niższy"
+            "value" : "Obniż"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inferior"
+            "value" : "Abaixar"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inferior"
+            "value" : "Baixar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нижний"
+            "value" : "Опустить"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lägre"
+            "value" : "Sänk"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Küçük Harf"
+            "value" : "Alçalt"
           }
         },
         "zh-Hans" : {
@@ -320,7 +320,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自定義工具列…"
+            "value" : "自訂工具列…"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فلوفيجن"
+            "value" : "FlowVision"
           }
         },
         "de" : {
@@ -374,7 +374,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플로우비전"
+            "value" : "FlowVision"
           }
         },
         "nl" : {
@@ -404,7 +404,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ФлоуВижен"
+            "value" : "FlowVision"
           }
         },
         "sv" : {
@@ -476,7 +476,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大化"
+            "value" : "上げる"
           }
         },
         "ko" : {
@@ -644,7 +644,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轉化"
+            "value" : "轉換"
           }
         }
       }
@@ -980,7 +980,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إظهار ملفات الصور"
+            "value" : "عرض ملفات الصور"
           }
         },
         "de" : {
@@ -1034,13 +1034,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaż pliki graficzne"
+            "value" : "Pokaż pliki obrazów"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar Arquivos de Imagem"
+            "value" : "Mostrar arquivos de imagem"
           }
         },
         "pt-PT" : {
@@ -1076,7 +1076,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示圖像文件"
+            "value" : "顯示圖像檔案"
           }
         }
       }
@@ -1112,7 +1112,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechercher"
+            "value" : "Trouver"
           }
         },
         "it" : {
@@ -1160,13 +1160,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Найти"
+            "value" : "Поиск"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sök"
+            "value" : "Hitta"
           }
         },
         "tr" : {
@@ -1196,13 +1196,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إدخال ملء الشاشة"
+            "value" : "الدخول في وضع ملء الشاشة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vollbildmodus starten"
+            "value" : "Vollbildmodus aktivieren"
           }
         },
         "en" : {
@@ -1220,13 +1220,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activer le mode plein écran"
+            "value" : "Passer en mode plein écran"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entra in modalità schermo intero"
+            "value" : "Entra a schermo intero"
           }
         },
         "ja" : {
@@ -1238,13 +1238,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체 화면으로 들어가기"
+            "value" : "전체 화면으로 전환"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volledig scherm inschakelen"
+            "value" : "Volledig scherm openen"
           }
         },
         "pl" : {
@@ -1268,13 +1268,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перейти в полноэкранный режим"
+            "value" : "Войти в полноэкранный режим"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gå in i helskärmsläge"
+            "value" : "Gå in i helskärm"
           }
         },
         "tr" : {
@@ -1292,7 +1292,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "進入全螢幕模式"
+            "value" : "進入全螢幕"
           }
         }
       }
@@ -1352,7 +1352,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afsluiten FlowVision"
+            "value" : "Stop FlowVision"
           }
         },
         "pl" : {
@@ -1388,7 +1388,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision'u Kapat"
+            "value" : "FlowVision’dan Çık"
           }
         },
         "zh-Hans" : {
@@ -1400,7 +1400,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出FlowVision"
+            "value" : "結束 FlowVision"
           }
         }
       }
@@ -1508,7 +1508,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於FlowVision"
+            "value" : "關於 FlowVision"
           }
         }
       }
@@ -1592,7 +1592,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Редактировать"
+            "value" : "Правка"
           }
         },
         "sv" : {
@@ -1778,7 +1778,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "폭포 보기"
+            "value" : "폭포수 보기"
           }
         },
         "nl" : {
@@ -1796,7 +1796,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista de Cascata"
+            "value" : "Visualização em Cascata"
           }
         },
         "pt-PT" : {
@@ -1832,7 +1832,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "瀑布視圖"
+            "value" : "瀑布流檢視"
           }
         }
       }
@@ -1880,19 +1880,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "やり直す"
+            "value" : "やり直し"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다시 실행"
+            "value" : "다시 하기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opnieuw uitvoeren"
+            "value" : "Opnieuw doen"
           }
         },
         "pl" : {
@@ -1952,7 +1952,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ضبط النافذة إلى حجم الصورة الفعلي"
+            "value" : "ضبط النافذة على حجم الصورة الفعلي"
           }
         },
         "de" : {
@@ -1970,7 +1970,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustar la ventana al tamaño real de la imagen"
+            "value" : "Ajustar ventana al tamaño real de la imagen"
           }
         },
         "fr" : {
@@ -1994,7 +1994,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실제 이미지 크기에 맞게 창 조정"
+            "value" : "창을 실제 이미지 크기로 조정"
           }
         },
         "nl" : {
@@ -2012,7 +2012,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustar Janela ao Tamanho Real da Imagem"
+            "value" : "Ajustar janela ao tamanho real da imagem"
           }
         },
         "pt-PT" : {
@@ -2024,13 +2024,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настроить окно на фактический размер изображения"
+            "value" : "Подогнать окно под исходный размер изображения"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Justera fönster till faktisk bildstorlek"
+            "value" : "Justera fönstret till den faktiska bildstorleken"
           }
         },
         "tr" : {
@@ -2048,7 +2048,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調整視窗至實際影像大小"
+            "value" : "調整視窗至圖片實際大小"
           }
         }
       }
@@ -2102,7 +2102,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "창 중앙 정렬"
+            "value" : "창을 가운데로 이동"
           }
         },
         "nl" : {
@@ -2120,13 +2120,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Centralizar a Janela"
+            "value" : "Centralizar a janela"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Centrar a Janela"
+            "value" : "Centralizar a Janela"
           }
         },
         "ru" : {
@@ -2480,7 +2480,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "智能複製/貼上"
+            "value" : "智慧型複製/貼上"
           }
         }
       }
@@ -2492,7 +2492,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعديل النافذة لتتناسب مع حجم الصورة الحالي"
+            "value" : "ضبط النافذة على حجم الصورة الحالي"
           }
         },
         "de" : {
@@ -2522,7 +2522,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adatta la finestra alla dimensione attuale dell'immagine"
+            "value" : "Adatta finestra alla dimensione attuale dell'immagine"
           }
         },
         "ja" : {
@@ -2552,31 +2552,31 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustar Janela ao Tamanho Atual da Imagem"
+            "value" : "Ajustar janela ao tamanho atual da imagem"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustar a Janela ao Tamanho Atual da Imagem"
+            "value" : "Ajustar Janela ao Tamanho Atual da Imagem"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настроить окно по текущему размеру изображения"
+            "value" : "Подогнать окно под текущий размер изображения"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Justera fönstret till aktuell bildstorlek"
+            "value" : "Justera fönster till aktuell bildstorlek"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pencereyi Geçerli Görüntü Boyutuna Ayarla"
+            "value" : "Pencereyi Mevcut Görüntü Boyutuna Ayarla"
           }
         },
         "zh-Hans" : {
@@ -2588,7 +2588,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調整視窗為目前的圖片大小"
+            "value" : "調整視窗至圖片目前大小"
           }
         }
       }
@@ -2600,13 +2600,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تضييق"
+            "value" : "تقليل التباعد"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verengen"
+            "value" : "Verringern"
           }
         },
         "en" : {
@@ -2618,7 +2618,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apretar"
+            "value" : "Reducir espaciado"
           }
         },
         "fr" : {
@@ -2630,43 +2630,43 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stringi"
+            "value" : "Riduci spaziatura"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "締める"
+            "value" : "間隔を狭くする"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "좁히기"
+            "value" : "간격 좁히기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aanspannen"
+            "value" : "Verkleinen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zacieśnij"
+            "value" : "Zmniejsz odstępy"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apertar"
+            "value" : "Diminuir Espaçamento"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apertar"
+            "value" : "Diminuir Espaçamento"
           }
         },
         "ru" : {
@@ -2678,13 +2678,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dra åt"
+            "value" : "Minska avståndet"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sıkıştır"
+            "value" : "Aralığı Daralt"
           }
         },
         "zh-Hans" : {
@@ -2834,13 +2834,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantener la Ventana Actual en la Parte Superior"
+            "value" : "Mantener la ventana actual en primer plano"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder la fenêtre actuelle au-dessus"
+            "value" : "Garder la fenêtre actuelle au premier plan"
           }
         },
         "it" : {
@@ -2864,7 +2864,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Huidig venster bovenaan houden"
+            "value" : "Huidig venster op de voorgrond houden"
           }
         },
         "pl" : {
@@ -2876,13 +2876,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manter Janela Atual no Topo"
+            "value" : "Manter Janela Atual em Primeiro Plano"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manter a Janela Atual no Topo"
+            "value" : "Manter a Janela Atual em Primeiro Plano"
           }
         },
         "ru" : {
@@ -2912,7 +2912,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保持目前視窗在最上層"
+            "value" : "將目前視窗置頂"
           }
         }
       }
@@ -2954,7 +2954,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa impostazione predefinita"
+            "value" : "Usa predefinito"
           }
         },
         "ja" : {
@@ -2978,19 +2978,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj domyślnych"
+            "value" : "Użyj domyślnego"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar Padrão"
+            "value" : "Usar padrão"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar Predefinição"
+            "value" : "Usar Padrão"
           }
         },
         "ru" : {
@@ -3128,7 +3128,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "詳細檢視"
+            "value" : "詳細資訊檢視"
           }
         }
       }
@@ -3290,7 +3290,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "창문"
+            "value" : "윈도우"
           }
         },
         "nl" : {
@@ -3680,13 +3680,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "من اليسار إلى اليمين"
+            "value" : "\tمن اليسار إلى اليمين"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Links nach rechts"
+            "value" : "\tVon links nach rechts"
           }
         },
         "en" : {
@@ -3698,67 +3698,67 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De izquierda a derecha"
+            "value" : "\tDe izquierda a derecha"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De gauche à droite"
+            "value" : "\tDe gauche à droite"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da sinistra a destra"
+            "value" : "\tDa sinistra a destra"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左から右"
+            "value" : "\t左から右"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "왼쪽에서 오른쪽으로"
+            "value" : "\t왼쪽에서 오른쪽으로"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Links naar rechts"
+            "value" : "\tLinks naar rechts"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od lewej do prawej"
+            "value" : "\tOd lewej do prawej"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esquerda para Direita"
+            "value" : "\tEsquerda para Direita"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esquerda para Direita"
+            "value" : "\tEsquerda para Direita"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Слева направо"
+            "value" : "\tСлева направо"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vänster till höger"
+            "value" : "\tVänster till höger"
           }
         },
         "tr" : {
@@ -3776,7 +3776,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由左至右"
+            "value" : "\t由左至右"
           }
         }
       }
@@ -4076,7 +4076,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Темный режим"
+            "value" : "Тёмный режим"
           }
         },
         "sv" : {
@@ -4208,7 +4208,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "偏好設定..."
+            "value" : "設定…"
           }
         }
       }
@@ -4316,7 +4316,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用選取進行查找"
+            "value" : "使用選取範圍尋找"
           }
         }
       }
@@ -4370,7 +4370,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 이름으로 저장… "
+            "value" : "다른 이름으로 저장…"
           }
         },
         "nl" : {
@@ -4424,7 +4424,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "另存為…"
+            "value" : "另存新檔…"
           }
         }
       }
@@ -4490,7 +4490,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przekształcenia"
+            "value" : "Transformacje"
           }
         },
         "pt-BR" : {
@@ -4562,13 +4562,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar ninguno"
+            "value" : "Desactivar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser aucun"
+            "value" : "Désactiver"
           }
         },
         "it" : {
@@ -4580,13 +4580,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "なしを使用"
+            "value" : "使用しない"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "없음 사용"
+            "value" : "사용 안 함"
           }
         },
         "nl" : {
@@ -4598,7 +4598,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj brak"
+            "value" : "Wyłącz"
           }
         },
         "pt-BR" : {
@@ -4748,7 +4748,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇"
+            "value" : "選取範圍"
           }
         }
       }
@@ -4856,7 +4856,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "智慧連結"
+            "value" : "智慧型連結"
           }
         }
       }
@@ -4976,13 +4976,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تلقائي ملاءمة الصورة مع النافذة"
+            "value" : "ملاءمة الصور للنافذة افتراضيًا"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bild standardmäßig an Fenster anpassen"
+            "value" : "Bilder standardmäßig ans Fenster anpassen"
           }
         },
         "en" : {
@@ -4994,73 +4994,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajuste predeterminado de imagen a ventana"
+            "value" : "Ajustar las imágenes a la ventana por omisión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Image par défaut ajustée à la fenêtre"
+            "value" : "Adapter les images à la fenêtre par défaut"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Immagine Predefinita Adatta alla Finestra"
+            "value" : "Adatta le immagini alla finestra di default"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画像デフォルトウィンドウに合わせる"
+            "value" : "デフォルトで画像をウィンドウに合わせる"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미지 기본 창에 맞춤"
+            "value" : "기본적으로 이미지를 창에 맞춤"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afbeelding standaard passend in venster"
+            "value" : "Afbeeldingen standaard aan het venster aanpassen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślne dopasowanie obrazu do okna"
+            "value" : "Domyślnie dopasuj obrazy do okna"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustar Imagem à Janela por Padrão"
+            "value" : "Ajustar Imagens à Janela por Padrão"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajuste Padrão da Imagem à Janela"
+            "value" : "Ajustar Imagens à Janela por Predefinição"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Размер изображения по умолчанию - По размеру окна"
+            "value" : "По умолчанию подгонять под размер окна"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bild Standard Anpassa till Fönster"
+            "value" : "Anpassa bilder till fönstret som standard"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüntüyü Varsayılan Olarak Pencereye Sığdır"
+            "value" : "Görüntüleri Varsayılan Olarak Pencereye Sığdır"
           }
         },
         "zh-Hans" : {
@@ -5072,7 +5072,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "圖像默認適合窗口"
+            "value" : "圖片預設適應視窗"
           }
         }
       }
@@ -5408,7 +5408,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التراجع"
+            "value" : "تراجع"
           }
         },
         "de" : {
@@ -5450,7 +5450,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실행 취소"
+            "value" : "되돌리기"
           }
         },
         "nl" : {
@@ -5864,13 +5864,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Style de disposition personnalisé..."
+            "value" : "Style de mise en page personnalisé..."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile Layout Personalizzato..."
+            "value" : "Stile di layout personalizzato..."
           }
         },
         "ja" : {
@@ -5882,13 +5882,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용자 정의 레이아웃 스타일..."
+            "value" : "맞춤 레이아웃 스타일..."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aangepaste indelingsstijl..."
+            "value" : "Aangepaste lay-outstijl..."
           }
         },
         "pl" : {
@@ -5978,13 +5978,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuova cartella"
+            "value" : "Nuova Cartella"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新規フォルダ"
+            "value" : "新しいフォルダ"
           }
         },
         "ko" : {
@@ -6044,7 +6044,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新建資料夾"
+            "value" : "新增資料夾"
           }
         }
       }
@@ -6152,7 +6152,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "幫助"
+            "value" : "說明"
           }
         }
       }
@@ -6368,7 +6368,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我的收藏"
+            "value" : "我的最愛"
           }
         }
       }
@@ -6380,7 +6380,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "البدائل"
+            "value" : "استبدالات"
           }
         },
         "de" : {
@@ -6416,13 +6416,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "置換"
+            "value" : "代替テキスト"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대체"
+            "value" : "대체 항목"
           }
         },
         "nl" : {
@@ -6458,7 +6458,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Substitutioner"
+            "value" : "Ersättningar"
           }
         },
         "tr" : {
@@ -6476,7 +6476,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "替換"
+            "value" : "替代"
           }
         }
       }
@@ -6536,7 +6536,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision Help"
+            "value" : "FlowVision-help"
           }
         },
         "pl" : {
@@ -6572,7 +6572,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision Yardım"
+            "value" : "FlowVision Yardımı"
           }
         },
         "zh-Hans" : {
@@ -7496,7 +7496,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ペインの幅をそろえる"
+            "value" : "ペインのサイズを均等にする"
           }
         },
         "ko" : {
@@ -7609,13 +7609,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "활성 창 강조 표시"
+            "value" : "활성 패널 강조 표시"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actief paneel markeren"
+            "value" : "Actief deelvenster markeren"
           }
         },
         "pl" : {
@@ -7645,7 +7645,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markera aktiv panel"
+            "value" : "Markera aktiv ruta"
           }
         },
         "tr" : {
@@ -7890,13 +7890,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يستخدم RAW الصورة المصغرة المضمنة في Exif"
+            "value" : "استخدام صورة Exif المصغرة المضمّنة لملفات RAW"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW verwendet EXIF eingebettetes Thumbnail"
+            "value" : "Eingebettete Exif-Vorschau für RAW verwenden"
           }
         },
         "en" : {
@@ -7908,73 +7908,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW utiliza la miniatura incrustada de Exif"
+            "value" : "Usar la miniatura Exif integrada en los archivos RAW"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW utilise la miniature intégrée Exif"
+            "value" : "Utiliser la vignette Exif intégrée aux fichiers RAW"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW usa miniatura incorporata Exif"
+            "value" : "Usa la miniatura Exif incorporata nei file RAW"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAWはExif埋め込みサムネイルを使用"
+            "value" : "RAWでは埋め込みExifサムネイルを使用"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW는 Exif 내장 섬네일을 사용합니다"
+            "value" : "RAW 파일에 내장된 Exif 썸네일 사용"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW gebruikt Exif-ingesloten miniatuurafbeelding"
+            "value" : "Ingesloten Exif-miniatuur gebruiken voor RAW"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW używa osadzonej miniatury Exif"
+            "value" : "Używaj miniatury Exif osadzonej w plikach RAW"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW Usa Miniatura Incorporada no Exif"
+            "value" : "Usar Miniatura Exif Incorporada em Arquivos RAW"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O RAW Usa Miniatura Incorporada Exif"
+            "value" : "Usar Miniatura Exif Incorporada nos Ficheiros RAW"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW использует встроенный миниатюрный Exif"
+            "value" : "Использовать встроенную миниатюру Exif для RAW"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW använder Exif-inbäddad miniatyrbild"
+            "value" : "Använd inbäddad Exif-miniatyr för RAW"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW Exif Gömülü Küçük Resmi Kullanır"
+            "value" : "RAW Dosyalarında Gömülü Exif Küçük Resmini Kullan"
           }
         },
         "zh-Hans" : {
@@ -7986,7 +7986,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RAW 使用 Exif 嵌入的縮圖"
+            "value" : "RAW使用Exif內嵌縮圖"
           }
         }
       }
@@ -8124,7 +8124,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar archivos RAW de cámara"
+            "value" : "Mostrar archivos RAW de la cámara"
           }
         },
         "fr" : {
@@ -8142,13 +8142,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "カメラRAWファイルを表示"
+            "value" : "カメラのRAWファイルを表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "카메라 RAW 파일 보기"
+            "value" : "카메라 RAW 파일 표시"
           }
         },
         "nl" : {
@@ -8160,13 +8160,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaż pliki RAW z aparatu"
+            "value" : "Pokaż pliki RAW aparatu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar Arquivos RAW da Câmera"
+            "value" : "Mostrar arquivos RAW de câmera"
           }
         },
         "pt-PT" : {
@@ -8178,13 +8178,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показать файлы в формате Camera RAW"
+            "value" : "Показать файлы RAW камеры"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visa Camera RAW-filer"
+            "value" : "Visa kamera-RAW-filer"
           }
         },
         "tr" : {
@@ -8292,7 +8292,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teckensnitt"
+            "value" : "Typsnitt"
           }
         },
         "tr" : {
@@ -8322,7 +8322,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "استخدام الإفتراضي"
+            "value" : "استخدام الافتراضي"
           }
         },
         "de" : {
@@ -8370,13 +8370,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebruik standaard"
+            "value" : "Standaard gebruiken"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj domyślnych"
+            "value" : "Użyj domyślnego"
           }
         },
         "pt-BR" : {
@@ -8388,13 +8388,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar padrão"
+            "value" : "Usar Padrão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По умолчанию"
+            "value" : "Использовать по умолчанию"
           }
         },
         "sv" : {
@@ -8598,7 +8598,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Direção da escrita"
+            "value" : "Direção da Escrita"
           }
         },
         "pt-PT" : {
@@ -8652,7 +8652,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anzeigen"
+            "value" : "Ansicht"
           }
         },
         "en" : {
@@ -8670,13 +8670,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher"
+            "value" : "Affichage"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista"
+            "value" : "Visualizza"
           }
         },
         "ja" : {
@@ -8694,7 +8694,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weergave"
+            "value" : "Beeld"
           }
         },
         "pl" : {
@@ -8718,7 +8718,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Просмотр"
+            "value" : "Вид"
           }
         },
         "sv" : {
@@ -9000,7 +9000,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingrandisci finestra"
+            "value" : "Massimizza finestra"
           }
         },
         "ja" : {
@@ -9066,7 +9066,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大化視窗"
+            "value" : "視窗最大化"
           }
         }
       }
@@ -9174,7 +9174,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "智能引號"
+            "value" : "智慧型引號"
           }
         }
       }
@@ -9726,13 +9726,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مطابقة النظام"
+            "value" : "اتباع مظهر النظام"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Systeme anpassen"
+            "value" : "Systemeinstellung übernehmen"
           }
         },
         "en" : {
@@ -9744,19 +9744,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coincidir con el sistema"
+            "value" : "Usar el aspecto del sistema"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correspondre au système"
+            "value" : "Suivre l’apparence du système"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corrispondi al sistema"
+            "value" : "Usa l’aspetto di sistema"
           }
         },
         "ja" : {
@@ -9768,49 +9768,49 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시스템 맞추기"
+            "value" : "시스템 설정 따르기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Systeem Overeenkomend"
+            "value" : "Systeeminstelling volgen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopasuj system"
+            "value" : "Użyj wyglądu systemowego"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sistema de Correspondência"
+            "value" : "Usar Aparência do Sistema"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corresponder ao Sistema"
+            "value" : "Usar Aspeto do Sistema"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Системное соответствие"
+            "value" : "Как в системе"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anpassa systemet"
+            "value" : "Följ systemets utseende"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sistemle Eşleştir"
+            "value" : "Sistem Görünümünü Kullan"
           }
         },
         "zh-Hans" : {
@@ -9822,7 +9822,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配對系統"
+            "value" : "跟隨系統外觀"
           }
         }
       }
@@ -9942,7 +9942,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الأساس"
+            "value" : "خط الأساس"
           }
         },
         "de" : {
@@ -9966,7 +9966,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Référence"
+            "value" : "Ligne de base"
           }
         },
         "it" : {
@@ -10038,7 +10038,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基準"
+            "value" : "基準線"
           }
         }
       }
@@ -10080,7 +10080,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità Chiara"
+            "value" : "Modalità chiara"
           }
         },
         "ja" : {
@@ -10134,7 +10134,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aydınlık Modu"
+            "value" : "Aydınlık Mod"
           }
         },
         "zh-Hans" : {
@@ -10254,7 +10254,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主窗口"
+            "value" : "主視窗"
           }
         }
       }
@@ -10374,7 +10374,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "استخدام لا شيء"
+            "value" : "عدم الاستخدام"
           }
         },
         "de" : {
@@ -10392,13 +10392,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar ninguno"
+            "value" : "Desactivar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun"
+            "value" : "Désactiver"
           }
         },
         "it" : {
@@ -10410,13 +10410,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "なしを使用"
+            "value" : "使用しない"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "없음 사용"
+            "value" : "사용 안 함"
           }
         },
         "nl" : {
@@ -10428,31 +10428,31 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie używaj żadnego"
+            "value" : "Wyłącz"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não usar"
+            "value" : "Usar Nenhum"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não usar nada"
+            "value" : "Não usar nenhum"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Использовать Нет"
+            "value" : "Не использовать"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Använd ingen"
+            "value" : "Använd Ingen"
           }
         },
         "tr" : {
@@ -10482,7 +10482,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كرن"
+            "value" : "تباعد الأحرف"
           }
         },
         "de" : {
@@ -10500,7 +10500,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kerning"
+            "value" : "Interletraje"
           }
         },
         "fr" : {
@@ -10512,7 +10512,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Approccio"
+            "value" : "Crenatura"
           }
         },
         "ja" : {
@@ -10530,25 +10530,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kern"
+            "value" : "Letterspatiëring"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kern"
+            "value" : "Kerning"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kern"
+            "value" : "Espaçamento entre Caracteres"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kerning"
+            "value" : "Espaçamento entre Caracteres"
           }
         },
         "ru" : {
@@ -10560,13 +10560,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kern"
+            "value" : "Kerning"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kern"
+            "value" : "Karakter Aralığı"
           }
         },
         "zh-Hans" : {
@@ -10686,7 +10686,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示日誌視窗"
+            "value" : "顯示Log視窗"
           }
         }
       }
@@ -10698,13 +10698,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "من اليمين إلى اليسار"
+            "value" : "\tمن اليمين إلى اليسار"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechts nach Links"
+            "value" : "\tVon rechts nach links"
           }
         },
         "en" : {
@@ -10716,73 +10716,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De derecha a izquierda"
+            "value" : "\tDe derecha a izquierda"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De droite à gauche"
+            "value" : "\tDe droite à gauche"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da destra a sinistra"
+            "value" : "\tDa destra a sinistra"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右から左"
+            "value" : "\t右から左"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오른쪽에서 왼쪽으로"
+            "value" : "\t오른쪽에서 왼쪽으로"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechts naar links"
+            "value" : "\tRechts naar links"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od prawej do lewej"
+            "value" : "\tOd prawej do lewej"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da direita para a esquerda"
+            "value" : "\tDa direita para a esquerda"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da Direita para a Esquerda"
+            "value" : "\tDa Direita para a Esquerda"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Справа налево"
+            "value" : "\tСправа налево"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Höger till vänster"
+            "value" : "\tHöger till vänster"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sağdan Sola"
+            "value" : "\tSağdan Sola"
           }
         },
         "zh-Hans" : {
@@ -10794,7 +10794,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由右至左"
+            "value" : "\t由右至左"
           }
         }
       }
@@ -10812,7 +10812,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format"
+            "value" : "Formatierung"
           }
         },
         "en" : {
@@ -10842,7 +10842,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "書式"
+            "value" : "フォーマット"
           }
         },
         "ko" : {
@@ -10860,13 +10860,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formatuj"
+            "value" : "Formatowanie"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formato"
+            "value" : "Formatar"
           }
         },
         "pt-PT" : {
@@ -10884,7 +10884,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formatera"
+            "value" : "Format"
           }
         },
         "tr" : {
@@ -10914,13 +10914,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قفل المرآة"
+            "value" : "تثبيت الانعكاس الأفقي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spiegel sperren"
+            "value" : "Spiegelung sperren"
           }
         },
         "en" : {
@@ -10932,73 +10932,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bloquear Espejo"
+            "value" : "Bloquear el volteo horizontal"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verrouiller le miroir"
+            "value" : "Verrouiller le retournement horizontal"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocca Specchio"
+            "value" : "Blocca il ribaltamento orizzontale"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ミラーをロック"
+            "value" : "左右反転を固定"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "거울 잠금"
+            "value" : "좌우 반전 잠금"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spiegel vergrendelen"
+            "value" : "Spiegeling vergrendelen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zablokuj Lustro"
+            "value" : "Zablokuj odbicie poziome"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Travar Espelho"
+            "value" : "Bloquear Espelhamento"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bloquear Espelho"
+            "value" : "Bloquear Inversão Horizontal"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заблокировать зеркало"
+            "value" : "Зафиксировать отражение по горизонтали"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lås spegel"
+            "value" : "Lås spegelvändning"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aynayı Kilitle"
+            "value" : "Yatay Çevirmeyi Kilitle"
           }
         },
         "zh-Hans" : {
@@ -11178,7 +11178,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles weergeven"
+            "value" : "Alles Weergeven"
           }
         },
         "pl" : {
@@ -11190,13 +11190,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar Tudo"
+            "value" : "Mostrar tudo"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar Tudo"
+            "value" : "Mostrar Todos"
           }
         },
         "ru" : {
@@ -11286,7 +11286,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zijkantbalk Weergeven"
+            "value" : "Zijbalk tonen"
           }
         },
         "pl" : {
@@ -11316,7 +11316,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visa sidofältet"
+            "value" : "Visa sidopanel"
           }
         },
         "tr" : {
@@ -11454,13 +11454,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تفعيل تمرير التحريك بعد التكبير"
+            "value" : "تحريك الصورة بالتمرير بعد التكبير"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schwenkrollen nach dem Zoom aktivieren"
+            "value" : "Nach dem Vergrößern per Scrollen verschieben"
           }
         },
         "en" : {
@@ -11472,73 +11472,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activar el desplazamiento panorámico después de hacer zoom"
+            "value" : "Desplazar la imagen al hacer scroll tras ampliarla"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activer le défilement panoramique après zoom"
+            "value" : "Déplacer l’image par défilement après un zoom avant"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attiva lo scorrimento panoramico dopo lo zoom"
+            "value" : "Sposta l’immagine con lo scorrimento dopo lo zoom"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ズーム後にパンスクロールを有効にする"
+            "value" : "拡大後はスクロールで画像を移動"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "확대 후 팬 스크롤 활성화"
+            "value" : "확대 후 스크롤로 이미지 이동"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schakel Pan-Scrolling in Na Zoomen"
+            "value" : "Na inzoomen de afbeelding verschuiven door te scrollen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktywuj przewijanie panoramiczne po powiększeniu"
+            "value" : "Po powiększeniu przesuwaj obraz przez przewijanie"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativar Rolagem Panorâmica Após Zoom"
+            "value" : "Mover a Imagem com a Rolagem Após Ampliar"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativar Deslocamento de Panorâmica Após Zoom"
+            "value" : "Deslocar a Imagem ao Fazer Scroll Após Ampliar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Активировать панорамную прокрутку после масштабирования"
+            "value" : "Перемещать изображение прокруткой после увеличения"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivera panorering efter zoom"
+            "value" : "Panorera genom att rulla efter inzoomning"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yakınlaştırmadan Sonra Kaydırmayı Etkinleştir"
+            "value" : "Yakınlaştırdıktan Sonra Kaydırarak Görüntüyü Taşı"
           }
         },
         "zh-Hans" : {
@@ -11550,7 +11550,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "啟用縮放後的平移滾動"
+            "value" : "放大後使用捲動平移"
           }
         }
       }
@@ -11670,13 +11670,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "من اليسار إلى اليمين"
+            "value" : "\tمن اليسار إلى اليمين"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von links nach rechts"
+            "value" : "\tVon links nach rechts"
           }
         },
         "en" : {
@@ -11688,67 +11688,67 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De izquierda a derecha"
+            "value" : "\tDe izquierda a derecha"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De gauche à droite"
+            "value" : "\tDe gauche à droite"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da sinistra a destra"
+            "value" : "\tDa sinistra a destra"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左から右へ"
+            "value" : "\t左から右"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "왼쪽에서 오른쪽으로"
+            "value" : "\t왼쪽에서 오른쪽으로"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Links naar rechts"
+            "value" : "\tLinks naar rechts"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lewo do Prawo"
+            "value" : "\tOd lewej do prawej"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esquerda para Direita"
+            "value" : "\tEsquerda para Direita"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da Esquerda para a Direita"
+            "value" : "\tEsquerda para Direita"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Слева направо"
+            "value" : "\tСлева направо"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vänster till höger"
+            "value" : "\tVänster till höger"
           }
         },
         "tr" : {
@@ -11766,7 +11766,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由左至右"
+            "value" : "\t由左至右"
           }
         }
       }
@@ -11826,7 +11826,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles naar Voorgrond"
+            "value" : "Alles naar de voorgrond"
           }
         },
         "pl" : {
@@ -11874,7 +11874,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部置於最前方"
+            "value" : "將所有視窗移至最前方"
           }
         }
       }
@@ -12306,7 +12306,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "複製標尺"
+            "value" : "複製尺規"
           }
         }
       }
@@ -12324,7 +12324,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Betriebsprotokolle"
+            "value" : "Aktionsprotokolle"
           }
         },
         "en" : {
@@ -12342,13 +12342,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Journaux d'opérations"
+            "value" : "Journaux des opérations"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registri operativi"
+            "value" : "Registri delle operazioni"
           }
         },
         "ja" : {
@@ -12366,7 +12366,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewerkingslogboeken"
+            "value" : "Operatielogs"
           }
         },
         "pl" : {
@@ -12378,7 +12378,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Logs de Operações"
+            "value" : "Logs de Operação"
           }
         },
         "pt-PT" : {
@@ -12390,13 +12390,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Журналы операций"
+            "value" : "Журнал операций"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Driftloggar"
+            "value" : "Åtgärdsloggar"
           }
         },
         "tr" : {
@@ -12414,7 +12414,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "操作日志"
+            "value" : "操作日誌"
           }
         }
       }
@@ -12714,7 +12714,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Службы"
+            "value" : "Сервисы"
           }
         },
         "sv" : {
@@ -12750,13 +12750,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتراضي"
+            "value" : "\tافتراضي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard"
+            "value" : "\tStandard"
           }
         },
         "en" : {
@@ -12768,73 +12768,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Predeterminado"
+            "value" : "\tPredeterminado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Par défaut"
+            "value" : "\tPar défaut"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Predefinito"
+            "value" : "\tPredefinito"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デフォルト"
+            "value" : "\tデフォルト"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기본값"
+            "value" : "\t기본값"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standaard"
+            "value" : "\tStandaard"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślne"
+            "value" : "\tDomyślne"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Padrão"
+            "value" : "\tPadrão"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Predefinição"
+            "value" : "\tPredefinição"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По умолчанию"
+            "value" : "\tПо умолчанию"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard"
+            "value" : "\tStandard"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varsayılan"
+            "value" : "\tVarsayılan"
           }
         },
         "zh-Hans" : {
@@ -12846,7 +12846,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設"
+            "value" : "\t預設"
           }
         }
       }
@@ -12858,13 +12858,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إقرأني..."
+            "value" : "التعليمات..."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lies mich..."
+            "value" : "Anleitung..."
           }
         },
         "en" : {
@@ -12876,73 +12876,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Léame..."
+            "value" : "Instrucciones..."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lisez-moi..."
+            "value" : "Instructions…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggimi..."
+            "value" : "Istruzioni..."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Readme..."
+            "value" : "説明..."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Readme..."
+            "value" : "사용 설명..."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leesmij..."
+            "value" : "Uitleg..."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeczytaj mnie..."
+            "value" : "Instrukcja..."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leia-me..."
+            "value" : "Instruções..."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leia-me..."
+            "value" : "Instruções..."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл Readme..."
+            "value" : "Инструкция..."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Readme..."
+            "value" : "Anvisningar..."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oku..."
+            "value" : "Açıklamalar..."
           }
         },
         "zh-Hans" : {
@@ -12954,7 +12954,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "閱讀我..."
+            "value" : "說明..."
           }
         }
       }
@@ -13026,13 +13026,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligações"
+            "value" : "Ligaduras"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligações"
+            "value" : "Ligaduras"
           }
         },
         "ru" : {
@@ -13074,7 +13074,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الخط الأساسي"
+            "value" : "خط الأساس"
           }
         },
         "de" : {
@@ -13140,13 +13140,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linha Base"
+            "value" : "Linha de base"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Базовый уровень"
+            "value" : "Основная линия"
           }
         },
         "sv" : {
@@ -13158,7 +13158,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temel Düzey"
+            "value" : "Taban çizgisi"
           }
         },
         "zh-Hans" : {
@@ -13170,7 +13170,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基準线"
+            "value" : "基準線"
           }
         }
       }
@@ -13182,13 +13182,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فتح المستندات الأخيرة"
+            "value" : "فتح الأخير"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neueste öffnen"
+            "value" : "Zuletzt geöffnet"
           }
         },
         "en" : {
@@ -13266,7 +13266,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son Açılanlar Aç"
+            "value" : "Son Açılanlar"
           }
         },
         "zh-Hans" : {
@@ -13278,7 +13278,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟最近使用"
+            "value" : "開啟最近使用項目"
           }
         }
       }
@@ -13290,13 +13290,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أرخِ"
+            "value" : "زيادة التباعد"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lockern"
+            "value" : "Vergrößern"
           }
         },
         "en" : {
@@ -13308,7 +13308,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aflojar"
+            "value" : "Aumentar espaciado"
           }
         },
         "fr" : {
@@ -13320,61 +13320,61 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allenta"
+            "value" : "Aumenta spaziatura"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "緩める"
+            "value" : "間隔を広くする"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "느슨하게"
+            "value" : "간격 넓히기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Losmaken"
+            "value" : "Vergroten"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poluzuj"
+            "value" : "Zwiększ odstępy"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apertar"
+            "value" : "Aumentar Espaçamento"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afrouxar"
+            "value" : "Aumentar Espaçamento"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ослабить"
+            "value" : "Увеличить интервал"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lossa"
+            "value" : "Öka avståndet"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gevşet"
+            "value" : "Aralığı Genişlet"
           }
         },
         "zh-Hans" : {
@@ -13398,7 +13398,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إخفاء فلوفيجن"
+            "value" : "إخفاء FlowVision"
           }
         },
         "de" : {
@@ -13440,7 +13440,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플로우비전 숨기기"
+            "value" : "FlowVision 숨기기"
           }
         },
         "nl" : {
@@ -13494,7 +13494,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隱藏FlowVision"
+            "value" : "隱藏 FlowVision"
           }
         }
       }
@@ -13602,7 +13602,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尋找上一个"
+            "value" : "尋找上一個"
           }
         }
       }
@@ -13758,7 +13758,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "話すのをやめる"
+            "value" : "読み上げを停止"
           }
         },
         "ko" : {
@@ -13794,7 +13794,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прекратить разговор"
+            "value" : "Остановить чтение"
           }
         },
         "sv" : {
@@ -13818,7 +13818,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "停止講話"
+            "value" : "停止朗讀"
           }
         }
       }
@@ -13878,7 +13878,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwijder"
+            "value" : "Verwijderen"
           }
         },
         "pl" : {
@@ -13956,61 +13956,61 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar etiquetas y calificaciones de Finder"
+            "value" : "Mostrar etiquetas del Finder y calificaciones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher les tags et évaluations du Finder"
+            "value" : "Afficher les tags du Finder et les évaluations XMP"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra tag e valutazioni del Finder"
+            "value" : "Mostra i tag del Finder e le valutazioni XMP"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finderのタグと評価を表示"
+            "value" : "Finderタグと評価を表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "파인더 태그 및 등급 표시"
+            "value" : "Finder 태그 및 평점 표시"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toon Finder-tags en beoordelingen"
+            "value" : "Finder-tags en beoordelingen weergeven"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaż tagi i oceny Findera"
+            "value" : "Pokaż tagi Findera i oceny XMP"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar Tags e Avaliações do Finder"
+            "value" : "Mostrar Tags do Finder e Classificações"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar Etiquetas e Classificações do Finder"
+            "value" : "Mostrar etiquetas do Finder e classificações XMP"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показать теги и рейтинги Finder"
+            "value" : "Показать теги Finder и рейтинги XMP"
           }
         },
         "sv" : {
@@ -14034,7 +14034,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示 Finder 標籤和評分"
+            "value" : "顯示Finder標籤和評分"
           }
         }
       }
@@ -14142,7 +14142,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大"
+            "value" : "較大"
           }
         }
       }
@@ -14262,13 +14262,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حجم الصورة الفعلي الافتراضي"
+            "value" : "عرض الصور بحجمها الفعلي افتراضيًا"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bild Standardgröße"
+            "value" : "Bilder standardmäßig in Originalgröße anzeigen"
           }
         },
         "en" : {
@@ -14280,73 +14280,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamaño Real Predeterminado de la Imagen"
+            "value" : "Mostrar las imágenes a tamaño real por omisión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taille réelle par défaut de l'image"
+            "value" : "Afficher les images en taille réelle par défaut"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimensione Reale Immagine Predefinita"
+            "value" : "Mostra le immagini a dimensioni reali di default"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画像デフォルト実サイズ"
+            "value" : "デフォルトで画像を実際のサイズで表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미지 기본 실제 크기"
+            "value" : "기본적으로 이미지를 실제 크기로 표시"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standaardafbeelding Werkelijke Grootte"
+            "value" : "Afbeeldingen standaard op ware grootte tonen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślny rzeczywisty rozmiar obrazu"
+            "value" : "Domyślnie wyświetlaj obrazy w rzeczywistym rozmiarze"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamanho Real Padrão da Imagem"
+            "value" : "Mostrar Imagens em Tamanho Real por Padrão"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamanho Atual Padrão da Imagem"
+            "value" : "Mostrar Imagens no Tamanho Real por Predefinição"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изображение в фактическом размере по умолчанию"
+            "value" : "По умолчанию показывать в исходном размере"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bildens faktiska storlek"
+            "value" : "Visa bilder i verklig storlek som standard"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüntü Varsayılan Gerçek Boyut"
+            "value" : "Görüntüleri Varsayılan Olarak Gerçek Boyutta Göster"
           }
         },
         "zh-Hans" : {
@@ -14358,7 +14358,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "圖像默認實際大小"
+            "value" : "圖片預設實際大小"
           }
         }
       }
@@ -14694,13 +14694,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "من اليمين إلى اليسار"
+            "value" : "\tمن اليمين إلى اليسار"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechts nach links"
+            "value" : "\tVon rechts nach links"
           }
         },
         "en" : {
@@ -14712,73 +14712,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De derecha a izquierda"
+            "value" : "\tDe derecha a izquierda"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De droite à gauche"
+            "value" : "\tDe droite à gauche"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da destra a sinistra"
+            "value" : "\tDa destra a sinistra"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右から左"
+            "value" : "\t右から左"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오른쪽에서 왼쪽으로"
+            "value" : "\t오른쪽에서 왼쪽으로"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechts naar links"
+            "value" : "\tRechts naar links"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od prawej do lewej"
+            "value" : "\tOd prawej do lewej"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da direita para a esquerda"
+            "value" : "\tDa direita para a esquerda"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da direita para a esquerda"
+            "value" : "\tDa Direita para a Esquerda"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Справа налево"
+            "value" : "\tСправа налево"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Höger till vänster"
+            "value" : "\tHöger till vänster"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sağdan Sola"
+            "value" : "\tSağdan Sola"
           }
         },
         "zh-Hans" : {
@@ -14790,7 +14790,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從右到左"
+            "value" : "\t由右至左"
           }
         }
       }
@@ -15006,7 +15006,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "智能破折號"
+            "value" : "智慧型破折號"
           }
         }
       }
@@ -15018,7 +15018,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عرض بتنسيق مبرر"
+            "value" : "عرض مضبوط"
           }
         },
         "de" : {
@@ -15048,7 +15048,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista Giustificata"
+            "value" : "Visualizzazione giustificata"
           }
         },
         "ja" : {
@@ -15060,13 +15060,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "양방향 정렬 뷰"
+            "value" : "양쪽 맞춤 보기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uitgelijnde Weergave"
+            "value" : "Uitgelijnde weergave"
           }
         },
         "pl" : {
@@ -15078,7 +15078,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exibição Justificada"
+            "value" : "Visualização Justificada"
           }
         },
         "pt-PT" : {
@@ -15090,7 +15090,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выровненный просмотр"
+            "value" : "Выровненный вид"
           }
         },
         "sv" : {
@@ -15102,7 +15102,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yaslanmış Görünüm"
+            "value" : "İki Yana Yaslı Görünüm"
           }
         },
         "zh-Hans" : {
@@ -15114,7 +15114,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對齊檢視"
+            "value" : "自適應檢視"
           }
         }
       }
@@ -15186,13 +15186,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nova Guia"
+            "value" : "Nova Aba"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo Separador"
+            "value" : "Novo separador"
           }
         },
         "ru" : {
@@ -15342,7 +15342,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تثبيت التكبير"
+            "value" : "قفل التكبير"
           }
         },
         "de" : {
@@ -15384,7 +15384,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "줌 고정"
+            "value" : "확대/축소 잠금"
           }
         },
         "nl" : {
@@ -15714,7 +15714,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle soorten bestanden weergeven"
+            "value" : "Alle bestandstypen weergeven"
           }
         },
         "pl" : {
@@ -15762,7 +15762,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示所有類型的文件"
+            "value" : "顯示所有類型的檔案"
           }
         }
       }
@@ -15774,13 +15774,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحريك هنا"
+            "value" : "انقل هنا"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hierher bewegen"
+            "value" : "Hierher verschieben"
           }
         },
         "en" : {
@@ -15792,7 +15792,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover aquí"
+            "value" : "Mover Aquí"
           }
         },
         "fr" : {
@@ -15906,7 +15906,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vue Grille"
+            "value" : "Vue en grille"
           }
         },
         "it" : {
@@ -15918,7 +15918,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グリッド表示"
+            "value" : "グリッドビュー"
           }
         },
         "ko" : {
@@ -15942,19 +15942,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visão em Grade"
+            "value" : "Visualização em Grade"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista de Grade"
+            "value" : "Vista em Grelha"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вид в виде сетки"
+            "value" : "Сетка"
           }
         },
         "sv" : {
@@ -15978,7 +15978,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "網格視圖"
+            "value" : "網格檢視"
           }
         }
       }
@@ -16104,7 +16104,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgeblendete Dateien anzeigen"
+            "value" : "Versteckte Dateien anzeigen"
           }
         },
         "en" : {
@@ -16140,7 +16140,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "숨김 파일 보기"
+            "value" : "숨김 파일 표시"
           }
         },
         "nl" : {
@@ -16314,13 +16314,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ضبط التباعد بين الحروف"
+            "value" : "تباعد الأحرف"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kerning"
+            "value" : "Zeichenabstand"
           }
         },
         "en" : {
@@ -16332,13 +16332,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Querning"
+            "value" : "Interletraje"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Approche"
+            "value" : "Crénage"
           }
         },
         "it" : {
@@ -16362,25 +16362,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kern"
+            "value" : "Letterspatiëring"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kern"
+            "value" : "Kerning"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cernelhamento"
+            "value" : "Espaçamento entre Caracteres"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kern"
+            "value" : "Espaçamento entre Caracteres"
           }
         },
         "ru" : {
@@ -16392,13 +16392,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kerna"
+            "value" : "Kerning"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kerning"
+            "value" : "Karakter Aralığı"
           }
         },
         "zh-Hans" : {
@@ -16410,7 +16410,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "字偶距"
+            "value" : "字距"
           }
         }
       }
@@ -16452,13 +16452,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimensione Finestra Ottimale"
+            "value" : "Dimensione ottimale della finestra"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最適なウィンドウサイズ"
+            "value" : "最適ウィンドウサイズ"
           }
         },
         "ko" : {
@@ -16470,7 +16470,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optimale Venstergrootte"
+            "value" : "Optimale venstergrootte"
           }
         },
         "pl" : {
@@ -16488,7 +16488,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamanho Ótimo da Janela"
+            "value" : "Tamanho de Janela Ideal"
           }
         },
         "ru" : {
@@ -16518,7 +16518,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最佳視窗大小"
+            "value" : "最適視窗大小"
           }
         }
       }
@@ -16854,13 +16854,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اجعل الحروف كبيرة"
+            "value" : "تحويل الحرف الأول من كل كلمة إلى حرف كبير"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Großschreiben"
+            "value" : "Wortanfänge großschreiben"
           }
         },
         "en" : {
@@ -16872,73 +16872,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mayúsculas"
+            "value" : "Poner en mayúscula la inicial de cada palabra"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettre en majuscule"
+            "value" : "Mettre une majuscule à chaque mot"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maiuscole"
+            "value" : "Iniziali maiuscole"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大文字にする"
+            "value" : "単語の先頭を大文字にする"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대문자로 변경"
+            "value" : "각 단어의 첫 글자를 대문자로"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoofdlettergebruik"
+            "value" : "Elk woord met een hoofdletter beginnen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapitalizuj"
+            "value" : "Każde słowo wielką literą"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colocar em maiúsculas"
+            "value" : "Iniciais Maiúsculas"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capitalizar"
+            "value" : "Iniciais Maiúsculas"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сделать прописными"
+            "value" : "Каждое слово с прописной буквы"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versalisera"
+            "value" : "Inled varje ord med versal"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Büyük Harf Yap"
+            "value" : "Her Sözcüğün İlk Harfini Büyüt"
           }
         },
         "zh-Hans" : {
@@ -16950,7 +16950,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大寫"
+            "value" : "將單字首字母轉為大寫"
           }
         }
       }
@@ -16962,7 +16962,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فلوفيجن"
+            "value" : "FlowVision"
           }
         },
         "de" : {
@@ -17004,7 +17004,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플로우비전"
+            "value" : "FlowVision"
           }
         },
         "nl" : {
@@ -17178,7 +17178,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عرض ملفات الفيديو"
+            "value" : "إظهار ملفات الفيديو"
           }
         },
         "de" : {
@@ -17220,7 +17220,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비디오 파일 표시"
+            "value" : "동영상 파일 표시"
           }
         },
         "nl" : {
@@ -17274,7 +17274,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示視頻文件"
+            "value" : "顯示影片檔案"
           }
         }
       }
@@ -17286,13 +17286,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تأمين الدوران"
+            "value" : "قفل التدوير"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drehung sperren"
+            "value" : "Rotation sperren"
           }
         },
         "en" : {
@@ -17322,7 +17322,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回転をロック"
+            "value" : "回転を固定"
           }
         },
         "ko" : {
@@ -17334,7 +17334,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Draaiing vergrendelen"
+            "value" : "Rotatie vergrendelen"
           }
         },
         "pl" : {
@@ -17358,7 +17358,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заблокировать вращение"
+            "value" : "Зафиксировать поворот"
           }
         },
         "sv" : {
@@ -17370,7 +17370,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dönmeyi Kilitle"
+            "value" : "Döndürmeyi Kilitle"
           }
         },
         "zh-Hans" : {
@@ -17922,7 +17922,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示標尺"
+            "value" : "顯示尺規"
           }
         }
       }
@@ -18030,7 +18030,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轉成大寫字母"
+            "value" : "轉換為大寫"
           }
         }
       }
@@ -18150,7 +18150,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الأحرف المترابطة"
+            "value" : "الربط"
           }
         },
         "de" : {
@@ -18210,13 +18210,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligações"
+            "value" : "Ligaduras"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligações"
+            "value" : "Ligaduras"
           }
         },
         "ru" : {
@@ -18570,7 +18570,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右對齊"
+            "value" : "靠右對齊"
           }
         }
       }
@@ -18894,7 +18894,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "幫助"
+            "value" : "說明"
           }
         }
       }
@@ -19110,7 +19110,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拷貝"
+            "value" : "複製"
           }
         }
       }
@@ -19236,7 +19236,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spracheinstellungen"
+            "value" : "Sprache"
           }
         },
         "en" : {
@@ -19248,7 +19248,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Discurso"
+            "value" : "Habla"
           }
         },
         "fr" : {
@@ -19266,13 +19266,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スピーチ"
+            "value" : "音声"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "음성"
+            "value" : "말하기"
           }
         },
         "nl" : {
@@ -19434,7 +19434,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "搜尋…"
+            "value" : "尋找…"
           }
         }
       }
@@ -19488,7 +19488,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "찾기..."
+            "value" : "찾기…"
           }
         },
         "nl" : {
@@ -19650,7 +19650,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尋找和替換…"
+            "value" : "尋找與取代…"
           }
         }
       }
@@ -19662,13 +19662,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتراضي"
+            "value" : "\tافتراضي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard"
+            "value" : "\tStandard"
           }
         },
         "en" : {
@@ -19680,73 +19680,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Predeterminado"
+            "value" : "\tPredeterminado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Par défaut"
+            "value" : "\tPar défaut"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Predefinito"
+            "value" : "\tPredefinito"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デフォルト"
+            "value" : "\tデフォルト"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기본"
+            "value" : "\t기본값"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standaard"
+            "value" : "\tStandaard"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślnie"
+            "value" : "\tDomyślne"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Padrão"
+            "value" : "\tPadrão"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Predefinição"
+            "value" : "\tPredefinição"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По умолчанию"
+            "value" : "\tПо умолчанию"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard"
+            "value" : "\tStandard"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varsayılan"
+            "value" : "\tVarsayılan"
           }
         },
         "zh-Hans" : {
@@ -19758,7 +19758,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設"
+            "value" : "\t預設"
           }
         }
       }
@@ -19806,7 +19806,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開始する"
+            "value" : "読み上げを開始"
           }
         },
         "ko" : {
@@ -19866,7 +19866,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開始講話"
+            "value" : "開始朗讀"
           }
         }
       }
@@ -19956,7 +19956,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sidofält"
+            "value" : "Sidopanel"
           }
         },
         "tr" : {
@@ -20082,7 +20082,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示替代字"
+            "value" : "顯示替代項目"
           }
         }
       }
@@ -20094,13 +20094,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اقرأني..."
+            "value" : "التعليمات..."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liesmich..."
+            "value" : "Anleitung..."
           }
         },
         "en" : {
@@ -20112,73 +20112,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Léame..."
+            "value" : "Instrucciones..."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lisez-moi..."
+            "value" : "Instructions…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggimi..."
+            "value" : "Istruzioni..."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リードミー..."
+            "value" : "説明..."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Readme..."
+            "value" : "사용 설명..."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lees mij..."
+            "value" : "Uitleg..."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeczytaj mnie..."
+            "value" : "Instrukcja..."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leia-me..."
+            "value" : "Instruções..."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leia-me..."
+            "value" : "Instruções..."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читать..."
+            "value" : "Инструкция..."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Läs mig..."
+            "value" : "Anvisningar..."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Readme..."
+            "value" : "Açıklamalar..."
           }
         },
         "zh-Hans" : {
@@ -20190,7 +20190,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自述檔..."
+            "value" : "說明..."
           }
         }
       }
@@ -20304,97 +20304,97 @@
       }
     },
     "zBc-1w-QcQ.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Reopen Closed Tabs\"; ObjectID = \"zBc-1w-QcQ\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"Reopen Last Closed Tab\"; ObjectID = \"zBc-1w-QcQ\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إعادة فتح الألسنة المغلقة"
+            "value" : "إعادة فتح آخر علامة تبويب مغلقة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschlossene Tabs erneut öffnen"
+            "value" : "Zuletzt geschlossenen Tab erneut öffnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Reopen Closed Tabs"
+            "value" : "Reopen Last Closed Tab"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reabrir pestañas cerradas"
+            "value" : "Reabrir la última pestaña cerrada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rouvrir les onglets fermés"
+            "value" : "Rouvrir le dernier onglet fermé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riapri Schede Chiuse"
+            "value" : "Riapri l’ultima scheda chiusa"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "閉じたタブを再度開く"
+            "value" : "最後に閉じたタブを再度開く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "닫은 탭 다시 열기"
+            "value" : "마지막으로 닫은 탭 다시 열기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gesloten tabbladen heropenen"
+            "value" : "Laatst gesloten tabblad opnieuw openen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz ponownie zamknięte karty"
+            "value" : "Otwórz ponownie ostatnio zamkniętą kartę"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reabrir Abas Fechadas"
+            "value" : "Reabrir a Última Aba Fechada"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reabrir Separadores Fechados"
+            "value" : "Reabrir o Último Separador Fechado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повторно открыть закрытые вкладки"
+            "value" : "Открыть последнюю закрытую вкладку заново"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Återöppna stängda flikar"
+            "value" : "Öppna den senast stängda fliken igen"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapalı Sekmeleri Yeniden Aç"
+            "value" : "Son Kapatılan Sekmeyi Yeniden Aç"
           }
         },
         "zh-Hans" : {
@@ -20406,7 +20406,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新開啟關閉的分頁"
+            "value" : "重新開啟最後關閉的分頁"
           }
         }
       }
