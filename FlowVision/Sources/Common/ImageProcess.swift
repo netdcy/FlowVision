@@ -17,6 +17,72 @@ private func isDrawableImageRect(_ rect: NSRect) -> Bool {
     rect.origin.x.isFinite && rect.origin.y.isFinite && isDrawableImageSize(rect.size)
 }
 
+// AppKit omits Illustrator's switch wrapper even when its fallback is ordinary SVG.
+// Only normalize the known metadata/fallback pair; other conditional content is preserved.
+private func svgDataForNativeRendering(_ data: Data) -> Data {
+    // 普通 SVG 只扫描字节，避免在批量缩略图加载时额外构建 XML 树。
+    // UTF-16/32 and entity-generated markup still need XML parsing.
+    let prefix = data.prefix(4)
+    let hasWideEncoding = prefix.contains(0) || data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF])
+    guard hasWideEncoding || data.range(of: Data("switch".utf8)) != nil
+            || data.range(of: Data("<!ENTITY".utf8)) != nil else {
+        return data
+    }
+    // <tspan> 之间的纯空白文本节点会影响文字间距。
+    guard let document = try? XMLDocument(data: data, options: [.nodeLoadExternalEntitiesNever, .nodePreserveWhitespace]),
+          let root = document.rootElement(),
+          root.localName == "svg", root.uri == "http://www.w3.org/2000/svg" else {
+        return data
+    }
+
+    let svgNamespace = "http://www.w3.org/2000/svg"
+    let illustratorNamespace = "http://ns.adobe.com/AdobeIllustrator/10.0/"
+    var changed = false
+    func normalize(_ element: XMLElement) {
+        let children = (element.children ?? []).compactMap { $0 as? XMLElement }
+        for child in children { normalize(child) }
+
+        guard element.localName == "switch", element.uri == svgNamespace,
+              children.count == 2 else { return }
+        let metadata = children[0]
+        let fallback = children[1]
+        guard metadata.localName == "foreignObject", metadata.uri == svgNamespace,
+              metadata.attribute(forName: "requiredExtensions")?.stringValue?
+                .split(whereSeparator: { $0.isWhitespace }).contains(Substring(illustratorNamespace)) == true,
+              fallback.localName == "g", fallback.uri == svgNamespace,
+              ["requiredExtensions", "requiredFeatures", "systemLanguage"].allSatisfy({
+                  fallback.attribute(forName: $0) == nil && element.attribute(forName: $0) == nil
+              }) else { return }
+
+        // 无属性的 switch 直接替换为原有的 g，避免 CSS 对新增的 g 再生效一次。
+        if (element.attributes ?? []).isEmpty, (element.namespaces ?? []).isEmpty,
+           let parent = element.parent as? XMLElement {
+            fallback.detach()
+            parent.replaceChild(at: element.index, with: fallback)
+        } else {
+            // 保留外层的变换、样式和局部命名空间声明。
+            metadata.detach()
+            let prefix = element.prefix ?? ""
+            element.name = prefix.isEmpty ? "g" : "\(prefix):g"
+        }
+        changed = true
+    }
+    normalize(root)
+    return changed ? document.xmlData : data
+}
+
+private func loadNativeImage(url: URL) -> NSImage? {
+    if url.pathExtension.lowercased() == "svg", let data = try? Data(contentsOf: url) {
+        let normalizedData = svgDataForNativeRendering(data)
+        if normalizedData != data, let image = NSImage(data: normalizedData) {
+            return image
+        }
+    }
+    // 普通 SVG 保留按文件类型加载的原生路径；大文件从 Data 自动识别格式更慢。
+    // Keep native file-type dispatch for unchanged images.
+    return NSImage(contentsOf: url)
+}
+
 extension NSImage {
     func rotated(by degrees: CGFloat) -> NSImage {
         let angle = degrees.truncatingRemainder(dividingBy: 360)
@@ -1034,7 +1100,7 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         // 使用原图的格式
         // Use original image format
         if ["gif", "svg", "ai"].contains(url.pathExtension.lowercased()) {
-            guard let image = NSImage(contentsOf: url), isDrawableImageSize(image.size) else {
+            guard let image = loadNativeImage(url: url), isDrawableImageSize(image.size) else {
                 return nil
             }
             return image
@@ -1229,7 +1295,7 @@ func getAnimateImage(url: URL, rotate: Int = 0, isThumbnail: Bool = false) -> NS
 }
 
 func getOriginalImage(url: URL, rotate: Int = 0) -> NSImage? {
-    return NSImage(contentsOf: url)?.rotated(by: CGFloat(-90*rotate))
+    return loadNativeImage(url: url)?.rotated(by: CGFloat(-90*rotate))
 }
 
 func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEmbeddedThumb: Bool) -> NSImage? {
@@ -1909,7 +1975,7 @@ func getImageInfo(url: URL, needMetadata: Bool) -> ImageInfo? {
         // 矢量格式
         // Vector format
         if url.pathExtension.lowercased() == "svg" || url.pathExtension.lowercased() == "ai" {
-            if let nsImage = NSImage(contentsOf: url), isDrawableImageSize(nsImage.size) {
+            if let nsImage = loadNativeImage(url: url), isDrawableImageSize(nsImage.size) {
                 let imageInfo = ImageInfo(nsImage.size)
                 imageInfo.ext = url.pathExtension.lowercased()
                 return imageInfo
