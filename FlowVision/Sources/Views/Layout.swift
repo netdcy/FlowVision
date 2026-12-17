@@ -131,7 +131,7 @@ class CustomFlowLayout: CachedCollectionViewLayout {
         guard let viewController = getViewController(collectionView) else { return }
         guard let delegate = collectionView.delegate as? NSCollectionViewDelegateFlowLayout else { return }
 
-        let layoutWidth = viewController.mainScrollView.bounds.width
+        let layoutWidth = viewController.mainScrollView.bounds.width - viewController.publicVar.profile.ThumbnailScrollbarWidth
         let cellPadding = viewController.publicVar.profile.ThumbnailCellPadding
         let borderThickness = viewController.publicVar.profile.ThumbnailBorderThickness
         let lineSpaceAdjust = viewController.publicVar.profile.ThumbnailLineSpaceAdjust
@@ -154,7 +154,7 @@ class CustomFlowLayout: CachedCollectionViewLayout {
             let width = itemSize.width + 2 * cellPadding
             let height = itemSize.height + 2 * cellPadding
 
-            if xOffset + width > layoutWidth {
+            if xOffset + width > layoutWidth - cellPadding {
                 xOffset = cellPadding
                 yOffset += rowHeight + lineSpacing + lineSpaceAdjust
                 rowHeight = 0
@@ -175,10 +175,8 @@ class CustomFlowLayout: CachedCollectionViewLayout {
         // RTL: 镜像翻转所有item的x坐标
         // RTL: mirror flip x coordinates for all items
         if collectionView.userInterfaceLayoutDirection == .rightToLeft {
-            let scrollbarWidth = viewController.publicVar.profile.ThumbnailScrollbarWidth
-            let mirrorWidth = layoutWidth - scrollbarWidth
             for attributes in cache[startItem...] {
-                attributes.frame.origin.x = mirrorWidth - attributes.frame.origin.x - attributes.frame.width
+                attributes.frame.origin.x = layoutWidth - attributes.frame.origin.x - attributes.frame.width
             }
         }
     }
@@ -226,7 +224,7 @@ class CustomGridLayout: CachedCollectionViewLayout {
         let filenamePadding = viewController.publicVar.profile.ThumbnailFilenamePadding
         let cellPadding = viewController.publicVar.profile.ThumbnailCellPadding
         let borderThickness = viewController.publicVar.profile.ThumbnailBorderThickness
-        let numberOfColumns = Double(viewController.publicVar.waterfallLayout.numberOfColumns)
+        let numberOfColumns = viewController.publicVar.waterfallLayout.numberOfColumns + 1
         let scrollbarWidth = viewController.publicVar.profile.ThumbnailScrollbarWidth
         let totalWidth = layoutWidth - scrollbarWidth - 2 * cellPadding
         
@@ -244,14 +242,14 @@ class CustomGridLayout: CachedCollectionViewLayout {
 
         // 使用固定尺寸计算位置
         // Use fixed size to calculate position
-        let positionWidth: CGFloat = floor(totalWidth/CGFloat(numberOfColumns+1))
+        let positionWidth = floor(totalWidth / CGFloat(numberOfColumns))
         let positionHeight: CGFloat = positionWidth + filenamePadding
 
         for item in startItem ..< itemCount {
             let indexPath = IndexPath(item: item, section: 0)
             let itemSize = delegate.collectionView!(collectionView, layout: self, sizeForItemAt: indexPath)
             
-            if xOffset + positionWidth > layoutWidth {
+            if item > 0 && item % numberOfColumns == 0 {
                 xOffset = cellPadding
                 yOffset += rowHeight + lineSpacing
                 rowHeight = 0
