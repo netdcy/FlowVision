@@ -245,6 +245,7 @@ class CustomGridLayout: CachedCollectionViewLayout {
         let positionWidth = floor(totalWidth / CGFloat(numberOfColumns))
         let positionHeight: CGFloat = positionWidth + filenamePadding
         let rowOffset = (totalWidth - positionWidth * CGFloat(numberOfColumns)) / 2
+        let isRTL = collectionView.userInterfaceLayoutDirection == .rightToLeft
 
         for item in startItem ..< itemCount {
             let indexPath = IndexPath(item: item, section: 0)
@@ -266,7 +267,9 @@ class CustomGridLayout: CachedCollectionViewLayout {
             // 创建居中的frame
             // Create centered frame
             let frame = CGRect(x: xOffset + rowOffset + horizontalOffset, y: yOffset + verticalOffset, width: itemWidth, height: itemHeight - filenamePadding)
-            let insetFrame = frame.insetBy(dx: 0, dy: 0)
+            var insetFrame = frame.insetBy(dx: 0, dy: 0)
+            if !isRTL { insetFrame.origin.x.round() }
+            insetFrame.origin.y.round()
             let attributes = NSCollectionViewLayoutAttributes(forItemWith: indexPath)
             attributes.frame = insetFrame
             cache.append(attributes)
@@ -283,10 +286,10 @@ class CustomGridLayout: CachedCollectionViewLayout {
 
         // RTL: 镜像翻转所有item的x坐标
         // RTL: mirror flip x coordinates for all items
-        if collectionView.userInterfaceLayoutDirection == .rightToLeft {
+        if isRTL {
             let mirrorWidth = layoutWidth - scrollbarWidth
             for attributes in cache[startItem...] {
-                attributes.frame.origin.x = mirrorWidth - attributes.frame.origin.x - attributes.frame.width
+                attributes.frame.origin.x = round(mirrorWidth - attributes.frame.origin.x - attributes.frame.width)
             }
         }
     }
@@ -334,6 +337,7 @@ class WaterfallLayout: CachedCollectionViewLayout {
         let scrollbarWidth = viewController.publicVar.profile.ThumbnailScrollbarWidth
         let columnWidth = max(2*cellPadding + 1, floor((totalWidth - scrollbarWidth - 2*cellPadding) / CGFloat(numberOfColumns)))
         let columnOffset = max(0, (totalWidth - scrollbarWidth - 2*cellPadding - columnWidth * CGFloat(numberOfColumns)) / 2)
+        let isRTL = collectionView.userInterfaceLayoutDirection == .rightToLeft
         var xOffset: [CGFloat] = []
         for column in 0 ..< numberOfColumns {
             xOffset.append(cellPadding + columnOffset + CGFloat(column) * columnWidth)
@@ -360,7 +364,9 @@ class WaterfallLayout: CachedCollectionViewLayout {
             let column = columnOffsets.firstIndex(of: minYOffset) ?? 0
             
             let frame = CGRect(x: xOffset[column], y: columnOffsets[column], width: columnWidth, height: height)
-            let insetFrame = frame.insetBy(dx: cellPadding, dy: cellPadding)
+            var insetFrame = frame.insetBy(dx: cellPadding, dy: cellPadding)
+            if !isRTL { insetFrame.origin.x.round() }
+            insetFrame.origin.y.round()
             let attributes = NSCollectionViewLayoutAttributes(forItemWith: indexPath)
             attributes.frame = insetFrame
             cache.append(attributes)
@@ -372,10 +378,10 @@ class WaterfallLayout: CachedCollectionViewLayout {
 
         // RTL: 镜像翻转所有item的x坐标
         // RTL: mirror flip x coordinates for all items
-        if collectionView.userInterfaceLayoutDirection == .rightToLeft {
+        if isRTL {
             let mirrorWidth = totalWidth - scrollbarWidth
             for attributes in cache[startItem...] {
-                attributes.frame.origin.x = mirrorWidth - attributes.frame.origin.x - attributes.frame.width
+                attributes.frame.origin.x = round(mirrorWidth - attributes.frame.origin.x - attributes.frame.width)
             }
         }
     }
