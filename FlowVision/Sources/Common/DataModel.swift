@@ -139,7 +139,6 @@ class SortKey: Comparable {
     static func hashFunction(sortKey: SortKey, seed: Int) -> Int {
         var hasher = Hasher()
         hasher.combine(sortKey.path)
-        hasher.combine(sortKey.addDate)
         hasher.combine(sortKey.createDate)
         hasher.combine(sortKey.modDate)
         hasher.combine(seed)
