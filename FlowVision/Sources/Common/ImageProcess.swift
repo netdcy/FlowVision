@@ -1332,17 +1332,41 @@ func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEm
     return img
 }
 
-func checkIsHDR(imageInfo: ImageInfo?) -> Bool {
+// Source-level auxiliary descriptors contain types and dimensions, not decoded gain-map pixels.
+private func imageSourceAuxiliaryTypes(_ source: CGImageSource) -> [String]? {
+    guard let properties = CGImageSourceCopyProperties(source, nil) as? [String: Any],
+          let contents = properties[kCGImagePropertyFileContentsDictionary as String] as? [String: Any],
+          let images = contents[kCGImagePropertyImages as String] as? [[String: Any]] else { return nil }
+
+    let primaryIndex = CGImageSourceGetPrimaryImageIndex(source)
+    let primaryImage: [String: Any]?
+    if #available(macOS 12, *) {
+        primaryImage = images.first { ($0[kCGImagePropertyImageIndex as String] as? Int) == primaryIndex }
+    } else {
+        primaryImage = images.count == 1 ? images.first : nil
+    }
+    guard let primaryImage else { return nil }
+    let auxiliary = primaryImage[kCGImagePropertyAuxiliaryData as String] as? [[String: Any]] ?? []
+    return auxiliary.compactMap { $0[kCGImagePropertyAuxiliaryDataType as String] as? String }
+}
+
+private func containsHDRGainMap(_ types: [String]) -> Bool {
+    if types.contains(kCGImageAuxiliaryDataTypeHDRGainMap as String) { return true }
+    if #available(macOS 15, *) {
+        return types.contains(kCGImageAuxiliaryDataTypeISOGainMap as String)
+    }
+    return false
+}
+
+func checkIsHDR(imageInfo: ImageInfo?, imageSource: CGImageSource) -> Bool {
     if let ext = imageInfo?.ext,
        globalVar.HandledRawExtensions.contains(ext) {
         return true
     }
-    if let properties = imageInfo?.properties,
-       let headroom = properties["Headroom"] as? Double,
-       headroom > 1.0 {
+    if let headroom = imageInfo?.properties?["Headroom"] as? Double, headroom.isFinite, headroom > 1 {
         return true
     }
-    return false
+    return containsHDRGainMap(imageSourceAuxiliaryTypes(imageSource) ?? [])
 }
 
 func getHDRImage(url: URL, size: NSSize? = nil, rotate: Int = 0) -> NSImage? {
@@ -1887,7 +1911,7 @@ func getImageInfo(url: URL, needMetadata: Bool) -> ImageInfo? {
         let imageInfo = ImageInfo(imageSize)
         imageInfo.properties = imageProperties
         imageInfo.ext = url.pathExtension.lowercased()
-        imageInfo.isHDR = checkIsHDR(imageInfo: imageInfo)
+        imageInfo.isHDR = checkIsHDR(imageInfo: imageInfo, imageSource: imageSource)
         // print(imageProperties)
         
         if needMetadata {
@@ -1976,6 +2000,23 @@ func convertExifData(file: FileModel) -> [String: Any]? {
     }
     
     guard var imageProperties = file.imageInfo?.properties else {return [:]}
+
+    if globalVar.HandledRawExtensions.contains(file.imageInfo?.ext ?? "") {
+        imageProperties["HDR Mode"] = "RAW"
+    } else if file.imageInfo?.isHDR == true,
+              let headroom = imageProperties["Headroom"] as? Double, headroom.isFinite, headroom > 1 {
+        let depth = imageProperties[kCGImagePropertyDepth as String] as? Int
+        if depth == 8 {
+            imageProperties["HDR Mode"] = "Gain Map HDR"
+        } else if let depth, depth > 8 {
+            imageProperties["HDR Mode"] = "\(depth)bit HDR"
+        } else {
+            imageProperties["HDR Mode"] = "HDR"
+        }
+    } else if file.imageInfo?.isHDR == true {
+        // Non-RAW HDR without Headroom was identified by the source's auxiliary types.
+        imageProperties["HDR Mode"] = "Gain Map HDR"
+    }
     
     imageProperties["Filename"]=(file.path as NSString).lastPathComponent.removingPercentEncoding!
 
@@ -2211,17 +2252,6 @@ func formatExifData(_ imageProperties: [String: Any], isVideo: Bool, needWarp: B
                     formattedData.append((translationKey, String(format: "%.2fm", finalAltitude)))
                 }
             }
-        } else if key == "custom-HDR" as CFString {
-            if let _ = imageProperties["Headroom"]{
-                if let depth = imageProperties["Depth"] as? Int {
-                    if depth == 8 {
-                        formattedData.append((translationKey, "Gain Map HDR"))
-                    }else if depth > 8 {
-                        formattedData.append((translationKey, "\(depth)bit HDR"))
-                    }
-                }
-            }
-            
         }
     }
     
