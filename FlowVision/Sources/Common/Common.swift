@@ -6,6 +6,90 @@
 import Foundation
 import Cocoa
 
+// 每次列表构建或目录缩略图搜索单独创建；仅在所属串行扫描中使用，不跨刷新缓存。
+// Create one context per serial scan; never retain it in a model or global cache.
+final class ICloudScanContext {
+    enum DirectoryState {
+        case local, ubiquitous, unknown
+    }
+
+    private var directoryStates: [URL: DirectoryState] = [:]
+    private let readDirectoryState: (URL) -> DirectoryState
+    private let fileContentAvailable: (URL) -> Bool
+
+    init(readDirectoryState: @escaping (URL) -> DirectoryState = ICloudScanContext.readDirectoryState,
+         fileContentAvailable: @escaping (URL) -> Bool = ICloudScanContext.fileContentAvailable) {
+        self.readDirectoryState = readDirectoryState
+        self.fileContentAvailable = fileContentAvailable
+    }
+
+    func directoryState(at url: URL) -> DirectoryState {
+        if let state = directoryStates[url] { return state }
+        let state = readDirectoryState(url)
+        directoryStates[url] = state
+        return state
+    }
+
+    func shouldSkipContentRead(at url: URL, resourceValues: URLResourceValues? = nil) -> Bool {
+        return shouldSkipContentRead(at: url, resourceValues: resourceValues, visited: [])
+    }
+
+    func canReadAlias(at url: URL) -> Bool {
+        return fileContentAvailable(url)
+    }
+
+    private func shouldSkipContentRead(at url: URL, resourceValues: URLResourceValues?, visited: Set<URL>) -> Bool {
+        guard url.isFileURL, !visited.contains(url), visited.count < 16,
+              let values = resourceValues ?? (try? url.resourceValues(forKeys: [.isDirectoryKey, .isAliasFileKey, .isSymbolicLinkKey])) else {
+            return true
+        }
+        if values.isSymbolicLink == true || values.isAliasFile == true {
+            var visited = visited
+            visited.insert(url)
+            let target: URL
+            if values.isSymbolicLink == true {
+                target = url.resolvingSymlinksInPath()
+            } else {
+                // 解析替身本身也可能读取内容，先检查替身，再检查实际目标。
+                guard fileContentAvailable(url),
+                      let resolved = try? URL(resolvingAliasFileAt: url, options: [.withoutUI, .withoutMounting]) else { return true }
+                target = resolved
+            }
+            return shouldSkipContentRead(at: target, resourceValues: nil, visited: visited)
+        }
+        guard let isDirectory = values.isDirectory else { return true }
+        if isDirectory {
+            // 子目录检查自身；不能继承父目录的非云结论。
+            return directoryState(at: url) != .local
+        }
+        if directoryState(at: url.deletingLastPathComponent()) == .local { return false }
+        return !fileContentAvailable(url)
+    }
+
+    static func readDirectoryState(at url: URL) -> DirectoryState {
+        guard url.isFileURL, !url.path.hasPrefix("/VirtualFinderTagsFolder") else { return .unknown }
+        // 新建 URL，避免 dirURLCache 中的资源值跨扫描沿用；链接路径按实际目录查询。
+        let directoryURL = URL(fileURLWithPath: url.path).resolvingSymlinksInPath()
+        let isExternal = VolumeManager.shared.isExternalVolume(directoryURL)
+        let keys: Set<URLResourceKey> = isExternal ? [.isDirectoryKey] : [.isDirectoryKey, .isUbiquitousItemKey]
+        guard let values = try? directoryURL.resourceValues(forKeys: keys), values.isDirectory == true else { return .unknown }
+        // 保留外置卷既有的云属性跳过策略，但按每个真实目录判断。
+        if isExternal { return .local }
+        let isUbiquitous = values.isUbiquitousItem ?? FileManager.default.isUbiquitousItem(at: directoryURL)
+        return isUbiquitous ? .ubiquitous : .local
+    }
+
+    static func fileContentAvailable(at url: URL) -> Bool {
+        let fileURL = URL(fileURLWithPath: url.path)
+        guard let values = try? fileURL.resourceValues(forKeys: [.isDirectoryKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey]),
+              let isDirectory = values.isDirectory else { return false }
+        let isUbiquitous = values.isUbiquitousItem ?? FileManager.default.isUbiquitousItem(at: fileURL)
+        if !isUbiquitous { return true }
+        // 云目录即使显示 current，也不能保证内部图片已下载。
+        return !isDirectory && values.ubiquitousItemDownloadingStatus == .current
+    }
+}
+
 @propertyWrapper
 struct Atomic<Value> {
     private var value: Value

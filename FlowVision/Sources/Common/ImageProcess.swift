@@ -245,24 +245,21 @@ extension CGImage {
 //    }
 // }
 
-func isNotFalseTsVideoFile(_ url: URL) -> Bool {
+func isNotFalseTsVideoFile(_ url: URL, cloudScan: ICloudScanContext? = nil) -> Bool {
     if url.pathExtension.lowercased() == "ts" || url.pathExtension.lowercased() == "mts" {
-        return !isProbablyTextFile(url)
+        return !isProbablyTextFile(url, cloudScan: cloudScan)
     }
     return true
 }
 
-func isProbablyTextFile(_ url: URL) -> Bool {
-    let resourceValues = try? url.resourceValues(forKeys: [.fileSizeKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey])
+func isProbablyTextFile(_ url: URL, cloudScan: ICloudScanContext? = nil) -> Bool {
+    let resourceValues = try? url.resourceValues(forKeys: [.fileSizeKey])
     if let fileSize = resourceValues?.fileSize,
        fileSize < 100 * 1024 {
         return true
     }
 
-    if let isUbiquitousItem = resourceValues?.isUbiquitousItem,
-       isUbiquitousItem,
-       let downloadingStatus = resourceValues?.ubiquitousItemDownloadingStatus,
-       downloadingStatus != .current {
+    if (cloudScan ?? ICloudScanContext()).shouldSkipContentRead(at: url) {
         return false
     }
 
@@ -317,7 +314,7 @@ func getFileInfo(file: FileModel) {
     }
 }
 
-func findImageURLs(in directoryURL: URL, maxDepth: Int, maxImages: Int, preferDifferentDirs: Bool = false, timeout: TimeInterval = 1.0) -> [URL] {
+func findImageURLs(in directoryURL: URL, maxDepth: Int, maxImages: Int, preferDifferentDirs: Bool = false, timeout: TimeInterval = 1.0, cloudScan: ICloudScanContext = ICloudScanContext()) -> [URL] {
     let fileManager = FileManager.default
     let validExtensions = globalVar.HandledFolderThumbExtensions
     // 包含目录及其深度
@@ -352,8 +349,11 @@ func findImageURLs(in directoryURL: URL, maxDepth: Int, maxImages: Int, preferDi
                 break
             }
 
+            // 每深入一个目录都检查自身，云目录/未知目录不枚举，防止目录预览跨入云端。
+            guard !cloudScan.shouldSkipContentRead(at: currentDirectory) else { continue }
+
             do {
-                var contents = try fileManager.contentsOfDirectory(at: currentDirectory, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])
+                var contents = try fileManager.contentsOfDirectory(at: currentDirectory, includingPropertiesForKeys: [.isDirectoryKey, .isAliasFileKey, .isSymbolicLinkKey], options: [.skipsHiddenFiles])
 
                 // 打乱目录内容顺序
                 // Shuffle directory contents order
@@ -364,7 +364,7 @@ func findImageURLs(in directoryURL: URL, maxDepth: Int, maxImages: Int, preferDi
                 var dirImages: [URL] = []
 
                 for fileURL in contents {
-                    let resourceValues = try fileURL.resourceValues(forKeys: [.isDirectoryKey])
+                    let resourceValues = try fileURL.resourceValues(forKeys: [.isDirectoryKey, .isAliasFileKey, .isSymbolicLinkKey])
 
                     if resourceValues.isDirectory ?? false {
                         // 仅在深度限制内将子目录及其深度放入栈/队列中
@@ -376,7 +376,9 @@ func findImageURLs(in directoryURL: URL, maxDepth: Int, maxImages: Int, preferDi
                         // 每个目录最多收集maxImages张，达到后跳过图片但继续遍历以发现子目录
                         // Collect at most maxImages per directory, skip images after that but continue to discover subdirectories
                         if dirImages.count >= maxImages { continue }
-                        if validExtensions.contains(fileURL.pathExtension.lowercased()) && isNotFalseTsVideoFile(fileURL) {
+                        if validExtensions.contains(fileURL.pathExtension.lowercased()),
+                           !cloudScan.shouldSkipContentRead(at: fileURL, resourceValues: resourceValues),
+                           isNotFalseTsVideoFile(fileURL, cloudScan: cloudScan) {
                             dirImages.append(fileURL)
                         }
                     }
@@ -439,8 +441,11 @@ func findImageURLs(in directoryURL: URL, maxDepth: Int, maxImages: Int, preferDi
                 break
             }
 
+            // 每深入一个目录都检查自身，云目录/未知目录不枚举，防止目录预览跨入云端。
+            guard !cloudScan.shouldSkipContentRead(at: currentDirectory) else { continue }
+
             do {
-                var contents = try fileManager.contentsOfDirectory(at: currentDirectory, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])
+                var contents = try fileManager.contentsOfDirectory(at: currentDirectory, includingPropertiesForKeys: [.isDirectoryKey, .isAliasFileKey, .isSymbolicLinkKey], options: [.skipsHiddenFiles])
 
                 // 打乱目录内容顺序
                 // Shuffle directory contents order
@@ -449,7 +454,7 @@ func findImageURLs(in directoryURL: URL, maxDepth: Int, maxImages: Int, preferDi
                 }
 
                 for fileURL in contents {
-                    let resourceValues = try fileURL.resourceValues(forKeys: [.isDirectoryKey])
+                    let resourceValues = try fileURL.resourceValues(forKeys: [.isDirectoryKey, .isAliasFileKey, .isSymbolicLinkKey])
 
                     if resourceValues.isDirectory ?? false {
                         // 仅在深度限制内将子目录及其深度放入栈/队列中
@@ -460,7 +465,9 @@ func findImageURLs(in directoryURL: URL, maxDepth: Int, maxImages: Int, preferDi
                     } else {
                         // 检查文件扩展名是否为可生成缩略图的格式
                         // Check if file extension is a format that can generate thumbnails
-                        if validExtensions.contains(fileURL.pathExtension.lowercased()) && isNotFalseTsVideoFile(fileURL) {
+                        if validExtensions.contains(fileURL.pathExtension.lowercased()),
+                           !cloudScan.shouldSkipContentRead(at: fileURL, resourceValues: resourceValues),
+                           isNotFalseTsVideoFile(fileURL, cloudScan: cloudScan) {
                             imageUrls.append(fileURL)
 
                             // 检查是否已经找到足够多的图片
@@ -869,20 +876,24 @@ func getFileTypeIcon(url: URL) -> NSImage {
     // Alias file: icon(forFile:) relies on extension; resolve to get correct type icon, then overlay alias badge
     if let values = try? url.resourceValues(forKeys: [.isAliasFileKey, .isSymbolicLinkKey]),
        values.isAliasFile == true,
-       let resolved = try? URL(resolvingAliasFileAt: url) {
+       ICloudScanContext().canReadAlias(at: url),
+       let resolved = try? URL(resolvingAliasFileAt: url, options: [.withoutUI, .withoutMounting]) {
         let targetIcon = NSWorkspace.shared.icon(forFile: resolved.path)
         return targetIcon
     }
     return NSWorkspace.shared.icon(forFile: url.path)
 }
 
-func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil, isPreferInternalThumb: Bool = false) -> NSImage? {
+func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil, isPreferInternalThumb: Bool = false, cloudScan: ICloudScanContext? = nil) -> NSImage? {
     
+    // 目录预览中选中的图片在解码前再检查；普通文件仍复用列表模型的判断。
+    if let cloudScan, cloudScan.shouldSkipContentRead(at: url) { return nil }
     if let values = try? url.resourceValues(forKeys: [.isAliasFileKey, .isSymbolicLinkKey]),
-       values.isAliasFile == true,
-       let resolved = try? URL(resolvingAliasFileAt: url),
-       let thumb = getImageThumb(url: resolved, size: oriSize, refSize: refSize, isPreferInternalThumb: isPreferInternalThumb) {
-        return thumb
+       values.isAliasFile == true {
+        let cloudScan = cloudScan ?? ICloudScanContext()
+        guard !cloudScan.shouldSkipContentRead(at: url),
+              let resolved = try? URL(resolvingAliasFileAt: url, options: [.withoutUI, .withoutMounting]) else { return nil }
+        return getImageThumb(url: resolved, size: oriSize, refSize: refSize, isPreferInternalThumb: isPreferInternalThumb, cloudScan: cloudScan)
     }
     
     let size: NSSize?
@@ -894,12 +905,12 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
     }
     
     if(url.hasDirectoryPath){
-        
+        let cloudScan = cloudScan ?? ICloudScanContext()
         var urls = [URL]()
         let folderSearchDepth = VolumeManager.shared.isExternalVolume(url) ? globalVar.folderSearchDepth_External : globalVar.folderSearchDepth
         if folderSearchDepth > 0 {
             let maxImages = globalVar.thumbnailOfFolderUseStacking ? 3 : 4
-            urls = findImageURLs(in: url, maxDepth: folderSearchDepth, maxImages: maxImages, preferDifferentDirs: !globalVar.thumbnailOfFolderUseStacking)
+            urls = findImageURLs(in: url, maxDepth: folderSearchDepth, maxImages: maxImages, preferDifferentDirs: !globalVar.thumbnailOfFolderUseStacking, cloudScan: cloudScan)
         }
         
         if urls.count>0 {
@@ -908,12 +919,12 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
             var imgs=[NSImage]()
             var isVideos=[Bool]()
             for url in urls.reversed() {
-                var img = getImageThumb(url: url, isPreferInternalThumb: isPreferInternalThumb)
+                var img = getImageThumb(url: url, isPreferInternalThumb: isPreferInternalThumb, cloudScan: cloudScan)
                 if img == nil {
                     img = getFileTypeIcon(url: url)
                 }
                 imgs.append(img!)
-                isVideos.append(globalVar.HandledVideoExtensions.contains(url.pathExtension.lowercased()) && isNotFalseTsVideoFile(url))
+                isVideos.append(globalVar.HandledVideoExtensions.contains(url.pathExtension.lowercased()) && isNotFalseTsVideoFile(url, cloudScan: cloudScan))
             }
             if imgs.count>0 {
                 let finalImg=createCompositeImage(background: NSImage(named: NSImage.folderName)!, images: imgs, isVideos: isVideos)

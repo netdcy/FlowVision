@@ -108,6 +108,7 @@ extension ViewController {
         cancelButton.action = #selector(ScanCancelHandler.cancel(_:))
         
         DispatchQueue.global(qos: .userInitiated).async {
+            let cloudScan = ICloudScanContext()
             var lastUpdateTime = Date()
             
             while let url = enumerator?.nextObject() as? URL {
@@ -123,7 +124,7 @@ extension ViewController {
                     fileCount += 1
                     if globalVar.HandledImageAndRawExtensions.contains(url.pathExtension.lowercased()) {
                         imageCount += 1
-                    } else if globalVar.HandledVideoExtensions.contains(url.pathExtension.lowercased()) && isNotFalseTsVideoFile(url) {
+                    } else if globalVar.HandledVideoExtensions.contains(url.pathExtension.lowercased()) && isNotFalseTsVideoFile(url, cloudScan: cloudScan) {
                         videoCount += 1
                     }
                     let fc = fileCount
@@ -274,21 +275,10 @@ extension ViewController {
         
         
         var contents=[URL]()
-        var properties: [URLResourceKey] = [.isHiddenKey, .isDirectoryKey, .fileSizeKey, .contentModificationDateKey, .creationDateKey, .addedToDirectoryDateKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey, .tagNamesKey, .isAliasFileKey, .isSymbolicLinkKey]
-        if VolumeManager.shared.isExternalVolume(folderURL) {
-            properties = [.isHiddenKey, .isDirectoryKey, .fileSizeKey, .contentModificationDateKey, .creationDateKey, .addedToDirectoryDateKey, .tagNamesKey, .isAliasFileKey, .isSymbolicLinkKey]
-        } else if !skip && !publicVar.isRecursiveMode && !folderURL.path.hasPrefix("/VirtualFinderTagsFolder"),
-                  let folderValues = try? folderURL.resourceValues(forKeys: [.isDirectoryKey, .isUbiquitousItemKey]),
-                  folderValues.isDirectory == true {
-            // 仅对实际目录的直接子项使用目录级判断；读取失败、递归及虚拟目录保留逐项请求。
-            // Only use the parent state for direct children; keep per-item reads for unknown or mixed sources.
-            let folderIsUbiquitous = folderValues.isUbiquitousItem ?? FileManager.default.isUbiquitousItem(at: folderURL)
-            if !folderIsUbiquitous {
-                // 枚举、缓存参数及后续模型读取共用此集合，避免重新读取已省略的云属性。
-                // Share these keys with enumeration, cache parameters and model reads.
-                properties.removeAll { $0 == .isUbiquitousItemKey || $0 == .ubiquitousItemDownloadingStatusKey }
-            }
-        }
+        // 枚举只预取普通属性；按每个条目的真实父目录决定是否读取云属性。
+        // This also covers recursive and virtual-tag results with mixed source directories.
+        let properties: [URLResourceKey] = [.isHiddenKey, .isDirectoryKey, .fileSizeKey, .contentModificationDateKey, .creationDateKey, .addedToDirectoryDateKey, .tagNamesKey, .isAliasFileKey, .isSymbolicLinkKey]
+        let cloudScan = ICloudScanContext()
         var isInSameDir = true
         if !skip {
             do {
@@ -398,6 +388,7 @@ extension ViewController {
             // Alias file: treat as directory if resolved target is a directory
             if let values = try? url.resourceValues(forKeys: [.isAliasFileKey, .isSymbolicLinkKey]),
                values.isAliasFile == true,
+               cloudScan.canReadAlias(at: url),
                let resolved = try? URL(resolvingAliasFileAt: url),
                resolved.hasDirectoryPath {
                 return true
@@ -424,6 +415,7 @@ extension ViewController {
             // Aliases pointing to directories are treated as directories, exclude from file list
             if let values = try? url.resourceValues(forKeys: [.isAliasFileKey, .isSymbolicLinkKey]),
                values.isAliasFile == true,
+               cloudScan.canReadAlias(at: url),
                let resolved = try? URL(resolvingAliasFileAt: url),
                resolved.hasDirectoryPath {
                 return false
@@ -435,12 +427,12 @@ extension ViewController {
             let isAlias = aliasValues?.isAliasFile == true
             let fileExt = file.pathExtension.lowercased()
             let effectiveExt: String
-            if isAlias, let resolved = try? URL(resolvingAliasFileAt: file) {
+            if isAlias, cloudScan.canReadAlias(at: file), let resolved = try? URL(resolvingAliasFileAt: file) {
                 effectiveExt = resolved.pathExtension.lowercased()
             } else {
                 effectiveExt = fileExt
             }
-            let isNotFalseTsVideoFile = isNotFalseTsVideoFile(file)
+            let isNotFalseTsVideoFile = isNotFalseTsVideoFile(file, cloudScan: cloudScan)
             if publicVar.isShowAllTypeFile || (publicVar.HandledFileExtensions.contains(effectiveExt) && isNotFalseTsVideoFile) {
                 filesUrlInFolder.append(file)
             }
@@ -607,12 +599,7 @@ extension ViewController {
                             addDate=tmp
                             fileSortKey.addDate=tmp
                         }
-                        if let isUbiquitousItem = resourceValues.isUbiquitousItem,
-                           isUbiquitousItem,
-                           let downloadingStatus = resourceValues.ubiquitousItemDownloadingStatus,
-                           downloadingStatus != .current {
-                            doNotActualRead=true
-                        }
+                        doNotActualRead = cloudScan.shouldSkipContentRead(at: filesUrlInFolder[i], resourceValues: resourceValues)
                         isHiddenFile = resourceValues.isHidden ?? false
                         let tags = (try? filesUrlInFolder[i].resourceValues(forKeys: [.tagNamesKey]))?.tagNames ?? []
                         finderTags = tags
@@ -640,20 +627,23 @@ extension ViewController {
                             addDate=tmp
                             fileSortKey.addDate=tmp
                         }
-                        // 由于文件夹下内容没下载全，downloadingStatus好像也会为current，因此只要是icloud文件夹，就不生成缩略图
-                        // Since folder content not fully downloaded, downloadingStatus might also be current, so if it's an iCloud folder, don't generate thumbnails
-                        if let isUbiquitousItem = resourceValues.isUbiquitousItem,
-                           isUbiquitousItem
-                           {
-                            doNotActualRead=true
-                        }
+                        // 子目录及目录替身独立判断自身/目标，不能沿用父目录的跳过策略。
+                        doNotActualRead = cloudScan.shouldSkipContentRead(at: subFolders[i-fileCount], resourceValues: resourceValues)
                         isHiddenFile = resourceValues.isHidden ?? false
                         let tags = (try? subFolders[i-fileCount].resourceValues(forKeys: [.tagNamesKey]))?.tagNames ?? []
                         finderTags = tags
                         // finderTags = resourceValues.tagNames ?? []
                     }
                 }catch{
+                    doNotActualRead = true
                     log("Error reading properties.")
+                }
+                if doNotActualRead {
+                    // 文件表比较可能惰性读取 EXIF；云占位文件沿用读取失败时的排序缺省值。
+                    // Prevent EXIF sorting from bypassing the content-read decision.
+                    fileSortKey.exifDate = Date(timeIntervalSince1970: 1)
+                    fileSortKey.exifPixel = 1
+                    fileSortKey.rating = 0
                 }
                 // log("i:",i,"path:",fileSortKey.path.removingPercentEncoding)
                 let newFileModel=FileModel(path: fileSortKey.path, ver: dirModel.ver, isDir: isDir, isAlias: isAlias, fileSize: fileSize, createDate: createDate, modDate: modDate, addDate: addDate, doNotActualRead: doNotActualRead)
