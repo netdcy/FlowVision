@@ -1192,6 +1192,13 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     }
     
     func setWindowTitle(){
+        // 大图窗格切回或刷新时，保留当前文件标题和序号。
+        // Preserve the current file title and index when a large-image pane is activated or refreshed.
+        if publicVar.isInLargeView {
+            guard let file = largeImageView?.file, !file.path.isEmpty else { return }
+            setWindowTitleOfLargeImage(file: file)
+            return
+        }
         
         fileDB.lock()
         let curFolder=fileDB.curFolder

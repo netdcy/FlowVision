@@ -809,9 +809,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         if menuItem.action == #selector(movePaneToNewTab(_:))
             || menuItem.action == #selector(toggleSplitDirection(_:))
-            || menuItem.action == #selector(equalizePanes(_:))
-            || menuItem.action == #selector(nextPane(_:))
-            || menuItem.action == #selector(previousPane(_:)) {
+            || menuItem.action == #selector(equalizePanes(_:)) {
             return mainViewController.isInSplitLayout
         }
         if menuItem.action == #selector(mergeTabsIntoSplitView(_:)) {
@@ -1216,14 +1214,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     
     @IBAction func equalizePanes(_ sender: NSMenuItem){
         getMainViewController()?.equalizePanes()
-    }
-    
-    @IBAction func nextPane(_ sender: NSMenuItem){
-        getMainViewController()?.paneContainer?.activateNextPane(offset: 1)
-    }
-    
-    @IBAction func previousPane(_ sender: NSMenuItem){
-        getMainViewController()?.paneContainer?.activateNextPane(offset: -1)
     }
     
     @IBAction func fileNewFolder(_ sender: NSMenuItem){

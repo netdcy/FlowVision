@@ -60,6 +60,13 @@ extension ViewController {
         let modifierDescription = modifierStrings.isEmpty ? "None" : modifierStrings.joined(separator: "+")
         log("Key Event Debug - characters: \(characters), keyCode: \(event.keyCode), specialKey: \(specialKey), modifierFlags: \(modifierFlags.rawValue), Modifiers: \(modifierDescription)", level: .debug)
 
+        // Tab按语义识别，并在快捷键节流前处理。
+        // Recognize Tab semantically and handle it before shortcut throttling.
+        if (specialKey == .tab || specialKey == .backTab) && (noModifierKey || isOnlyShiftPressed),
+           moveBrowserFocus(backward: isShiftPressed || specialKey == .backTab) {
+            return nil
+        }
+
         // 快速搜索
         // Quick search
         if publicVar.isKeyEventEnabled && characters.count == 1 && (characters.first!.isLetter || characters.first!.isNumber) && noModifierKey {
@@ -734,20 +741,6 @@ extension ViewController {
                         previousLargeImage()
                     }
                     return nil
-                }
-            }
-            
-            // 检查按键是否是 Tab 键
-            // Check if key is Tab
-            if specialKey == .tab && noModifierKey {
-                if !publicVar.isInLargeView{
-                    if publicVar.isOutlineViewFirstResponder{
-                        view.window?.makeFirstResponder(collectionView)
-                        return nil
-                    }else if publicVar.isCollectionViewFirstResponder{
-                        view.window?.makeFirstResponder(outlineView)
-                        return nil
-                    }
                 }
             }
             

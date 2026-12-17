@@ -731,19 +731,6 @@ Gw
                                                             <action selector="equalizePanes:" target="Voe-Tx-rLC" id="fvS-p0-a10"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem isSeparatorItem="YES" id="fvS-p0-m11"/>
-                                                    <menuItem title="Next Pane" keyEquivalent="]" id="fvS-p0-m12">
-                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
-                                                        <connections>
-                                                            <action selector="nextPane:" target="Voe-Tx-rLC" id="fvS-p0-a12"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                    <menuItem title="Previous Pane" keyEquivalent="[" id="fvS-p0-m13">
-                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
-                                                        <connections>
-                                                            <action selector="previousPane:" target="Voe-Tx-rLC" id="fvS-p0-a13"/>
-                                                        </connections>
-                                                    </menuItem>
                                                     <menuItem isSeparatorItem="YES" id="fvS-p0-m15"/>
                                                     <menuItem title="Highlight Active Pane" id="fvS-p0-m16">
                                                         <modifierMask key="keyEquivalentModifierMask"/>

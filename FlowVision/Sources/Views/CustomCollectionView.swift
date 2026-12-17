@@ -54,9 +54,13 @@ class CustomCollectionView: NSCollectionView {
     
     override func becomeFirstResponder() -> Bool {
         let result = super.becomeFirstResponder()
+        guard result else { return false }
         log("CustomCollectionView becomeFirstResponder")
         
-        getViewController(self)?.publicVar.isCollectionViewFirstResponder = true
+        if let pane = getViewController(self) {
+            pane.publicVar.isCollectionViewFirstResponder = true
+            pane.paneContainer?.setActivePane(pane, moveFocus: false)
+        }
         
         let selectedIndexPaths = self.selectionIndexPaths
         for indexPath in selectedIndexPaths{
@@ -70,6 +74,7 @@ class CustomCollectionView: NSCollectionView {
     
     override func resignFirstResponder() -> Bool {
         let result = super.resignFirstResponder()
+        guard result else { return false }
         log("CustomCollectionView resignFirstResponder")
         
         getViewController(self)?.publicVar.isCollectionViewFirstResponder = false

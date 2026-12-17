@@ -319,7 +319,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         guard changed else { return }
 
         if moveFocus, let window = view.window {
-            let target: NSView = pane.publicVar.isInLargeView ? pane.largeImageView : pane.collectionView
+            let target: NSView = pane.collectionView
             if window.firstResponder !== target {
                 window.makeFirstResponder(target)
             }
@@ -327,19 +327,6 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         // 标题栏与工具栏跟随活动窗格
         // Title bar and toolbar follow the active pane
         pane.setWindowTitle()
-    }
-
-    func activatePane(at index: Int) {
-        guard index >= 0 && index < panes.count else { return }
-        setActivePane(panes[index])
-    }
-
-    func activateNextPane(offset: Int) {
-        guard isSplit, let current = activePane,
-              let index = panes.firstIndex(where: { $0 === current }) else { return }
-        let count = panes.count
-        let next = ((index + offset) % count + count) % count
-        setActivePane(panes[next])
     }
 
     // 命中测试：找出某个窗口坐标落在哪个窗格里

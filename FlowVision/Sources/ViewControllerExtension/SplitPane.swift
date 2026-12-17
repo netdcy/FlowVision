@@ -93,12 +93,45 @@ extension ViewController {
         return container.activePane === self
     }
 
-    var paneIndex: Int? {
-        return paneContainer?.panes.firstIndex(where: { $0 === self })
-    }
-
-    func activatePane() {
-        paneContainer?.setActivePane(self)
+    // 沿用已有焦点标记，按窗格顺序循环目录树和collectionView。
+    // Use the existing focus flags to cycle through each pane's tree and collection.
+    func moveBrowserFocus(backward: Bool) -> Bool {
+        guard publicVar.isKeyEventEnabled, let window = view.window else { return false }
+        let currentView: NSView?
+        if publicVar.isOutlineViewFirstResponder {
+            currentView = outlineView
+        } else if publicVar.isCollectionViewFirstResponder {
+            currentView = collectionView
+        } else {
+            return false
+        }
+        var targets: [(pane: ViewController, view: NSView)] = []
+        for pane in paneContainer?.panes ?? [self] {
+            if let tree = pane.outlineView { targets.append((pane, tree)) }
+            if let collection = pane.collectionView { targets.append((pane, collection)) }
+        }
+        guard let current = targets.firstIndex(where: { $0.view === currentView }) else { return false }
+        let step = backward ? -1 : 1
+        for distance in 1...targets.count {
+            let target = targets[(current + step * distance + targets.count) % targets.count]
+            let visibleArea = target.view.enclosingScrollView ?? target.view
+            guard target.pane.publicVar.isKeyEventEnabled, target.view.window === window,
+                  !target.view.isHiddenOrHasHiddenAncestor, !visibleArea.visibleRect.isEmpty else { continue }
+            if target.view === target.pane.outlineView &&
+                (target.pane.publicVar.profile.isDirTreeHidden || target.pane.publicVar.isInLargeView) {
+                continue
+            }
+            // 侧栏收起时可能只有祖先容器尺寸变为零；空目录本身仍可获得焦点。
+            // A collapsed sidebar may only have a zero-sized ancestor; an empty tree remains focusable.
+            var ancestor: NSView? = visibleArea
+            while let candidate = ancestor, !candidate.bounds.isEmpty { ancestor = candidate.superview }
+            guard ancestor == nil else { continue }
+            if window.makeFirstResponder(target.view), window.firstResponder === target.view {
+                paneContainer?.setActivePane(target.pane, moveFocus: false)
+                return true
+            }
+        }
+        return true
     }
 
     // 鼠标事件是否发生在本窗格内

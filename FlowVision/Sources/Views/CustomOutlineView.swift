@@ -13,13 +13,18 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
     
     override func becomeFirstResponder() -> Bool {
         let result = super.becomeFirstResponder()
+        guard result else { return false }
         log("CustomOutlineView becomeFirstResponder")
-        getViewController(self)?.publicVar.isOutlineViewFirstResponder = true
+        if let pane = getViewController(self) {
+            pane.publicVar.isOutlineViewFirstResponder = true
+            pane.paneContainer?.setActivePane(pane, moveFocus: false)
+        }
         return result
     }
     
     override func resignFirstResponder() -> Bool {
         let result = super.resignFirstResponder()
+        guard result else { return false }
         log("CustomOutlineView resignFirstResponder")
         getViewController(self)?.publicVar.isOutlineViewFirstResponder = false
         return result
