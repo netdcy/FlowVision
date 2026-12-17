@@ -1109,7 +1109,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
                     }
                 }
                 
-                var selectedCount = collectionView.selectionIndexPaths.count
+                let selectedIndexPaths = collectionView.selectionIndexPaths
+                let selectedCount = selectedIndexPaths.count
                 
                 var canPasteOrMove=true
                 let pasteboard = NSPasteboard.general
@@ -1200,9 +1201,13 @@ class CustomCollectionViewItem: NSCollectionViewItem {
                     }.map { $0.name })
                 }()
 
-                let allSelectedAreImages = collectionView.selectionIndexPaths.allSatisfy { indexPath in
-                    (collectionView.item(at: indexPath) as? CustomCollectionViewItem)?.file.type == .image
+                let fileDB = viewController.fileDB
+                fileDB.lock()
+                let files = fileDB.db[SortKeyDir(curFolder)]?.files
+                let allSelectedAreImages = selectedCount > 0 && selectedIndexPaths.allSatisfy { indexPath in
+                    files?.elementSafe(atOffset: indexPath.item)?.1.type == .image
                 }
+                fileDB.unlock()
 
                 menu.addTaggingMenuItems(
                     activeTagNames: activeTagNames,
