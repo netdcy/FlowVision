@@ -48,9 +48,10 @@ class PaneSplitView: NSSplitView {
         if isVertical {
             return NSRect(x: before.maxX, y: 0, width: dividerThickness, height: bounds.height)
         } else {
-            // 非翻转坐标系下，第一个子视图在上方
-            // In non-flipped coordinates the first subview sits on top
-            return NSRect(x: 0, y: before.minY - dividerThickness, width: bounds.width, height: dividerThickness)
+            // NSSplitView默认采用Y向下的翻转坐标系
+            // NSSplitView uses flipped coordinates by default, with Y increasing downward
+            let dividerY = isFlipped ? before.maxY : before.minY - dividerThickness
+            return NSRect(x: bounds.minX, y: dividerY, width: bounds.width, height: dividerThickness)
         }
     }
 }
@@ -148,6 +149,9 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
 
         addChild(pane)
         pane.view.translatesAutoresizingMaskIntoConstraints = true
+        // 放大后的图片等子视图不能绘制到相邻窗格
+        // Keep enlarged images and other subviews from drawing into neighboring panes
+        pane.view.clipsToBounds = true
         if insertIndex >= splitView.arrangedSubviews.count {
             splitView.addArrangedSubview(pane.view)
         } else {
