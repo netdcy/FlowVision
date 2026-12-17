@@ -346,6 +346,8 @@ extension ViewController {
         return (rawURL as NSURL).filePathURL ?? rawURL
     }
 
+    // 跟随软链接后比较两个路径是否指向同一底层文件系统对象（适用于目录比较，不适用于区分软链接本身）
+    // Compare whether two URLs resolve to the same underlying filesystem item after following symlinks (for directories, not symlink identity itself)
     private func isSameFileSystemItem(_ url1: URL, _ url2: URL) -> Bool {
         let resolved1 = url1.resolvingSymlinksInPath().standardizedFileURL
         let resolved2 = url2.resolvingSymlinksInPath().standardizedFileURL
@@ -354,6 +356,22 @@ extension ViewController {
             return id1.isEqual(id2)
         }
         return resolved1 == resolved2
+    }
+
+    private func isDestination(_ destinationURL: URL, sameAsOrInside sourceURL: URL) -> Bool {
+        // 仅当源对象本身是真实目录（非软链接）时才判定包含关系；软链接复制/移动到其指向目录内操作的是链接本身，应放行
+        // Only check containment when source is a real directory (not a symlink); copying/moving a symlink into its target acts on the link itself
+        let values = try? sourceURL.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+        guard values?.isDirectory == true, values?.isSymbolicLink != true else {
+            return false
+        }
+        if isSameFileSystemItem(sourceURL, destinationURL) {
+            return true
+        }
+        let srcPath = sourceURL.resolvingSymlinksInPath().standardizedFileURL.path
+        let dstPath = destinationURL.resolvingSymlinksInPath().standardizedFileURL.path
+        let srcPrefix = srcPath.hasSuffix("/") ? srcPath : srcPath + "/"
+        return dstPath.hasPrefix(srcPrefix)
     }
 
     func handlePaste(targetURL: URL? = nil, pasteboard: NSPasteboard = NSPasteboard.general) {
@@ -386,7 +404,7 @@ extension ViewController {
             
             // 检查是否包含目标目录自身或者它的父目录
             // Check if includes destination directory itself or its parent directory
-            if fileURL == destinationURL || destinationURL.path.hasPrefix(fileURL.path) {
+            if isDestination(destinationURL, sameAsOrInside: fileURL) {
                 showAlert(message: NSLocalizedString("cannot-copy-to-self", comment: "不能将文件/文件夹复制到自身或其子目录中。"))
                 return
             }
@@ -684,7 +702,7 @@ extension ViewController {
             
             // 检查是否包含目标目录自身或者它的父目录
             // Check if includes destination directory itself or its parent directory
-            if fileURL == destinationURL || destinationURL.path.hasPrefix(fileURL.path) {
+            if isDestination(destinationURL, sameAsOrInside: fileURL) {
                 showAlert(message: NSLocalizedString("cannot-move-to-self", comment: "不能将文件/文件夹移动到自身或其子目录中。"))
                 return
             }

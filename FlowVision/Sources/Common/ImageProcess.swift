@@ -1034,7 +1034,7 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         }
         // 判断是否是动画并处理
         // Determine if it's an animation and handle it
-        if let animateImage = getAnimateImage(url: url, rotate: 0) {
+        if let animateImage = getAnimateImage(url: url, rotate: 0, isThumbnail: true) {
             return animateImage
         }
 
@@ -1186,14 +1186,14 @@ func newOrientation(currentOrientation: Int, rotate: Int) -> Int {
     return currentOrientation // Return the same orientation if no match found
 }
 
-func getAnimateImage(url: URL, size: NSSize? = nil, rotate: Int = 0) -> NSImage? {
+func getAnimateImage(url: URL, rotate: Int = 0, isThumbnail: Bool = false) -> NSImage? {
     
     if ["webp"].contains(url.pathExtension.lowercased()) && rotate == 0 {
         if let data = try? Data(contentsOf: url),
            let source = CGImageSourceCreateWithData(data as CFData, nil),
            CGImageSourceGetCount(source) > 1 {
             var options:[SDImageCoderOption: Any] = [:]
-            if size == nil {
+            if isThumbnail {
                 options = [.decodeThumbnailPixelSize: CGSize(width: 512, height: 512)]
             }
             if let image = SDImageWebPCoder.shared.decodedImage(with: data, options: options) {
@@ -1231,7 +1231,7 @@ func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEm
     
     // 先判断是否是动画并处理
     // First determine if it's an animation and handle it
-    if let animateImage = getAnimateImage(url: url, size: size, rotate: rotate) {
+    if let animateImage = getAnimateImage(url: url, rotate: rotate) {
         return animateImage
     }
     

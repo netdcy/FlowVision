@@ -792,7 +792,7 @@ func readFinderExtendedAttributes(url: URL, needFinderInfo: Bool = false) -> Fil
         }
         if finderInfoReadSize >= 10 {
             let byte9 = withUnsafeBytes(of: &finderInfoBuf) { $0[9] }
-            let index = Int(byte9) >> 1
+            let index = (Int(byte9) >> 1) & 0x07
             if index > 0 {
                 finderInfoTagIndex = index
             }
@@ -818,8 +818,9 @@ func readFinderExtendedAttributes(url: URL, needFinderInfo: Bool = false) -> Fil
         if let plist = try? PropertyListSerialization.propertyList(from: userTagsData, options: [], format: nil),
            let tagStrings = plist as? [String] {
             for tagString in tagStrings {
-                let parts = tagString.split(separator: "\n", maxSplits: 1)
-                let name = String(parts[0])
+                let parts = tagString.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+                let name = parts.first.map(String.init) ?? ""
+                guard !name.isEmpty else { continue }
                 let colorIndex: Int? = parts.count > 1 ? Int(parts[1]) : nil
                 userTags.append(FinderTag(name: name, colorIndex: colorIndex))
             }
@@ -848,7 +849,7 @@ func readFinderExtendedAttributesDeprecated(url: URL) -> FileTagAttributes? {
         var finderInfoBuf = [UInt8](repeating: 0, count: finderInfoSize)
         let readSize = getxattr(filePath, finderInfoAttr, &finderInfoBuf, finderInfoSize, 0, 0)
         if readSize >= 10 {
-            let index = Int(finderInfoBuf[9]) >> 1
+            let index = (Int(finderInfoBuf[9]) >> 1) & 0x07
             if index > 0 {
                 finderInfoTagIndex = index
             }
@@ -867,8 +868,9 @@ func readFinderExtendedAttributesDeprecated(url: URL) -> FileTagAttributes? {
             if let plist = try? PropertyListSerialization.propertyList(from: userTagsData, options: [], format: nil),
                let tagStrings = plist as? [String] {
                 for tagString in tagStrings {
-                    let parts = tagString.split(separator: "\n", maxSplits: 1)
-                    let name = String(parts[0])
+                    let parts = tagString.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+                    let name = parts.first.map(String.init) ?? ""
+                    guard !name.isEmpty else { continue }
                     let colorIndex: Int? = parts.count > 1 ? Int(parts[1]) : nil
                     userTags.append(FinderTag(name: name, colorIndex: colorIndex))
                 }
