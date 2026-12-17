@@ -70,6 +70,8 @@ class GlobalVar{
     var scrollSensitivity: Double = 5.0
     var terminateAfterLastWindowClosed = true
     var autoHideToolbar = false
+    var highlightActivePane = true
+    var showPaneCloseButtons = true
     var autoHideCursorWhenFullscreen = false
     var doNotUseFFmpeg = false
     var memUseLimit: Int = 4000

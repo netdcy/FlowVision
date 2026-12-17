@@ -134,6 +134,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if let autoHideToolbar = UserDefaults.standard.value(forKey: "autoHideToolbar") as? Bool {
             globalVar.autoHideToolbar = autoHideToolbar
         }
+        if let highlightActivePane = UserDefaults.standard.value(forKey: "highlightActivePane") as? Bool {
+            globalVar.highlightActivePane = highlightActivePane
+        }
+        if let showPaneCloseButtons = UserDefaults.standard.value(forKey: "showPaneCloseButtons") as? Bool {
+            globalVar.showPaneCloseButtons = showPaneCloseButtons
+        }
         if let autoHideCursorWhenFullscreen = UserDefaults.standard.value(forKey: "autoHideCursorWhenFullscreen") as? Bool {
             globalVar.autoHideCursorWhenFullscreen = autoHideCursorWhenFullscreen
         }
@@ -790,6 +796,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         // 分屏相关菜单项
         // Split view menu items
+        if menuItem.action == #selector(toggleHighlightActivePane(_:)) {
+            menuItem.state = globalVar.highlightActivePane ? .on : .off
+            return true
+        }
+        if menuItem.action == #selector(toggleShowPaneCloseButtons(_:)) {
+            menuItem.state = globalVar.showPaneCloseButtons ? .on : .off
+            return true
+        }
         if menuItem.action == #selector(closePane(_:)) {
             return mainViewController.isInSplitLayout
         }
@@ -1156,6 +1170,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     // MARK: - 分屏
     // MARK: - Split view
     
+    @IBAction func toggleHighlightActivePane(_ sender: NSMenuItem) {
+        globalVar.highlightActivePane.toggle()
+        UserDefaults.standard.set(globalVar.highlightActivePane, forKey: "highlightActivePane")
+        sender.state = globalVar.highlightActivePane ? .on : .off
+        refreshSplitPaneAppearance()
+    }
+
+    @IBAction func toggleShowPaneCloseButtons(_ sender: NSMenuItem) {
+        globalVar.showPaneCloseButtons.toggle()
+        UserDefaults.standard.set(globalVar.showPaneCloseButtons, forKey: "showPaneCloseButtons")
+        sender.state = globalVar.showPaneCloseButtons ? .on : .off
+        refreshSplitPaneAppearance()
+    }
+
+    private func refreshSplitPaneAppearance() {
+        for window in NSApplication.shared.windows {
+            window.paneContainer?.refreshPaneAppearance()
+        }
+    }
+
     @IBAction func splitPaneRight(_ sender: NSMenuItem){
         getMainViewController()?.splitPane(direction: .right)
     }

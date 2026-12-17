@@ -698,6 +698,7 @@ Gw
                                                             <action selector="splitPaneDown:" target="Voe-Tx-rLC" id="fvS-p0-a03"/>
                                                         </connections>
                                                     </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="1k5-ZE-wuk"/>
                                                     <menuItem title="Close Pane" keyEquivalent="w" id="fvS-p0-m04">
                                                         <modifierMask key="keyEquivalentModifierMask" shift="YES" command="YES"/>
                                                         <connections>
@@ -741,6 +742,19 @@ Gw
                                                         <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                                         <connections>
                                                             <action selector="previousPane:" target="Voe-Tx-rLC" id="fvS-p0-a13"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="fvS-p0-m15"/>
+                                                    <menuItem title="Highlight Active Pane" id="fvS-p0-m16">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleHighlightActivePane:" target="Voe-Tx-rLC" id="fvS-p0-a16"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Show Close Buttons" id="fvS-p0-m17">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleShowPaneCloseButtons:" target="Voe-Tx-rLC" id="fvS-p0-a17"/>
                                                         </connections>
                                                     </menuItem>
                                                 </items>

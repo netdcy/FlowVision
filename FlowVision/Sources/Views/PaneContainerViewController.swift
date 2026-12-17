@@ -81,6 +81,8 @@ private class PaneCloseButton: NSButton {
     weak var pane: ViewController?
     private var hoverArea: NSTrackingArea?
     static let size: CGFloat = 18
+    // 关闭按钮距顶部和右侧的统一边距（pt）
+    static let edgeInset: CGFloat = 12
 
     init(pane: ViewController) {
         self.pane = pane
@@ -355,6 +357,11 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
     // MARK: - 布局
     // MARK: - Layout
 
+    func refreshPaneAppearance() {
+        guard isViewLoaded else { return }
+        updateFocusIndicator()
+    }
+
     func equalizePanes() {
         guard panes.count > 1 else {
             splitView.adjustSubviews()
@@ -395,17 +402,18 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
 
     private func layoutPaneCloseButtons() {
         for button in paneCloseButtons {
-            guard let pane = button.pane, pane.view.superview === splitView else {
+            guard globalVar.showPaneCloseButtons, isSplit,
+                  let pane = button.pane, pane.view.superview === splitView else {
                 button.isHidden = true
                 continue
             }
             let frame = view.convert(pane.view.bounds, from: pane.view)
-            var top = frame.maxY - 8
+            var top = frame.maxY - PaneCloseButton.edgeInset
             if globalVar.autoHideToolbar, let window = view.window {
                 let toolbarBottom = view.convert(NSPoint(x: 0, y: window.frame.height - 40), from: nil).y
-                top = min(top, toolbarBottom - 8)
+                top = min(top, toolbarBottom - PaneCloseButton.edgeInset)
             }
-            button.frame = NSRect(x: frame.maxX - PaneCloseButton.size - 8,
+            button.frame = NSRect(x: frame.maxX - PaneCloseButton.size - PaneCloseButton.edgeInset,
                                   y: top - PaneCloseButton.size,
                                   width: PaneCloseButton.size, height: PaneCloseButton.size)
             button.isHidden = !frame.contains(button.frame)
@@ -420,7 +428,8 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
 
     private func updateFocusIndicator() {
         defer { layoutPaneCloseButtons() }
-        guard isSplit, let active = activePane, active.view.superview === splitView else {
+        guard globalVar.highlightActivePane, isSplit,
+              let active = activePane, active.view.superview === splitView else {
             focusIndicator.isHidden = true
             return
         }

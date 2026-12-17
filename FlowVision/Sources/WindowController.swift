@@ -1057,6 +1057,13 @@ extension WindowController: NSToolbarDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
+        let closePane = menu.addItem(withTitle: NSLocalizedString("Close Pane", comment: "关闭窗格"), action: #selector(closePaneAction(_:)), keyEquivalent: "w")
+        closePane.target = self
+        closePane.keyEquivalentModifierMask = [.shift, .command]
+        closePane.isEnabled = isSplit
+
+        menu.addItem(NSMenuItem.separator())
+
         let mergeTabs = menu.addItem(withTitle: NSLocalizedString("Merge All Tabs into Split View", comment: "把所有标签页并入分屏"), action: #selector(mergeTabsAction(_:)), keyEquivalent: "")
         mergeTabs.target = self
         mergeTabs.isEnabled = NSApplication.shared.windows.contains { $0 !== window && $0.paneContainer != nil && $0.isVisible }
@@ -1076,10 +1083,13 @@ extension WindowController: NSToolbarDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
-        let closePane = menu.addItem(withTitle: NSLocalizedString("Close Pane", comment: "关闭窗格"), action: #selector(closePaneAction(_:)), keyEquivalent: "w")
-        closePane.target = self
-        closePane.keyEquivalentModifierMask = [.shift, .command]
-        closePane.isEnabled = isSplit
+        let highlightActivePane = menu.addItem(withTitle: NSLocalizedString("Highlight Active Pane", comment: "突出显示活动窗格"), action: #selector(AppDelegate.toggleHighlightActivePane(_:)), keyEquivalent: "")
+        highlightActivePane.target = NSApp.delegate
+        highlightActivePane.state = globalVar.highlightActivePane ? .on : .off
+
+        let showCloseButtons = menu.addItem(withTitle: NSLocalizedString("Show Close Buttons", comment: "显示关闭按钮"), action: #selector(AppDelegate.toggleShowPaneCloseButtons(_:)), keyEquivalent: "")
+        showCloseButtons.target = NSApp.delegate
+        showCloseButtons.state = globalVar.showPaneCloseButtons ? .on : .off
 
         if let button = sender as? NSView {
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 5), in: button)
