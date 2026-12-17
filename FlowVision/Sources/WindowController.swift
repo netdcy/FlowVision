@@ -43,6 +43,7 @@ class WindowController: NSWindowController, NSWindowDelegate {
             // toolbar.showsBaselineSeparator = true
             window.toolbar = toolbar
             window.toolbarStyle = .unifiedCompact
+            window.titlebarSeparatorStyle = .line
 
             window.acceptsMouseMovedEvents = true
             if globalVar.autoHideToolbar {
