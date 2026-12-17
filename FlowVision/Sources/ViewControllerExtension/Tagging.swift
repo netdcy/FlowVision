@@ -66,14 +66,8 @@ extension ViewController {
         fileDB.lock()
         let curFolder = fileDB.curFolder
         if let dirModel = fileDB.db[SortKeyDir(curFolder)] {
-            for url in urls {
-                let filePath = url.absoluteString
-                for ele in dirModel.files {
-                    if ele.0.path == filePath {
-                        ele.1.finderTags = newTagsMap[filePath] ?? []
-                        break
-                    }
-                }
+            for ele in dirModel.files where changedPaths.contains(ele.0.path) {
+                ele.1.finderTags = newTagsMap[ele.0.path] ?? []
             }
         }
         fileDB.unlock()
@@ -234,16 +228,8 @@ extension ViewController {
         fileDB.lock()
         let curFolder = fileDB.curFolder
         if let dirModel = fileDB.db[SortKeyDir(curFolder)] {
-            for url in urls {
-                let filePath = url.absoluteString
-                for ele in dirModel.files {
-                    if ele.0.path == filePath {
-                        if let imageInfo = ele.1.imageInfo {
-                            imageInfo.rating = rating
-                        }
-                        break
-                    }
-                }
+            for ele in dirModel.files where changedPaths.contains(ele.0.path) {
+                ele.1.imageInfo?.rating = rating
             }
         }
         fileDB.unlock()
