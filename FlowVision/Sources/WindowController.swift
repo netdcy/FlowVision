@@ -931,7 +931,7 @@ extension WindowController: NSToolbarDelegate {
             let isSplit = paneContainer?.isSplit ?? false
             let symbol = isSplit ? "rectangle.split.2x1.fill" : "rectangle.split.2x1"
             let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "") ?? NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "")!
-            let button = NSButton(title: "", image: image, target: self, action: #selector(splitViewAction(_:)))
+            let button = NSButton(title: "", image: image, target: self, action: #selector(showSplitMenu(_:)))
             setButtonStyle(button)
             button.toolTip = NSLocalizedString("Split View", comment: "分屏")
             toolbarItem.view = button
@@ -1035,29 +1035,25 @@ extension WindowController: NSToolbarDelegate {
         }
     }
     
-    // 分屏按钮：直接左右分屏；按住或右键弹出完整的分屏菜单
-    // Split button: split side by side directly; hold or right click for the full split menu
-    @objc func splitViewAction(_ sender: Any?) {
-        guard let viewController = mainViewController else { return }
-        if let event = NSApp.currentEvent,
-           event.modifierFlags.contains(.option) || event.type == .rightMouseUp || event.type == .rightMouseDown {
-            showSplitMenu(sender)
-            return
-        }
-        viewController.splitPane(direction: .right)
-    }
-
+    // 分屏按钮：点击弹出完整的分屏菜单
+    // Split button: click to show the full split menu
     @objc func showSplitMenu(_ sender: Any?) {
         guard let viewController = mainViewController else { return }
         let container = viewController.paneContainer
         let isSplit = container?.isSplit ?? false
+        let canSplit = (container?.panes.count ?? 0) < PaneContainerViewController.maxPanes
 
         let menu = NSMenu()
+        menu.autoenablesItems = false
 
-        let splitRight = menu.addItem(withTitle: NSLocalizedString("Split Right", comment: "左右分屏"), action: #selector(splitRightAction(_:)), keyEquivalent: "")
+        let splitRight = menu.addItem(withTitle: NSLocalizedString("Split Right", comment: "左右分屏"), action: #selector(splitRightAction(_:)), keyEquivalent: "d")
         splitRight.target = self
-        let splitDown = menu.addItem(withTitle: NSLocalizedString("Split Down", comment: "上下分屏"), action: #selector(splitDownAction(_:)), keyEquivalent: "")
+        splitRight.keyEquivalentModifierMask = [.command]
+        splitRight.isEnabled = canSplit
+        let splitDown = menu.addItem(withTitle: NSLocalizedString("Split Down", comment: "上下分屏"), action: #selector(splitDownAction(_:)), keyEquivalent: "D")
         splitDown.target = self
+        splitDown.keyEquivalentModifierMask = [.command]
+        splitDown.isEnabled = canSplit
 
         menu.addItem(NSMenuItem.separator())
 
@@ -1065,22 +1061,25 @@ extension WindowController: NSToolbarDelegate {
         mergeTabs.target = self
         mergeTabs.isEnabled = NSApplication.shared.windows.contains { $0 !== window && $0.paneContainer != nil && $0.isVisible }
 
-        if isSplit {
-            let moveOut = menu.addItem(withTitle: NSLocalizedString("Move Pane to New Tab", comment: "把窗格移到新标签页"), action: #selector(movePaneOutAction(_:)), keyEquivalent: "")
-            moveOut.target = self
+        let moveOut = menu.addItem(withTitle: NSLocalizedString("Move Pane to New Tab", comment: "把窗格移到新标签页"), action: #selector(movePaneOutAction(_:)), keyEquivalent: "")
+        moveOut.target = self
+        moveOut.isEnabled = isSplit
 
-            menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem.separator())
 
-            let switchDirection = menu.addItem(withTitle: NSLocalizedString("Switch Split Direction", comment: "切换分屏方向"), action: #selector(switchSplitDirectionAction(_:)), keyEquivalent: "")
-            switchDirection.target = self
-            let equalize = menu.addItem(withTitle: NSLocalizedString("Equalize Panes", comment: "均分窗格"), action: #selector(equalizePanesAction(_:)), keyEquivalent: "")
-            equalize.target = self
+        let switchDirection = menu.addItem(withTitle: NSLocalizedString("Switch Split Direction", comment: "切换分屏方向"), action: #selector(switchSplitDirectionAction(_:)), keyEquivalent: "")
+        switchDirection.target = self
+        switchDirection.isEnabled = isSplit
+        let equalize = menu.addItem(withTitle: NSLocalizedString("Equalize Panes", comment: "均分窗格"), action: #selector(equalizePanesAction(_:)), keyEquivalent: "")
+        equalize.target = self
+        equalize.isEnabled = isSplit
 
-            menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem.separator())
 
-            let closePane = menu.addItem(withTitle: NSLocalizedString("Close Pane", comment: "关闭窗格"), action: #selector(closePaneAction(_:)), keyEquivalent: "")
-            closePane.target = self
-        }
+        let closePane = menu.addItem(withTitle: NSLocalizedString("Close Pane", comment: "关闭窗格"), action: #selector(closePaneAction(_:)), keyEquivalent: "w")
+        closePane.target = self
+        closePane.keyEquivalentModifierMask = [.shift, .command]
+        closePane.isEnabled = isSplit
 
         if let button = sender as? NSView {
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 5), in: button)

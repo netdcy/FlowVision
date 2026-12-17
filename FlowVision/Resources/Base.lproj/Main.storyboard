@@ -699,7 +699,7 @@ Gw
                                                         </connections>
                                                     </menuItem>
                                                     <menuItem title="Close Pane" keyEquivalent="w" id="fvS-p0-m04">
-                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                                        <modifierMask key="keyEquivalentModifierMask" shift="YES" command="YES"/>
                                                         <connections>
                                                             <action selector="closePane:" target="Voe-Tx-rLC" id="fvS-p0-a04"/>
                                                         </connections>
