@@ -378,6 +378,10 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     var eventMonitorRightMouseUp: Any?
     var eventMonitorRightMouseDragged: Any?
     var eventMonitorScrollWheel: Any?
+    // 按下之后，整次拖动和松开都归属于同一窗格
+    // Keep each drag and release with the pane that received its mouse down
+    var ownsLeftMouseSequence = false
+    var ownsRightMouseSequence = false
     var willTerminate = false
     
     var windowSizeChangedTimesWhenInLarge=0
@@ -715,26 +719,10 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             if !self.shouldHandleMouseEvent(event) { return event }
 
             if publicVar.isInLargeView && largeImageView.file.type == .video,
-               let videoView = largeImageView.videoView {
-                // 统一在largeImageView坐标系中判断，避免分屏窗格偏移影响命中区域
-                // Hit-test in largeImageView coordinates to account for split pane offsets
-                let clickLocation = largeImageView.convert(event.locationInWindow, from: nil)
-                let videoControlYmin = videoView.frame.minY
-                let videoControlYmax = videoView.frame.maxY
-                let videoControlXmin = videoView.frame.minX
-                let videoControlXmax = videoView.frame.maxX
-                let coreAreaBounds = largeImageView.convert(coreAreaView.bounds, from: coreAreaView)
-                let coreAreaYmax = coreAreaBounds.maxY
-                
-                if clickLocation.y > videoControlYmin + 40 && clickLocation.y < videoControlYmax,
-                   clickLocation.x > videoControlXmin && clickLocation.x < videoControlXmax,
-                   clickLocation.y < coreAreaYmax,
-                   !self.isPointInAutoHiddenToolbar(event.locationInWindow) {
-                    // 仅在视频范围内响应，范围外的由largeImageView中的鼠标事件正常处理
-                    // Only respond within video range, outside range handled normally by mouse events in largeImageView
-                    largeImageView.mouseUp(with: event)
-                    // return nil
-                }
+               publicVar.isLeftMouseDown {
+                // 即使在窗格或视频范围外松开，也要结束之前开始的操作
+                // Finish the existing interaction even when released outside the pane or video
+                largeImageView.mouseUp(with: event)
             }
             
             return event

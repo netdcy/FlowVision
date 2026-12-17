@@ -38,7 +38,6 @@ class LargeImageView: NSView {
     var videoEndObserver: NSObjectProtocol?
     var lastActionTriggerdReload: String?
     var isKeyWindowWhenMouseDown: Bool = true
-    var videoPreventDoubleClickOpenPauseFlag: Bool = false
     
     private var volumeObservation: NSKeyValueObservation?
     private var blackOverlayView: NSView?
@@ -78,7 +77,6 @@ class LargeImageView: NSView {
     
     private var lastClickTime: TimeInterval = 0
     private var lastClickLocation: NSPoint = NSPoint.zero
-    private var lastMouseUpTime: TimeInterval = 0
     private let minDoubleClickInterval: TimeInterval = 0.01
     // 双击位置阈值，可以根据需要调整
     // Double-click position threshold, can be adjusted as needed
@@ -1667,15 +1665,10 @@ class LargeImageView: NSView {
     
     override func mouseUp(with event: NSEvent) {
         guard let viewController = getViewController(self) else { return }
-        if isEventInVideoControls(event) { return }
+        // 只结束本视图开始的操作，也避免监视器和原生分发重复处理同一次松开
+        // Only finish an interaction begun here, including when both monitor and native dispatch deliver it
+        guard viewController.publicVar.isLeftMouseDown else { return }
 
-        if !(viewController.publicVar.isRightMouseDown) {
-            if event.timestamp - lastMouseUpTime < minDoubleClickInterval {
-                return
-            }
-            lastMouseUpTime = event.timestamp
-        }
-        
         // 临时按住左键也能缩放
         // Temporarily hold left button to enable zoom
         viewController.publicVar.isLeftMouseDown = false
@@ -1694,6 +1687,12 @@ class LargeImageView: NSView {
             resumeVideo()
             pausedBySeek = false
         }
+
+        // 窗格外或控件上的松开只清理状态，不触发边缘切换或播放切换
+        // Release outside the pane or over controls only cleans up state, without click actions
+        guard bounds.contains(convert(event.locationInWindow, from: nil)),
+              !isEventInVideoControls(event),
+              !viewController.isPointInAutoHiddenToolbar(event.locationInWindow) else { return }
 
         // 检测点击左侧、右侧区域来切换图像
         // Detect clicks on left/right areas to switch images
@@ -1731,10 +1730,6 @@ class LargeImageView: NSView {
         // Pause/resume video
         if !(viewController.publicVar.isRightMouseDown) && isKeyWindowWhenMouseDown {
             if file.type == .video && viewController.publicVar.isInLargeViewAfterAnimate {
-                if videoPreventDoubleClickOpenPauseFlag {
-                    videoPreventDoubleClickOpenPauseFlag = false
-                    return
-                }
                 pauseOrResumeVideo()
             }
         }
@@ -1852,6 +1847,8 @@ class LargeImageView: NSView {
         
         let scrollBoundsInWindow = viewController.mainScrollView.convert(viewController.mainScrollView.bounds, to: nil)
         if !doNotPopRightMenu && event.locationInWindow.y < scrollBoundsInWindow.maxY,
+           bounds.contains(convert(event.locationInWindow, from: nil)),
+           !isEventInVideoControls(event),
            !viewController.isPointInAutoHiddenToolbar(event.locationInWindow) {
             // 弹出菜单
             // Pop up menu

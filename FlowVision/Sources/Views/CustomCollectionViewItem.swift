@@ -1026,7 +1026,6 @@ class CustomCollectionViewItem: NSCollectionViewItem {
                         openInNewTab(openInBackground: !event.modifierFlags.contains(.shift), openSingleFile: true)
                     }else{
                         viewController.openLargeImageFromIndexPath(selfIndexPath)
-                        viewController.largeImageView.videoPreventDoubleClickOpenPauseFlag = true
                     }
                 }else if viewController.publicVar.isInLargeView && viewController.publicVar.isInLargeViewAfterAnimate {
                     viewController.closeLargeImage([])

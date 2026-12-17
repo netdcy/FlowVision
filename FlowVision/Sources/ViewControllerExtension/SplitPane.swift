@@ -110,10 +110,32 @@ extension ViewController {
         return view.bounds.contains(point)
     }
 
-    // 本窗格是否应处理该鼠标事件；落在本窗格内的点击同时会激活本窗格
-    // Whether this pane should handle a mouse event; a click inside it also activates it
+    // 按下时命中窗格，拖动和松开跟随该窗格；滚动等事件仍按当前位置处理
+    // Capture the pane on mouse down; keep drags/releases there and hit-test other events normally
     func shouldHandleMouseEvent(_ event: NSEvent, activate: Bool = false) -> Bool {
-        guard isEventInThisPane(event) else { return false }
+        guard event.window === view.window else { return false }
+        let shouldHandle: Bool
+        switch event.type {
+        case .leftMouseDown:
+            ownsLeftMouseSequence = isEventInThisPane(event)
+            shouldHandle = ownsLeftMouseSequence
+        case .rightMouseDown:
+            ownsRightMouseSequence = isEventInThisPane(event)
+            shouldHandle = ownsRightMouseSequence
+        case .leftMouseDragged:
+            shouldHandle = ownsLeftMouseSequence
+        case .rightMouseDragged:
+            shouldHandle = ownsRightMouseSequence
+        case .leftMouseUp:
+            shouldHandle = ownsLeftMouseSequence
+            ownsLeftMouseSequence = false
+        case .rightMouseUp:
+            shouldHandle = ownsRightMouseSequence
+            ownsRightMouseSequence = false
+        default:
+            shouldHandle = isEventInThisPane(event)
+        }
+        guard shouldHandle else { return false }
         if activate && !isActivePane {
             // 不抢占第一响应者，让这次点击自己去决定焦点落在缩略图还是目录树上
             // Leave the first responder alone so the click itself decides whether focus lands on the thumbnails or the sidebar
