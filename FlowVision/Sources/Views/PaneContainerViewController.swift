@@ -389,7 +389,8 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
             let button = PaneCloseButton(pane: pane)
             button.target = self
             button.action = #selector(closePaneButtonClicked(_:))
-            view.addSubview(button)
+            let anchor: NSView = paneCloseButtons.last ?? focusIndicator
+            view.addSubview(button, positioned: .above, relativeTo: anchor)
             paneCloseButtons.append(button)
         }
         layoutPaneCloseButtons()
@@ -412,7 +413,6 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
                                   y: top - PaneCloseButton.size,
                                   width: PaneCloseButton.size, height: PaneCloseButton.size)
             button.isHidden = !frame.contains(button.frame)
-            view.addSubview(button, positioned: .above, relativeTo: nil)
         }
     }
 
@@ -431,12 +431,6 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         focusIndicator.isHidden = false
         focusIndicator.frame = view.convert(active.view.frame, from: splitView)
         focusIndicator.needsDisplay = true
-        // 始终保持在最上层
-        // Always keep it on top
-        if view.subviews.last !== focusIndicator {
-            focusIndicator.removeFromSuperview()
-            view.addSubview(focusIndicator)
-        }
     }
 
     // 窗格尺寸变化后重新计算瀑布流布局
