@@ -81,6 +81,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         videoFlag.contentTintColor = NSColor.white.withAlphaComponent(0.8)
         videoFlag.imageScaling = .scaleAxesIndependently
         videoFlag.wantsLayer = true
+        videoFlag.unregisterDraggedTypes()
 
         // 视频预览播放器在首次播放时才创建（见 setupVideoPlayerIfNeeded）
         // The video preview player is created on first playback (see setupVideoPlayerIfNeeded)
@@ -271,11 +272,13 @@ class CustomCollectionViewItem: NSCollectionViewItem {
             fillView.image = fillImage
             fillView.contentTintColor = color
             fillView.imageScaling = .scaleProportionallyDown
+            fillView.unregisterDraggedTypes()
 
             let outlineView = NSImageView(frame: starContainer.bounds)
             outlineView.image = outlineImage
             outlineView.contentTintColor = .white
             outlineView.imageScaling = .scaleProportionallyDown
+            outlineView.unregisterDraggedTypes()
 
             starContainer.addSubview(fillView)
             starContainer.addSubview(outlineView)
@@ -395,6 +398,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         badge.imageScaling = .scaleProportionallyUpOrDown
         badge.wantsLayer = true
         badge.translatesAutoresizingMaskIntoConstraints = false
+        badge.unregisterDraggedTypes()
         self.view.addSubview(badge)
 
         NSLayoutConstraint.activate([

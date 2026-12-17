@@ -8,68 +8,64 @@ import Cocoa
 
 class CustomImageView: NSImageView {
     
-    var isFolder = false
+    var isFolder = false {
+        didSet {
+            updateDragRegistration()
+        }
+    }
     var url: URL? = nil
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        registerForDraggedTypes([.fileURL] + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
+        updateDragRegistration()
     }
     
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        registerForDraggedTypes([.fileURL] + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
+        updateDragRegistration()
     }
-    
-    private func dragOperation(for sender: NSDraggingInfo) -> NSDragOperation {
-        if let viewController = getViewController(self){
-            if viewController.publicVar.isInLargeView {
-                return .link
-            }else if isFolder{
-                return .copy
-            }else if let source = sender.draggingSource as? CustomCollectionView,
-                     source === viewController.collectionView {
-                return []
-            }
+
+    private func updateDragRegistration() {
+        // 仅文件夹缩略图需要单独接收拖放；非文件夹缩略图与大图交由父视图 CoreAreaView 统一处理，
+        // 避免抢走拖拽事件导致蓝边提示消失，并清除 NSImageView 默认注册的拖拽类型
+        // Only folder thumbnails handle drops directly; non-folder thumbnails and large images let CoreAreaView handle drops
+        if isFolder {
+            registerForDraggedTypes([.fileURL] + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
+        } else {
+            unregisterDraggedTypes()
         }
-        return .every
+    }
+
+    private func folderDragOperation(for sender: NSDraggingInfo) -> NSDragOperation {
+        guard isFolder, let viewController = getViewController(self), !viewController.publicVar.isInLargeView else {
+            return []
+        }
+        return .copy
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        return dragOperation(for: sender)
+        return folderDragOperation(for: sender)
     }
 
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
-        return dragOperation(for: sender)
+        return folderDragOperation(for: sender)
     }
     
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
-        if let viewController = getViewController(self){
-            if viewController.publicVar.isInLargeView {
-                let pasteboard = sender.draggingPasteboard
-                if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
-                    viewController.handleDraggedFiles(urls)
-                    return true
-                }
-            }else if isFolder{
-                viewController.handleMove(targetURL: url, pasteboard: sender.draggingPasteboard)
-                return true
-            }else{
-                if let source = sender.draggingSource as? CustomCollectionView,
-                   source === viewController.collectionView {
-                    return false
-                }
-                if let curFolderUrl = URL(string: viewController.fileDB.curFolder){
-                    let pasteboard = sender.draggingPasteboard
-                    if viewController.handleFilePromiseDrop(targetURL: curFolderUrl, pasteboard: pasteboard) {
-                        return true
-                    }
-                    viewController.handleMove(targetURL: curFolderUrl, pasteboard: pasteboard)
-                    return true
-                }
-            }
+        guard isFolder, let targetURL = url, let viewController = getViewController(self), !viewController.publicVar.isInLargeView else {
+            return false
         }
-        return false
+        let pasteboard = sender.draggingPasteboard
+        if viewController.handleFilePromiseDrop(targetURL: targetURL, pasteboard: pasteboard) {
+            return true
+        }
+        viewController.handleMove(targetURL: targetURL, pasteboard: pasteboard)
+        return true
+    }
+
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) {
+        // 阻止 NSImageView 默认在拖放结束时把拖入的图片直接设为 self.image
+        // Prevent NSImageView from replacing self.image with the dropped image
     }
     
     var center: CGPoint {
