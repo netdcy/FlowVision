@@ -370,7 +370,6 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     
     var hasManualToggleSidebar=false
     
-    
     var eventMonitorKeyDown: Any?
     var eventMonitorLeftMouseDown: Any?
     var eventMonitorLeftMouseUp: Any?
@@ -870,6 +869,11 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         // End viewDidLoad
 
     }
+  
+    // ViewController 没有此方法
+//    override func prepareForDeinit() {
+//        prepareForDeinit(recordClosedPath: true)
+//    }
     
     // recordClosedPath为false时不记入"重新打开已关闭的标签页"，用于丢弃从未被用户看到的占位窗格
     // With recordClosedPath false the path is kept out of "Reopen Closed Tabs", used for placeholder panes the user never saw
