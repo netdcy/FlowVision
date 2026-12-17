@@ -11,6 +11,8 @@ class CoreAreaView: NSView {
     var infoView: InfoView!
     var cannotBeCleard: Bool = true
     
+    private let dropHighlightView = PaneDropHighlightView()
+
     private var scanProgressView: NSView?
     private var scanProgressLabel: NSTextField?
     var onScanCancel: (() -> Void)?
@@ -132,42 +134,95 @@ class CoreAreaView: NSView {
         registerForDraggedTypes([.fileURL] + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
     }
     
+    // 进入、悬停和放下使用同一套判断，避免光标允许但实际执行另一种操作。
+    private func dropOperation(_ sender: NSDraggingInfo) -> NSDragOperation {
+        guard let controller = getViewController(self) else { return [] }
+        let pasteboard = sender.draggingPasteboard
+        let urls = (pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
+        let allowed = sender.draggingSourceOperationMask
+        if controller.publicVar.isInLargeView {
+            guard !urls.isEmpty else { return [] }
+            // 大图模式只是打开文件，不移动来源文件。
+            return allowed.contains(.link) ? .link : (allowed.contains(.copy) ? .copy : [])
+        }
+        if let source = sender.draggingSource as? CustomCollectionView, source === controller.collectionView {
+            return []
+        }
+        guard let destination = dropDestination(controller) else { return [] }
+        if pasteboard.canReadObject(forClasses: [NSFilePromiseReceiver.self], options: nil) {
+            return allowed.contains(.copy) ? .copy : []
+        }
+        guard !urls.isEmpty else { return [] }
+        let wantsCopy = isOptionKeyPressed() && !isCommandKeyPressed()
+        let operation: NSDragOperation = wantsCopy ? .copy : (allowed.contains(.move) ? .move : .copy)
+        guard allowed.contains(operation) else { return [] }
+        // 同目录移动没有效果；复制仍交给原有的重名处理。
+        if operation == .move && urls.allSatisfy({
+            $0.deletingLastPathComponent().standardizedFileURL == destination.standardizedFileURL
+        }) { return [] }
+        return operation
+    }
+
+    private func dropDestination(_ controller: ViewController) -> URL? {
+        controller.fileDB.lock()
+        let folder = controller.fileDB.curFolder
+        controller.fileDB.unlock()
+        guard let url = URL(string: folder), url.isFileURL else { return nil }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue else { return nil }
+        return url
+    }
+
+    private func updateDropHighlight(_ sender: NSDraggingInfo) -> NSDragOperation {
+        let operation = dropOperation(sender)
+        let highlighted = !operation.isEmpty && getViewController(self)?.isInSplitLayout == true
+        dropHighlightView.isHidden = !highlighted
+        if highlighted {
+            dropHighlightView.frame = bounds
+            dropHighlightView.autoresizingMask = [.width, .height]
+            addSubview(dropHighlightView, positioned: .above, relativeTo: nil)
+        }
+        return operation
+    }
+
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        if let viewController = getViewController(self){
-            if viewController.publicVar.isInLargeView {
-                return .link
-            }
-        }
-        return .every
+        return updateDropHighlight(sender)
     }
-    
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        return updateDropHighlight(sender)
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        dropHighlightView.isHidden = true
+    }
+
+    override func draggingEnded(_ sender: NSDraggingInfo) {
+        dropHighlightView.isHidden = true
+    }
+
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
-        if let viewController = getViewController(self) {
-            if viewController.publicVar.isInLargeView {
-                let pasteboard = sender.draggingPasteboard
-                if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
-                    viewController.handleDraggedFiles(urls)
-                    return true
-                }
-            }else{
-                if let source = sender.draggingSource {
-                    if source is CustomCollectionView && (source as? NSView)?.window == self.window {
-                        return false
-                    }
-                }
-                if let curFolderUrl = URL(string: viewController.fileDB.curFolder){
-                    let pasteboard = sender.draggingPasteboard
-                    if viewController.handleFilePromiseDrop(targetURL: curFolderUrl, pasteboard: pasteboard) {
-                        return true
-                    }
-                    viewController.handleMove(targetURL: curFolderUrl, pasteboard: pasteboard)
-                    return true
-                }
-            }
+        dropHighlightView.isHidden = true
+        let operation = dropOperation(sender)
+        guard !operation.isEmpty, let controller = getViewController(self) else { return false }
+        let pasteboard = sender.draggingPasteboard
+        if controller.publicVar.isInLargeView {
+            guard let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty else { return false }
+            controller.handleDraggedFiles(urls)
+            return true
         }
-        return false
+        guard let destination = dropDestination(controller) else { return false }
+        if pasteboard.canReadObject(forClasses: [NSFilePromiseReceiver.self], options: nil) {
+            return controller.handleFilePromiseDrop(targetURL: destination, pasteboard: pasteboard)
+        }
+        if operation == .copy {
+            controller.handlePaste(targetURL: destination, pasteboard: pasteboard)
+        } else {
+            controller.handleMove(targetURL: destination, pasteboard: pasteboard)
+        }
+        return true
     }
-    
+
     override func otherMouseDown(with event: NSEvent) {
         // back
         if event.buttonNumber == 3 {
@@ -190,5 +245,18 @@ class CoreAreaView: NSView {
         } else {
             super.otherMouseDown(with: event)
         }
+    }
+}
+
+// 提示放下文件的目标窗格，不拦截鼠标或拖放命中。
+private class PaneDropHighlightView: NSView {
+    override func hitTest(_ point: NSPoint) -> NSView? { return nil }
+    override var isOpaque: Bool { return false }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let path = NSBezierPath(rect: bounds.insetBy(dx: 2, dy: 2))
+        path.lineWidth = 4
+        NSColor.controlAccentColor.withAlphaComponent(0.85).setStroke()
+        path.stroke()
     }
 }
