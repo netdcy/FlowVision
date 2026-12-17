@@ -802,6 +802,7 @@ extension ViewController {
         }
         
         if publicVar.isNeedChangeLayoutType {
+            changeWaterfallLayoutNumberOfColumns()
             if publicVar.profile.layoutType == .waterfall {
                 collectionView.collectionViewLayout=publicVar.waterfallLayout
             }else if publicVar.profile.layoutType == .grid {

@@ -126,7 +126,7 @@ extension ViewController {
         // view.window?.layoutIfNeeded() 修改时已经调用
 
             
-//        let visibleRect = mainScrollView.contentView.visibleRect
+//        let visibleRect = collectionView.visibleRect
 //        let itemFrame = collectionView.layoutAttributesForItem(at: IndexPath(item: currLargeImagePos, section: 0))?.frame ?? .zero
 //
 //        // 判断缩略图是否全部可见
@@ -164,7 +164,7 @@ extension ViewController {
             
             let indexPath=IndexPath(item: currLargeImagePos, section: 0)
             
-            let visibleRectRaw = mainScrollView.contentView.visibleRect
+            let visibleRectRaw = collectionView.visibleRect
             let scrollPos = visibleRectRaw.origin
             let scrollWidth = visibleRectRaw.width
             let scrollHeight = visibleRectRaw.height

@@ -928,7 +928,7 @@ extension ViewController {
                             
                             var indexPaths = collectionView.indexPathsForVisibleItems()
                             
-                            let visibleRectRaw = mainScrollView.contentView.visibleRect
+                            let visibleRectRaw = collectionView.visibleRect
                             let scrollPos = visibleRectRaw.origin
                             let scrollWidth = visibleRectRaw.width
                             let scrollHeight = visibleRectRaw.height

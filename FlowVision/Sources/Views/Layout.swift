@@ -118,7 +118,7 @@ class CustomFlowLayout: CachedCollectionViewLayout {
     private var visibleIndex = LayoutVisibleIndex()
     private var contentWidth: CGFloat {
         guard let collectionView = collectionView else { return 0 }
-        return getViewController(collectionView)?.mainScrollView.bounds.width ?? collectionView.bounds.width
+        return getViewController(collectionView)?.mainScrollView.contentSize.width ?? collectionView.bounds.width
     }
 
     // var cellPadding: CGFloat = 5
@@ -207,7 +207,7 @@ class CustomGridLayout: CachedCollectionViewLayout {
     private var visibleIndex = LayoutVisibleIndex()
     private var contentWidth: CGFloat {
         guard let collectionView = collectionView else { return 0 }
-        return getViewController(collectionView)?.mainScrollView.bounds.width ?? collectionView.bounds.width
+        return getViewController(collectionView)?.mainScrollView.contentSize.width ?? collectionView.bounds.width
     }
 
     // var cellPadding: CGFloat = 5
@@ -314,7 +314,7 @@ class WaterfallLayout: CachedCollectionViewLayout {
     private var visibleColumns: [LayoutVisibleIndex] = []
     private var contentWidth: CGFloat {
         guard let collectionView = collectionView else { return 0 }
-        return getViewController(collectionView)?.mainScrollView.bounds.width ?? collectionView.bounds.width
+        return getViewController(collectionView)?.mainScrollView.contentSize.width ?? collectionView.bounds.width
     }
 
     var numberOfColumns = 5
@@ -331,7 +331,7 @@ class WaterfallLayout: CachedCollectionViewLayout {
         let lineSpaceAdjust = viewController.publicVar.profile.ThumbnailLineSpaceAdjust
         let totalWidth = viewController.mainScrollView.bounds.width
         let scrollbarWidth = viewController.publicVar.profile.ThumbnailScrollbarWidth
-        let columnWidth = floor((totalWidth - scrollbarWidth - 2*cellPadding) / CGFloat(numberOfColumns))
+        let columnWidth = max(2*cellPadding + 1, floor((totalWidth - scrollbarWidth - 2*cellPadding) / CGFloat(numberOfColumns)))
         var xOffset: [CGFloat] = []
         for column in 0 ..< numberOfColumns {
             xOffset.append(cellPadding + CGFloat(column) * columnWidth)

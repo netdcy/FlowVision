@@ -1087,7 +1087,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         }
 
         let dividerThickness = splitView.dividerThickness
-        let contentWidth = splitView.bounds.width - sidebarView.frame.width - dividerThickness
+        let contentWidth = max(0, splitView.bounds.width - sidebarView.frame.width - dividerThickness)
         let isRTL = splitView.userInterfaceLayoutDirection == .rightToLeft
 
         if isRTL {
@@ -1878,7 +1878,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                 indexPaths = collectionView.indexPathsForVisibleItems()
                                 // 进一步过滤
                                 // Further filtering
-                                let visibleRectRaw = mainScrollView.contentView.visibleRect
+                                let visibleRectRaw = collectionView.visibleRect
                                 let scrollPos = visibleRectRaw.origin
                                 let scrollWidth = visibleRectRaw.width
                                 let scrollHeight = visibleRectRaw.height
@@ -1999,7 +1999,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         }
         
         if ifNeedVisable {
-            let visibleRectRaw = mainScrollView.contentView.visibleRect
+            let visibleRectRaw = collectionView.visibleRect
             let scrollPos = visibleRectRaw.origin
             let scrollWidth = visibleRectRaw.width
             let scrollHeight = visibleRectRaw.height

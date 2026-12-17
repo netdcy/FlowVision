@@ -121,7 +121,7 @@ private class PaneCloseButton: NSButton {
 // Pane container: acts as the window's contentViewController, hosting one or more ViewControllers as panes
 class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
 
-    static let minPaneSize: CGFloat = 200
+    static let minPaneSize: CGFloat = 10
     // 窗格数量上限，再多每个窗格就窄到放不下缩略图了
     // Upper bound on panes, beyond this each pane is too narrow to show thumbnails
     static let maxPanes = 8
@@ -366,7 +366,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         let total = splitView.isVertical ? splitView.bounds.width : splitView.bounds.height
         guard total > 0 else { return }
         let dividers = CGFloat(panes.count - 1) * splitView.dividerThickness
-        let each = max(PaneContainerViewController.minPaneSize / 2, (total - dividers) / CGFloat(panes.count))
+        let each = max(PaneContainerViewController.minPaneSize, (total - dividers) / CGFloat(panes.count))
         splitView.adjustSubviews()
         for i in 0..<(panes.count - 1) {
             let position = each * CGFloat(i + 1) + splitView.dividerThickness * CGFloat(i)

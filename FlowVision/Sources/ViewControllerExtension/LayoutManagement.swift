@@ -103,6 +103,9 @@ extension ViewController {
                             singleWidth = round(newFrame.width)
                             singleHeight = round(newFrame.height)
                         }
+
+                        singleHeight = max(1, singleHeight)
+                        singleWidth = max(1, singleWidth)
                         
                         let size=NSSize(width: singleWidth+2*publicVar.profile.ThumbnailBorderThickness, height: singleHeight+2*publicVar.profile.ThumbnailBorderThickness+publicVar.profile.ThumbnailFilenamePadding)
                         singleId.thumbSize=size
