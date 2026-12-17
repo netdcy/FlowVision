@@ -216,6 +216,9 @@ class CoreAreaView: NSView {
             return controller.handleFilePromiseDrop(targetURL: destination, pasteboard: pasteboard)
         }
         if operation == .copy {
+            // 拖放有自己的操作类型，不能被之前剪贴板中的剪切状态改成移动。
+            globalVar.isCutMode = false
+            controller.clearCutItemsDimEffect()
             controller.handlePaste(targetURL: destination, pasteboard: pasteboard)
         } else {
             controller.handleMove(targetURL: destination, pasteboard: pasteboard)
