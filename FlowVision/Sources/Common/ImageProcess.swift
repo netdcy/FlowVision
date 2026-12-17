@@ -964,17 +964,22 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
 
         let durationSeconds = asset.duration.seconds
         
-        // 尝试多个时间点，直到找到合适的帧
-        // Try multiple time points until finding a suitable frame
+        // 尝试多个时间点，直到找到合适的帧；末尾保留 0 作为兜底（应对截断视频或音频长于视频轨的情况）
+        // Try multiple time points until finding a suitable frame; keep 0 as the final fallback
         let timePoints: [Double]
-        if durationSeconds < 60 {
-            timePoints = [1, 2, 5, 10]
+        if !durationSeconds.isFinite || durationSeconds <= 0 {
+            timePoints = [0]
+        } else if durationSeconds <= 2 {
+            timePoints = [durationSeconds * 0.25, durationSeconds * 0.5, 0]
+        } else if durationSeconds < 60 {
+            timePoints = [1, 2, 5, 10].filter { $0 < durationSeconds } + [0]
         } else {
             timePoints = [
                 durationSeconds * 0.10,
                 durationSeconds * 0.25,
                 durationSeconds * 0.50,
-                durationSeconds * 0.75
+                durationSeconds * 0.75,
+                0
             ]
         }
         
@@ -2775,31 +2780,35 @@ class ThumbImageProcessor {
 }
 
 func getFrameBrightness(_ cgImage: CGImage) -> Double {
-    let width = cgImage.width
-    let height = cgImage.height
-    let bytesPerRow = width * 4
-    let totalBytes = bytesPerRow * height
+    let origWidth = cgImage.width
+    let origHeight = cgImage.height
+    guard origWidth > 0, origHeight > 0 else { return 0 }
+
+    let sampleWidth = min(origWidth, 64)
+    let sampleHeight = min(origHeight, 64)
+    let bytesPerRow = sampleWidth * 4
+    let totalBytes = bytesPerRow * sampleHeight
     
     var rawData = [UInt8](repeating: 0, count: totalBytes)
-    let context = CGContext(data: &rawData,
-                          width: width,
-                          height: height,
-                          bitsPerComponent: 8,
-                          bytesPerRow: bytesPerRow,
-                          space: CGColorSpaceCreateDeviceRGB(),
-                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    guard let context = CGContext(data: &rawData,
+                                  width: sampleWidth,
+                                  height: sampleHeight,
+                                  bitsPerComponent: 8,
+                                  bytesPerRow: bytesPerRow,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+        return 0
+    }
     
-    context?.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+    context.interpolationQuality = .low
+    context.draw(cgImage, in: CGRect(x: 0, y: 0, width: sampleWidth, height: sampleHeight))
     
     // 计算平均亮度
     // Calculate average brightness
     var totalBrightness: Double = 0
-    var samplesCount = 0
-    // 采样步长，避免处理所有像素
-    // Sampling step size to avoid processing all pixels
-    let samplingStep = max(1, (width * height) / 1000)
+    let pixelCount = sampleWidth * sampleHeight
     
-    for i in stride(from: 0, to: totalBytes, by: samplingStep * 4) {
+    for i in stride(from: 0, to: totalBytes, by: 4) {
         let r = Double(rawData[i])
         let g = Double(rawData[i + 1])
         let b = Double(rawData[i + 2])
@@ -2808,8 +2817,7 @@ func getFrameBrightness(_ cgImage: CGImage) -> Double {
         // Calculate brightness (using human eye perception weights)
         let brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
         totalBrightness += brightness
-        samplesCount += 1
     }
     
-    return totalBrightness / Double(samplesCount)
+    return totalBrightness / Double(pixelCount)
 }
