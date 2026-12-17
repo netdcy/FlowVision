@@ -244,6 +244,7 @@ class CustomGridLayout: CachedCollectionViewLayout {
         // Use fixed size to calculate position
         let positionWidth = floor(totalWidth / CGFloat(numberOfColumns))
         let positionHeight: CGFloat = positionWidth + filenamePadding
+        let rowOffset = (totalWidth - positionWidth * CGFloat(numberOfColumns)) / 2
 
         for item in startItem ..< itemCount {
             let indexPath = IndexPath(item: item, section: 0)
@@ -264,7 +265,7 @@ class CustomGridLayout: CachedCollectionViewLayout {
 
             // 创建居中的frame
             // Create centered frame
-            let frame = CGRect(x: xOffset + horizontalOffset, y: yOffset + verticalOffset, width: itemWidth, height: itemHeight - filenamePadding)
+            let frame = CGRect(x: xOffset + rowOffset + horizontalOffset, y: yOffset + verticalOffset, width: itemWidth, height: itemHeight - filenamePadding)
             let insetFrame = frame.insetBy(dx: 0, dy: 0)
             let attributes = NSCollectionViewLayoutAttributes(forItemWith: indexPath)
             attributes.frame = insetFrame
@@ -332,9 +333,10 @@ class WaterfallLayout: CachedCollectionViewLayout {
         let totalWidth = viewController.mainScrollView.bounds.width
         let scrollbarWidth = viewController.publicVar.profile.ThumbnailScrollbarWidth
         let columnWidth = max(2*cellPadding + 1, floor((totalWidth - scrollbarWidth - 2*cellPadding) / CGFloat(numberOfColumns)))
+        let columnOffset = max(0, (totalWidth - scrollbarWidth - 2*cellPadding - columnWidth * CGFloat(numberOfColumns)) / 2)
         var xOffset: [CGFloat] = []
         for column in 0 ..< numberOfColumns {
-            xOffset.append(cellPadding + CGFloat(column) * columnWidth)
+            xOffset.append(cellPadding + columnOffset + CGFloat(column) * columnWidth)
         }
         let itemCount = collectionView.numberOfItems(inSection: 0)
         if shouldRebuildCache(itemCount: itemCount, cachedCount: cache.count,
