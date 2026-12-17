@@ -177,6 +177,7 @@ extension ViewController {
         guard event.window === view.window else { return false }
         if isPointOnPaneCloseButton(event.locationInWindow) { return false }
         guard isInSplitLayout else { return true }
+        if isPointInAutoHiddenToolbar(event.locationInWindow) { return false }
         let point = view.convert(event.locationInWindow, from: nil)
         return view.bounds.contains(point)
     }

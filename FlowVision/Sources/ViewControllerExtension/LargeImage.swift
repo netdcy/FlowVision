@@ -923,7 +923,7 @@ extension ViewController {
             
             // 若上次已经用了原图，这次还用原图，则不重新载入
             // If original image was used last time and is still used this time, do not reload
-            if lastDoNotGenResized && doNotGenResized && lastLargeImageRotate == rotate && lastUseHDR == isHDR {
+            if !forceRefresh && lastDoNotGenResized && doNotGenResized && lastLargeImageRotate == rotate && lastUseHDR == isHDR {
                 if file.type == .image {
                     return
                 }

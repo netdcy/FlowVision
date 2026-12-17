@@ -19,6 +19,11 @@ extension Map {
 class SortKeyFile: SortKey, NSCopying {
     func copy(with zone: NSZone? = nil) -> Any {
         let copy = SortKeyFile(path, createDate: createDate, modDate: modDate, addDate: addDate, size: size, isDir: isDir, isInSameDir: isInSameDir, sortType: sortType, isSortFolderFirst: isSortFolderFirst, isSortUseFullPath: isSortUseFullPath, randomSeed: seed)
+        copy.exifDate = exifDate
+        copy.exifPixel = exifPixel
+        copy.rating = rating
+        copy.tag = tag
+        copy.isTagLoaded = isTagLoaded
         return copy
     }
 }

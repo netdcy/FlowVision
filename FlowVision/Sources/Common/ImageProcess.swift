@@ -2212,10 +2212,11 @@ func formatExifData(_ imageProperties: [String: Any], isVideo: Bool, needWarp: B
                 }
             case kCGImagePropertyExifFlash:
                 if let flashValue = value as? Int {
+                    let flashFired = (flashValue & 1) != 0
                     if isUseMultiLang {
-                        formattedData.append((translationKey, flashValue == 0 ? NSLocalizedString("Exif-Flash-Off", comment: "未使用") : NSLocalizedString("Exif-Flash-On", comment: "开启")))
-                    }else{
-                        formattedData.append((translationKey, flashValue == 0 ? "Off" : "On"))
+                        formattedData.append((translationKey, flashFired ? NSLocalizedString("Exif-Flash-On", comment: "开启") : NSLocalizedString("Exif-Flash-Off", comment: "未使用")))
+                    } else {
+                        formattedData.append((translationKey, flashFired ? "On" : "Off"))
                     }
                 }
             case kCGImagePropertyExifApertureValue:

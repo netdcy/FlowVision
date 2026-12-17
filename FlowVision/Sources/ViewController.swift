@@ -206,8 +206,7 @@ class PublicVar{
     var isOutlineViewFirstResponder: Bool = false
     var isShowExif: Bool = false {
         didSet {
-            if let largeImageView = viewController.largeImageView,
-               isShowExif && largeImageView.exifTextView.textItems.isEmpty{
+            if isShowExif, let largeImageView = viewController.largeImageView {
                 let exifData = convertExifData(file: largeImageView.file)
                 largeImageView.updateTextItems(formatExifData(exifData ?? [:], isVideo: globalVar.HandledVideoExtensions.contains(largeImageView.file.ext), needWarp: true))
             }

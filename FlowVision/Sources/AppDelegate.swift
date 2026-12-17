@@ -567,10 +567,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             let addFolderMenuItem = NSMenuItem(
                 title: NSLocalizedString("Add Current Folder", comment: "添加当前文件夹"),
                 action: #selector(favoritesAdd(_:)),
-                keyEquivalent: "d"
+                keyEquivalent: ""
             )
             addFolderMenuItem.target = self
-            addFolderMenuItem.keyEquivalentModifierMask = .command
             favoritesMenu.addItem(addFolderMenuItem)
             
             favoritesMenu.addItem(NSMenuItem.separator())
