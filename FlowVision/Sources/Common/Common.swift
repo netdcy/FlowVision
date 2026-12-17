@@ -710,6 +710,12 @@ func captureSnapshot(of view: NSView) -> NSView? {
     let rect = view.convert(view.bounds, to: nil)
     var screenRect = window.convertToScreen(rect)
 
+    // 向外取整屏幕边界，并按同一范围显示，允许边缘略大以避免截图错位
+    // Capture and display the same enclosing integral area, allowing slightly larger edges
+    screenRect = screenRect.integral
+    let snapshotFrame = view.convert(window.convertFromScreen(screenRect), from: nil)
+    guard !snapshotFrame.isEmpty else { return nil }
+
     // 所有视图都需要从AppKit屏幕坐标转换为Quartz屏幕坐标，包括上方窗格
     // Convert every view from AppKit to Quartz screen coordinates, including upper panes
     if let screen = NSScreen.screens.first {
@@ -733,7 +739,7 @@ func captureSnapshot(of view: NSView) -> NSView? {
         .bestResolution
     ) else { return nil }
     
-    let image = NSImage(cgImage: cgImage, size: view.bounds.size)
+    let image = NSImage(cgImage: cgImage, size: snapshotFrame.size)
     
     // 保存图片用于调试
     // Save image for debugging
@@ -743,7 +749,8 @@ func captureSnapshot(of view: NSView) -> NSView? {
 //            try? pngData.write(to: URL(fileURLWithPath: "/tmp/snapshot.png"))
 //        }
     
-    let snapshotView = NSImageView(frame: view.bounds)
+    let snapshotView = NSImageView(frame: snapshotFrame)
+    snapshotView.imageScaling = .scaleNone
     snapshotView.image = image
     return snapshotView
 }
