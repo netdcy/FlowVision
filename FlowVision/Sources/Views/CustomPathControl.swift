@@ -232,6 +232,8 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.writeObjects([url as NSURL])
+        globalVar.isCutMode = false
+        self.window?.flowViewController?.clearCutItemsDimEffect()
     }
 
     @objc private func actCopyPath() {

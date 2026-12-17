@@ -21,22 +21,29 @@ class CustomImageView: NSImageView {
         registerForDraggedTypes([.fileURL] + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
     }
     
-    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+    private func dragOperation(for sender: NSDraggingInfo) -> NSDragOperation {
         if let viewController = getViewController(self){
             if viewController.publicVar.isInLargeView {
                 return .link
             }else if isFolder{
                 return .copy
+            }else if let source = sender.draggingSource as? CustomCollectionView,
+                     source === viewController.collectionView {
+                return []
             }
         }
         return .every
     }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        return dragOperation(for: sender)
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        return dragOperation(for: sender)
+    }
     
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
-        defer {
-            sender.draggingPasteboard.clearContents()
-        }
-        
         if let viewController = getViewController(self){
             if viewController.publicVar.isInLargeView {
                 let pasteboard = sender.draggingPasteboard
@@ -48,7 +55,8 @@ class CustomImageView: NSImageView {
                 viewController.handleMove(targetURL: url, pasteboard: sender.draggingPasteboard)
                 return true
             }else{
-                if sender.draggingSource is CustomCollectionView {
+                if let source = sender.draggingSource as? CustomCollectionView,
+                   source === viewController.collectionView {
                     return false
                 }
                 if let curFolderUrl = URL(string: viewController.fileDB.curFolder){
