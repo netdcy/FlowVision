@@ -114,8 +114,7 @@ extension ViewController {
         }
         // 防止某些情况下此状态未重置，导致再打开大图时直接会滚动缩放
         // Prevent this state from not being reset in some cases, causing immediate scroll/zoom when reopening large image
-        publicVar.isLeftMouseDown = false
-        publicVar.isRightMouseDown = false
+        largeImageView.resetMouseButtonState()
         largeImageView.longPressZoomTimer?.invalidate()
         largeImageView.longPressZoomTimer = nil
         

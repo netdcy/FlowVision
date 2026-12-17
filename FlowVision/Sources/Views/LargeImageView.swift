@@ -66,6 +66,9 @@ class LargeImageView: NSView {
     
     var file: FileModel = FileModel(path: "", ver: 0)
     private var lastDragLocation: CGPoint?
+    // 分别记录左右键；时间戳用于识别监视器与原生分发的同一次按下
+    // Track each button independently; timestamps identify duplicate monitor/native delivery
+    private var mouseDownTimestamps: [NSEvent.EventType: TimeInterval] = [:]
     private var hasZoomedByWheel: Bool = false
     var longPressZoomTimer: Timer?
     private var wheelZoomRegenTimer: Timer?
@@ -1588,14 +1591,29 @@ class LargeImageView: NSView {
         let location = videoControlsView.convert(event.locationInWindow, from: nil)
         return videoControlsView.bounds.contains(location)
     }
+
+    func resetMouseButtonState() {
+        mouseDownTimestamps.removeAll()
+        initialPos = nil
+        lastDragLocation = nil
+        lastClickTime = 0
+        if let viewController = getViewController(self) {
+            viewController.publicVar.isLeftMouseDown = false
+            viewController.publicVar.isRightMouseDown = false
+        }
+    }
     
     override func mouseDown(with event: NSEvent) {
         guard let viewController = getViewController(self) else { return }
+        guard viewController.publicVar.isInLargeView else { return }
         if isEventInVideoControls(event) { return }
+        guard mouseDownTimestamps[event.type] != event.timestamp else { return }
+        mouseDownTimestamps[event.type] = event.timestamp
 
         // 临时按住左键也能缩放
         // Temporarily hold left button to enable zoom
-        viewController.publicVar.isLeftMouseDown = true
+        viewController.publicVar.isLeftMouseDown = mouseDownTimestamps[.leftMouseDown] != nil
+        viewController.publicVar.isRightMouseDown = mouseDownTimestamps[.rightMouseDown] != nil
         
         isKeyWindowWhenMouseDown = self.window?.isKeyWindow ?? true
         
@@ -1610,6 +1628,9 @@ class LargeImageView: NSView {
             if currentTime - lastClickTime < NSEvent.doubleClickInterval,
                distanceBetweenPoints(lastClickLocation, currentLocation) < positionThreshold {
                 viewController.closeLargeImage(0)
+                // 关闭后不要重新创建长按定时器或拖动状态
+                // Do not recreate a long-press timer or drag state after closing
+                if !viewController.publicVar.isInLargeView { return }
             }
             lastClickTime = currentTime
             lastClickLocation = currentLocation
@@ -1667,11 +1688,13 @@ class LargeImageView: NSView {
         guard let viewController = getViewController(self) else { return }
         // 只结束本视图开始的操作，也避免监视器和原生分发重复处理同一次松开
         // Only finish an interaction begun here, including when both monitor and native dispatch deliver it
-        guard viewController.publicVar.isLeftMouseDown else { return }
+        let mouseDownType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
+        guard mouseDownTimestamps.removeValue(forKey: mouseDownType) != nil else { return }
 
         // 临时按住左键也能缩放
         // Temporarily hold left button to enable zoom
-        viewController.publicVar.isLeftMouseDown = false
+        viewController.publicVar.isLeftMouseDown = mouseDownTimestamps[.leftMouseDown] != nil
+        viewController.publicVar.isRightMouseDown = mouseDownTimestamps[.rightMouseDown] != nil
         initialPos=nil
         longPressZoomTimer?.invalidate()
         longPressZoomTimer = nil
@@ -1690,7 +1713,9 @@ class LargeImageView: NSView {
 
         // 窗格外或控件上的松开只清理状态，不触发边缘切换或播放切换
         // Release outside the pane or over controls only cleans up state, without click actions
-        guard bounds.contains(convert(event.locationInWindow, from: nil)),
+        guard viewController.publicVar.isInLargeView,
+              event.type == .leftMouseUp,
+              bounds.contains(convert(event.locationInWindow, from: nil)),
               !isEventInVideoControls(event),
               !viewController.isPointInAutoHiddenToolbar(event.locationInWindow) else { return }
 
@@ -1833,8 +1858,6 @@ class LargeImageView: NSView {
     }
     
     override func rightMouseDown(with event: NSEvent) {
-        guard let viewController = getViewController(self) else { return }
-        viewController.publicVar.isRightMouseDown = true
         mouseDown(with: event)
         // super.rightMouseDown(with: event)  // 继续传递事件
     }
@@ -1843,7 +1866,6 @@ class LargeImageView: NSView {
         guard let viewController = getViewController(self) else { return }
         if !viewController.publicVar.isRightMouseDown { return }
         mouseUp(with: event)
-        viewController.publicVar.isRightMouseDown = false
         
         let scrollBoundsInWindow = viewController.mainScrollView.convert(viewController.mainScrollView.bounds, to: nil)
         if !doNotPopRightMenu && event.locationInWindow.y < scrollBoundsInWindow.maxY,
