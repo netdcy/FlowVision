@@ -19,7 +19,8 @@ private func isDrawableImageRect(_ rect: NSRect) -> Bool {
 
 extension NSImage {
     func rotated(by degrees: CGFloat) -> NSImage {
-        if degrees == 0 { return self }
+        let angle = degrees.truncatingRemainder(dividingBy: 360)
+        if angle == 0 { return self }
         
         // 使用CGImage像素级旋转，生成一次性位图，可被GPU缓存为纹理
         // Use CGImage pixel-level rotation, generates a one-time bitmap cacheable as GPU texture
@@ -27,9 +28,18 @@ extension NSImage {
             return self
         }
         
-        let radians = degrees * CGFloat.pi / 180.0
-        let sinVal = abs(sin(radians))
-        let cosVal = abs(cos(radians))
+        // 直角旋转使用精确系数，避免 ceil 多出一个像素并造成半像素偏移。
+        let sine, cosine: CGFloat
+        switch angle {
+        case 90, -270: (sine, cosine) = (1, 0)
+        case 180, -180: (sine, cosine) = (0, -1)
+        case 270, -90: (sine, cosine) = (-1, 0)
+        default:
+            let radians = angle * .pi / 180
+            (sine, cosine) = (sin(radians), cos(radians))
+        }
+        let sinVal = abs(sine)
+        let cosVal = abs(cosine)
         
         let origWidth = CGFloat(cgImage.width)
         let origHeight = CGFloat(cgImage.height)
@@ -49,7 +59,7 @@ extension NSImage {
         ) ?? CGContext(
             data: nil, width: newWidth, height: newHeight,
             bitsPerComponent: 8, bytesPerRow: 0,
-            space: colorSpace,
+            space: colorSpace.model == .rgb ? colorSpace : CGColorSpaceCreateDeviceRGB(),
             bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
         ) else {
             return self
@@ -58,7 +68,7 @@ extension NSImage {
         // 以新画布中心为原点旋转，再偏移回原图中心
         // Rotate around center of new canvas, then offset back to original image center
         context.translateBy(x: CGFloat(newWidth) / 2, y: CGFloat(newHeight) / 2)
-        context.rotate(by: radians)
+        context.concatenate(CGAffineTransform(a: cosine, b: sine, c: -sine, d: cosine, tx: 0, ty: 0))
         context.translateBy(x: -origWidth / 2, y: -origHeight / 2)
         context.draw(cgImage, in: CGRect(x: 0, y: 0, width: origWidth, height: origHeight))
         
@@ -91,7 +101,7 @@ extension NSImage {
         ) ?? CGContext(
             data: nil, width: width, height: height,
             bitsPerComponent: 8, bytesPerRow: 0,
-            space: colorSpace,
+            space: colorSpace.model == .rgb ? colorSpace : CGColorSpaceCreateDeviceRGB(),
             bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
         ) else {
             return self
@@ -1178,9 +1188,9 @@ func newOrientation(currentOrientation: Int, rotate: Int) -> Int {
         2: [0: 2, 1: 7, 2: 4, 3: 5],
         3: [0: 3, 1: 8, 2: 1, 3: 6],
         4: [0: 4, 1: 5, 2: 2, 3: 7],
-        5: [0: 5, 1: 4, 2: 7, 3: 2],
+        5: [0: 5, 1: 2, 2: 7, 3: 4],
         6: [0: 6, 1: 3, 2: 8, 3: 1],
-        7: [0: 7, 1: 2, 2: 5, 3: 4],
+        7: [0: 7, 1: 4, 2: 5, 3: 2],
         8: [0: 8, 1: 1, 2: 6, 3: 3]
     ]
     
