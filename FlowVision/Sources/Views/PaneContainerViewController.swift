@@ -76,6 +76,42 @@ class PaneFocusIndicatorView: NSView {
     }
 }
 
+// 位于容器层，图片放大后仍可命中；只在有多个窗格时显示。
+private class PaneCloseButton: NSButton {
+    weak var pane: ViewController?
+    private var hoverArea: NSTrackingArea?
+    static let size: CGFloat = 18
+
+    init(pane: ViewController) {
+        self.pane = pane
+        super.init(frame: NSRect(x: 0, y: 0, width: Self.size, height: Self.size))
+        isBordered = false
+        title = ""
+        image = NSImage(systemSymbolName: "xmark", accessibilityDescription: NSLocalizedString("Close Pane", comment: "关闭窗格"))
+        imageScaling = .scaleProportionallyDown
+        contentTintColor = .white
+        wantsLayer = true
+        layer?.cornerRadius = Self.size / 2
+        layer?.backgroundColor = NSColor.black.withAlphaComponent(0.5).cgColor
+        alphaValue = 0.6
+        toolTip = NSLocalizedString("Close Pane", comment: "关闭窗格")
+        setAccessibilityLabel(toolTip)
+    }
+
+    required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let area = hoverArea { removeTrackingArea(area) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self, userInfo: nil)
+        addTrackingArea(area)
+        hoverArea = area
+    }
+
+    override func mouseEntered(with event: NSEvent) { alphaValue = 1 }
+    override func mouseExited(with event: NSEvent) { alphaValue = 0.6 }
+}
+
 // 分屏容器：作为窗口的contentViewController，承载一个或多个ViewController作为窗格
 // Pane container: acts as the window's contentViewController, hosting one or more ViewControllers as panes
 class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
@@ -87,6 +123,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
 
     let splitView = PaneSplitView()
     private let focusIndicator = PaneFocusIndicatorView()
+    private var paneCloseButtons: [PaneCloseButton] = []
 
     // 从左到右（或从上到下）排列的窗格
     // Panes ordered left to right (or top to bottom)
@@ -158,6 +195,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
             splitView.insertArrangedSubview(pane.view, at: insertIndex)
         }
         panes.insert(pane, at: insertIndex)
+        rebuildPaneCloseButtons()
 
         equalizePanes()
         if makeActive {
@@ -174,6 +212,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
     func detachPane(_ pane: ViewController) -> ViewController? {
         guard let index = panes.firstIndex(where: { $0 === pane }) else { return nil }
         panes.remove(at: index)
+        rebuildPaneCloseButtons()
         pane.view.removeFromSuperview()
         pane.removeFromParent()
         if storedActivePane === pane {
@@ -192,6 +231,8 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
     // Close and tear down a pane
     func closePane(_ pane: ViewController) {
         guard panes.contains(where: { $0 === pane }) else { return }
+        // 控制器可能仍被异步任务持有，关闭时立即停止播放，不能等待释放。
+        pane.largeImageView.stopVideo()
         detachPane(pane)
         pane.largeImageView.prepareForDeinit()
         pane.prepareForDeinit()
@@ -331,7 +372,54 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         updateFocusIndicator()
     }
 
+    // 供鼠标监视器判断控件区域。只在按下时阻止内容接管；已开始的拖动仍会收到松开。
+    func isPointOnPaneCloseButton(_ locationInWindow: NSPoint) -> Bool {
+        return paneCloseButtons.contains { button in
+            !button.isHidden && button.bounds.contains(button.convert(locationInWindow, from: nil))
+        }
+    }
+
+    private func rebuildPaneCloseButtons() {
+        for button in paneCloseButtons { button.removeFromSuperview() }
+        paneCloseButtons.removeAll()
+        guard isSplit else { return }
+        for pane in panes {
+            let button = PaneCloseButton(pane: pane)
+            button.target = self
+            button.action = #selector(closePaneButtonClicked(_:))
+            view.addSubview(button)
+            paneCloseButtons.append(button)
+        }
+        layoutPaneCloseButtons()
+    }
+
+    private func layoutPaneCloseButtons() {
+        for button in paneCloseButtons {
+            guard let pane = button.pane, pane.view.superview === splitView else {
+                button.isHidden = true
+                continue
+            }
+            let frame = view.convert(pane.view.bounds, from: pane.view)
+            var top = frame.maxY - 8
+            if globalVar.autoHideToolbar, let window = view.window {
+                let toolbarBottom = view.convert(NSPoint(x: 0, y: window.frame.height - 40), from: nil).y
+                top = min(top, toolbarBottom - 8)
+            }
+            button.frame = NSRect(x: frame.maxX - PaneCloseButton.size - 8,
+                                  y: top - PaneCloseButton.size,
+                                  width: PaneCloseButton.size, height: PaneCloseButton.size)
+            button.isHidden = !frame.contains(button.frame)
+            view.addSubview(button, positioned: .above, relativeTo: nil)
+        }
+    }
+
+    @objc private func closePaneButtonClicked(_ sender: PaneCloseButton) {
+        guard isSplit, let pane = sender.pane else { return }
+        closePane(pane)
+    }
+
     private func updateFocusIndicator() {
+        defer { layoutPaneCloseButtons() }
         guard isSplit, let active = activePane, active.view.superview === splitView else {
             focusIndicator.isHidden = true
             return

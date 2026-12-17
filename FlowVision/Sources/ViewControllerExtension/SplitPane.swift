@@ -105,9 +105,14 @@ extension ViewController {
     // Whether a mouse event happened inside this pane
     func isEventInThisPane(_ event: NSEvent) -> Bool {
         guard event.window === view.window else { return false }
+        if isPointOnPaneCloseButton(event.locationInWindow) { return false }
         guard isInSplitLayout else { return true }
         let point = view.convert(event.locationInWindow, from: nil)
         return view.bounds.contains(point)
+    }
+
+    func isPointOnPaneCloseButton(_ locationInWindow: NSPoint) -> Bool {
+        return paneContainer?.isPointOnPaneCloseButton(locationInWindow) ?? false
     }
 
     // 按下时命中窗格，拖动和松开跟随该窗格；滚动等事件仍按当前位置处理

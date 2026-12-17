@@ -1717,7 +1717,8 @@ class LargeImageView: NSView {
               event.type == .leftMouseUp,
               bounds.contains(convert(event.locationInWindow, from: nil)),
               !isEventInVideoControls(event),
-              !viewController.isPointInAutoHiddenToolbar(event.locationInWindow) else { return }
+              !viewController.isPointInAutoHiddenToolbar(event.locationInWindow),
+              !viewController.isPointOnPaneCloseButton(event.locationInWindow) else { return }
 
         // 检测点击左侧、右侧区域来切换图像
         // Detect clicks on left/right areas to switch images
@@ -1871,7 +1872,8 @@ class LargeImageView: NSView {
         if !doNotPopRightMenu && event.locationInWindow.y < scrollBoundsInWindow.maxY,
            bounds.contains(convert(event.locationInWindow, from: nil)),
            !isEventInVideoControls(event),
-           !viewController.isPointInAutoHiddenToolbar(event.locationInWindow) {
+           !viewController.isPointInAutoHiddenToolbar(event.locationInWindow),
+           !viewController.isPointOnPaneCloseButton(event.locationInWindow) {
             // 弹出菜单
             // Pop up menu
             let menu = NSMenu(title: "Custom Menu")
