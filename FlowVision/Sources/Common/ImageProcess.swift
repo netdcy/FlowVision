@@ -2667,12 +2667,9 @@ class CustomCache<Key: Hashable, Value> {
         lock.lock()
         defer { lock.unlock() }
         
-        if cache[key] == nil, keys.count >= countLimit {
-            trimCache()
-        }
-        
         cache[key] = obj
         updateAccessOrder(forKey: key)
+        trimCache()
     }
     
     func removeAllObjects() {

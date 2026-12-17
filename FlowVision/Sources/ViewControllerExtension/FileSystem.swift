@@ -329,21 +329,10 @@ extension ViewController {
         // Search filter
         let searchText = search_filterText
         if publicVar.isFilenameFilterOn && searchText != "" {
-            let savedUseRegex = search_useRegex
-            let savedIsCaseSensitive = search_isCaseSensitive
-            let savedIsUseFullPath = search_isUseFullPath
-            search_useRegex = search_filterUseRegex
-            search_isCaseSensitive = search_filterIsCaseSensitive
-            search_isUseFullPath = search_filterIsUseFullPath
+            let matches = makeSearchMatcher(searchText, useRegex: search_filterUseRegex, caseSensitive: search_filterIsCaseSensitive)
             contents = contents.filter { url in
-                if let fileName = getFileNameForSearch(path: url.absoluteString) {
-                    return isSearchMatch(fileName: fileName, searchText: searchText, forceUseRegex: false)
-                }
-                return true
+                getFileNameForSearch(path: url.absoluteString, useFullPath: search_filterIsUseFullPath).map(matches) ?? true
             }
-            search_useRegex = savedUseRegex
-            search_isCaseSensitive = savedIsCaseSensitive
-            search_isUseFullPath = savedIsUseFullPath
         }
 
         // 过滤标签

@@ -218,8 +218,8 @@ extension ViewController {
         }
     }
     
-    func getFileNameForSearch(path: String) -> String? {
-        if search_isUseFullPath && publicVar.isRecursiveMode {
+    func getFileNameForSearch(path: String, useFullPath: Bool? = nil) -> String? {
+        if (useFullPath ?? search_isUseFullPath) && publicVar.isRecursiveMode {
             return path.removingPercentEncoding?.replacingOccurrences(of: "file://", with: "")
         } else {
             if path.hasSuffix("/") {
@@ -236,6 +236,8 @@ extension ViewController {
             return true
         }
         
+        let matches = makeSearchMatcher(searchText, useRegex: search_useRegex || forceUseRegex, caseSensitive: search_isCaseSensitive)
+
         // 获取当前选中的索引
         // Get currently selected index
         let currentSelectedIndex = collectionView.selectionIndexPaths.min()?.item ?? -1
@@ -248,7 +250,7 @@ extension ViewController {
         if !firstMatch,
            let currentIndex = collectionView.selectionIndexPaths.min()?.item,
            let currentFileName = getFileNameForSearch(path: files.element(atOffset: currentIndex).1.path),
-           isSearchMatch(fileName: currentFileName, searchText: searchText, forceUseRegex: forceUseRegex) {
+           matches(currentFileName) {
             if isEnterKey {
                 // 查找下一个或上一个匹配项
                 // Find next or previous match
@@ -256,7 +258,7 @@ extension ViewController {
                 if isReverse {
                     for (index, file) in files.enumerated().reversed() {
                         if let fileName = getFileNameForSearch(path: file.1.path) {
-                            if isSearchMatch(fileName: fileName, searchText: searchText, forceUseRegex: forceUseRegex) && index < currentSelectedIndex {
+                            if index < currentSelectedIndex && matches(fileName) {
                                 foundIndex = index
                                 break
                             }
@@ -268,7 +270,7 @@ extension ViewController {
                     if foundIndex == nil {
                         for (index, file) in files.enumerated().reversed() {
                             if let fileName = getFileNameForSearch(path: file.1.path) {
-                                if isSearchMatch(fileName: fileName, searchText: searchText, forceUseRegex: forceUseRegex) && index >= currentSelectedIndex {
+                                if index >= currentSelectedIndex && matches(fileName) {
                                     foundIndex = index
                                     break
                                 }
@@ -278,7 +280,7 @@ extension ViewController {
                 } else {
                     for (index, file) in files.enumerated() {
                         if let fileName = getFileNameForSearch(path: file.1.path) {
-                            if isSearchMatch(fileName: fileName, searchText: searchText, forceUseRegex: forceUseRegex) && index > currentSelectedIndex {
+                            if index > currentSelectedIndex && matches(fileName) {
                                 foundIndex = index
                                 break
                             }
@@ -290,7 +292,7 @@ extension ViewController {
                     if foundIndex == nil {
                         for (index, file) in files.enumerated() {
                             if let fileName = getFileNameForSearch(path: file.1.path) {
-                                if isSearchMatch(fileName: fileName, searchText: searchText, forceUseRegex: forceUseRegex) && index <= currentSelectedIndex {
+                                if index <= currentSelectedIndex && matches(fileName) {
                                     foundIndex = index
                                     break
                                 }
@@ -333,7 +335,7 @@ extension ViewController {
         var foundIndex: Int?
         for (index, file) in files.enumerated() {
             if let fileName = getFileNameForSearch(path: file.1.path) {
-                if isSearchMatch(fileName: fileName, searchText: searchText, forceUseRegex: forceUseRegex) {
+                if matches(fileName) {
                     foundIndex = index
                     break
                 }
@@ -360,31 +362,21 @@ extension ViewController {
         return false
     }
     
-    func isSearchMatch(fileName _fileName: String, searchText _searchText: String, forceUseRegex: Bool) -> Bool {
-        if search_useRegex || forceUseRegex {
-            // 使用正则表达式进行匹配
-            // Use regular expression for matching
-            do {
-                let fileName = _fileName
-                let searchText = _searchText
-                let options: NSRegularExpression.Options = search_isCaseSensitive ? [] : [.caseInsensitive]
-                let regex = try NSRegularExpression(pattern: searchText, options: options)
+    func makeSearchMatcher(_ text: String, useRegex: Bool, caseSensitive: Bool) -> (String) -> Bool {
+        if useRegex {
+            let options: NSRegularExpression.Options = caseSensitive ? [] : [.caseInsensitive]
+            guard let regex = try? NSRegularExpression(pattern: text, options: options) else {
+                return { _ in false }
+            }
+            return { fileName in
                 let range = NSRange(location: 0, length: fileName.utf16.count)
                 return regex.firstMatch(in: fileName, options: [], range: range) != nil
-            } catch {
-                // 如果正则表达式无效，返回false
-                // If regular expression is invalid, return false
-                return false
             }
-        } else {
-            // 使用普通文本匹配
-            // Use plain text matching
-            var fileName = _fileName
-            var searchText = _searchText
-            if !search_isCaseSensitive {
-                fileName = fileName.localizedLowercase
-                searchText = searchText.localizedLowercase
-            }
+        }
+
+        let searchText = caseSensitive ? text : text.localizedLowercase
+        return { name in
+            let fileName = caseSensitive ? name : name.localizedLowercase
             var result = fileName.contains(searchText)
             if globalVar.usePinyinSearch {
                 result = result || convertToPinyin(fileName, toPinyinFull: true).contains(searchText)
