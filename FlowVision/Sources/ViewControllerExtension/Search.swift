@@ -218,8 +218,8 @@ extension ViewController {
         }
     }
     
-    func getFileNameForSearch(path: String, useFullPath: Bool? = nil) -> String? {
-        if (useFullPath ?? search_isUseFullPath) && publicVar.isRecursiveMode {
+    func getFileNameForSearch(path: String, useFullPath: Bool) -> String? {
+        if useFullPath && publicVar.isRecursiveMode {
             return path.removingPercentEncoding?.replacingOccurrences(of: "file://", with: "")
         } else {
             if path.hasSuffix("/") {
@@ -229,139 +229,89 @@ extension ViewController {
         }
     }
 
-    func performSearch(searchText: String, isEnterKey: Bool, isReverse: Bool = false, forceUseRegex: Bool = false, firstMatch: Bool = false) -> Bool {
-        // 如果搜索文本为空，不执行搜索
-        // If search text is empty, don't perform search
-        if searchText.isEmpty {
-            return true
-        }
-        
-        let matches = makeSearchMatcher(searchText, useRegex: search_useRegex || forceUseRegex, caseSensitive: search_isCaseSensitive)
-
-        // 获取当前选中的索引
-        // Get currently selected index
-        let currentSelectedIndex = collectionView.selectionIndexPaths.min()?.item ?? -1
-        
-        fileDB.lock()
-        let files = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files ?? [:]
-        
-        // 检查当前选中项是否符合搜索条件
-        // Check if currently selected item matches search condition
-        if !firstMatch,
-           let currentIndex = collectionView.selectionIndexPaths.min()?.item,
-           let currentFileName = getFileNameForSearch(path: files.element(atOffset: currentIndex).1.path),
-           matches(currentFileName) {
-            if isEnterKey {
-                // 查找下一个或上一个匹配项
-                // Find next or previous match
-                var foundIndex: Int?
-                if isReverse {
-                    for (index, file) in files.enumerated().reversed() {
-                        if let fileName = getFileNameForSearch(path: file.1.path) {
-                            if index < currentSelectedIndex && matches(fileName) {
-                                foundIndex = index
-                                break
-                            }
-                        }
-                    }
-                    
-                    // 如果到头了，则跳转到末尾，直到当前项之后（从而实现循环跳转）
-                    // If reached beginning, jump to end until after current item (to achieve circular navigation)
-                    if foundIndex == nil {
-                        for (index, file) in files.enumerated().reversed() {
-                            if let fileName = getFileNameForSearch(path: file.1.path) {
-                                if index >= currentSelectedIndex && matches(fileName) {
-                                    foundIndex = index
-                                    break
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    for (index, file) in files.enumerated() {
-                        if let fileName = getFileNameForSearch(path: file.1.path) {
-                            if index > currentSelectedIndex && matches(fileName) {
-                                foundIndex = index
-                                break
-                            }
-                        }
-                    }
-                    
-                    // 如果到底了，则跳转到开头，直到当前项之前（从而实现循环跳转）
-                    // If reached end, jump to beginning until before current item (to achieve circular navigation)
-                    if foundIndex == nil {
-                        for (index, file) in files.enumerated() {
-                            if let fileName = getFileNameForSearch(path: file.1.path) {
-                                if index <= currentSelectedIndex && matches(fileName) {
-                                    foundIndex = index
-                                    break
-                                }
-                            }
-                        }
-                    }
-                }
-                
-                fileDB.unlock()
-                
-                // 如果找到匹配项，选中并滚动到该项
-                // If match found, select and scroll to that item
-                if let index = foundIndex {
-                    if index >= 0 && index < collectionView.numberOfItems(inSection: 0) {
-                        let indexPath = IndexPath(item: index, section: 0)
-                        collectionView.deselectAll(nil)
-                        collectionView.scrollToItems(at: [indexPath], scrollPosition: .nearestHorizontalEdge)
-                        collectionView.reloadData()
-                        collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [indexPath])
-                        collectionView.selectItems(at: [indexPath], scrollPosition: [])
-                        collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: [indexPath])
-                        setLoadThumbPriority(ifNeedVisable: true)
-                        return true
-                    }
-                }
-                
-                return true
-            } else {
-                fileDB.unlock()
-                return true
-            }
-        } else {
-            // 当前选中项不符合搜索条件，取消所有选择
-            // Currently selected item doesn't match search condition, deselect all
-            collectionView.deselectAll(nil)
-        }
-        
-        // 从头开始查找第一个匹配项
-        // Search from beginning for first match
-        var foundIndex: Int?
-        for (index, file) in files.enumerated() {
-            if let fileName = getFileNameForSearch(path: file.1.path) {
-                if matches(fileName) {
-                    foundIndex = index
-                    break
-                }
-            }
-        }
-        fileDB.unlock()
-        
-        // 如果找到匹配项，选中并滚动到该项
-        // If match found, select and scroll to that item
-        if let index = foundIndex {
-            if index >= 0 && index < collectionView.numberOfItems(inSection: 0) {
-                let indexPath = IndexPath(item: index, section: 0)
-                collectionView.deselectAll(nil)
-                collectionView.scrollToItems(at: [indexPath], scrollPosition: .nearestHorizontalEdge)
-                collectionView.reloadData()
-                collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [indexPath])
-                collectionView.selectItems(at: [indexPath], scrollPosition: [])
-                collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: [indexPath])
-                setLoadThumbPriority(ifNeedVisable: true)
-                return true
-            }
-        }
-        
-        return false
+    private enum SearchMode {
+        case live, next, previous, quick
     }
-    
+
+    private func performSearch(searchText: String, mode: SearchMode = .live) {
+        guard !searchText.isEmpty else { return }
+
+        fileDB.lock()
+        let allFiles = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files ?? [:]
+        fileDB.unlock()
+
+        // 缩略图按顺序分批加入列表，所有搜索模式都只在当前可选范围内匹配。
+        let itemCount = min(allFiles.count, collectionView.numberOfItems(inSection: 0))
+        let files = allFiles.submap(withOffsets: 0..<itemCount)
+
+        let useFullPath = mode != .quick && search_isUseFullPath
+        func firstMatch(_ matches: (String) -> Bool) -> Int? {
+            for (offset, file) in files.enumerated() {
+                if let name = getFileNameForSearch(path: file.1.path, useFullPath: useFullPath), matches(name) {
+                    return offset
+                }
+            }
+            return nil
+        }
+
+        var foundIndex: Int?
+        if mode == .quick {
+            // 快速搜索只查文件名，优先匹配前缀，未命中时再查包含关系和拼音。
+            let prefix = "^" + NSRegularExpression.escapedPattern(for: searchText)
+            foundIndex = firstMatch(makeSearchMatcher(prefix, useRegex: true, caseSensitive: false))
+                ?? firstMatch(makeSearchMatcher(searchText, useRegex: false, caseSensitive: false))
+        } else {
+            let matches = makeSearchMatcher(searchText, useRegex: search_useRegex, caseSensitive: search_isCaseSensitive)
+            // 刷新后界面可能仍保留旧索引，越界时按未选中处理。
+            let selected = collectionView.selectionIndexPaths.min().flatMap { path in
+                (0..<files.count).contains(path.item) ? files.index(ofOffset: path.item) : nil
+            }
+
+            if mode == .live {
+                if let selected,
+                   let name = getFileNameForSearch(path: files[selected].1.path, useFullPath: useFullPath),
+                   matches(name) {
+                    return
+                }
+                foundIndex = firstMatch(matches)
+            } else {
+                // 从选中项的相邻位置开始，最多查找一圈。无选中项时从首项或末项开始。
+                let start = files.startIndex
+                let end = files.endIndex
+                var cursor = selected ?? end
+                for _ in 0..<files.count {
+                    if mode == .previous {
+                        if cursor == start { cursor = end }
+                        files.formIndex(before: &cursor)
+                    } else {
+                        if cursor != end { files.formIndex(after: &cursor) }
+                        if cursor == end { cursor = start }
+                    }
+                    if let name = getFileNameForSearch(path: files[cursor].1.path, useFullPath: useFullPath),
+                       matches(name) {
+                        foundIndex = files.offset(of: cursor)
+                        break
+                    }
+                }
+            }
+        }
+
+        guard let index = foundIndex, index < collectionView.numberOfItems(inSection: 0) else {
+            collectionView.deselectAll(nil)
+            return
+        }
+
+        let indexPath = IndexPath(item: index, section: 0)
+        collectionView.deselectAll(nil)
+        collectionView.scrollToItems(at: [indexPath], scrollPosition: .nearestHorizontalEdge)
+        collectionView.reloadData()
+        guard index < collectionView.numberOfItems(inSection: 0) else { return }
+        _ = collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [indexPath])
+        collectionView.selectItems(at: [indexPath], scrollPosition: [])
+        collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: [indexPath])
+        setLoadThumbPriority(ifNeedVisable: true)
+    }
+
     func makeSearchMatcher(_ text: String, useRegex: Bool, caseSensitive: Bool) -> (String) -> Bool {
         if useRegex {
             let options: NSRegularExpression.Options = caseSensitive ? [] : [.caseInsensitive]
@@ -409,10 +359,10 @@ extension ViewController {
         if containsSpecialCharacter {
             sender.stringValue = filteredText
             search_searchText = filteredText
-            _ = performSearch(searchText: filteredText, isEnterKey: true, isReverse: true)
+            performSearch(searchText: filteredText, mode: .previous)
         }else{
             search_searchText = filteredText
-            _ = performSearch(searchText: filteredText, isEnterKey: false)
+            performSearch(searchText: filteredText)
         }
     }
 
@@ -420,7 +370,7 @@ extension ViewController {
         if commandSelector == #selector(NSResponder.insertNewline(_:)) {
             let searchText = searchField?.stringValue ?? ""
             let isShiftPressed = NSEvent.modifierFlags.contains(.shift)
-            _ = performSearch(searchText: searchText, isEnterKey: true, isReverse: isShiftPressed)
+            performSearch(searchText: searchText, mode: isShiftPressed ? .previous : .next)
             return true
         } else if commandSelector == #selector(NSResponder.cancelOperation(_:)) {
             closeSearchOverlay()
@@ -437,7 +387,7 @@ extension ViewController {
         // 当切换正则表达式选项时，重新执行搜索
         // When toggling regex option, re-execute search
         let searchText = searchField?.stringValue ?? ""
-        _ = performSearch(searchText: searchText, isEnterKey: false)
+        performSearch(searchText: searchText)
     }
 
     @objc private func caseSensitiveCheckboxChanged(_ sender: NSButton) {
@@ -445,17 +395,17 @@ extension ViewController {
         // 当切换区分大小写选项时，重新执行搜索
         // When toggling case sensitive option, re-execute search
         let searchText = searchField?.stringValue ?? ""
-        _ = performSearch(searchText: searchText, isEnterKey: false)
+        performSearch(searchText: searchText)
     }
 
     @objc private func prevButtonClicked(_ sender: NSButton) {
         let searchText = searchField?.stringValue ?? ""
-        _ = performSearch(searchText: searchText, isEnterKey: true, isReverse: true)
+        performSearch(searchText: searchText, mode: .previous)
     }
 
     @objc private func nextButtonClicked(_ sender: NSButton) {
         let searchText = searchField?.stringValue ?? ""
-        _ = performSearch(searchText: searchText, isEnterKey: true, isReverse: false)
+        performSearch(searchText: searchText, mode: .next)
     }
 
     @objc private func helpButtonClicked(_ sender: NSButton) {
@@ -486,7 +436,7 @@ extension ViewController {
         // 当切换使用完整路径选项时，重新执行搜索
         // When toggling use full path option, re-execute search
         let searchText = searchField?.stringValue ?? ""
-        _ = performSearch(searchText: searchText, isEnterKey: false)
+        performSearch(searchText: searchText)
     }
     
     func quickSearch(_ character: String) {
@@ -507,11 +457,7 @@ extension ViewController {
         
         // 执行搜索
         // Execute search
-        if quickSearchText != "" {
-            if !performSearch(searchText: "^"+quickSearchText, isEnterKey: false, forceUseRegex: true, firstMatch: true) {
-                _ = performSearch(searchText: quickSearchText, isEnterKey: false, forceUseRegex: false, firstMatch: true)
-            }
-        }
+        performSearch(searchText: quickSearchText, mode: .quick)
         coreAreaView.showInfo(NSLocalizedString("Quick Search", comment: "快速搜索")+": "+quickSearchText, timeOut: quickSearchAutoHideDuration, duration: 0.1, cannotBeCleard: true)
         
         if !publicVar.isCollectionViewFirstResponder {
