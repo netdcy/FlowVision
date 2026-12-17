@@ -221,9 +221,9 @@ extension URL {
     func resolvingActualFilePath() -> URL {
         guard isFileURL,
               let values = try? resourceValues(forKeys: [.canonicalPathKey]),
-              let path = values.allValues[.canonicalPathKey] as? String,
-              let url = fileURLPreservingUnicode(path: path) else { return self }
-        return hasDirectoryPath ? url.appendingPathComponent("", isDirectory: true) : url
+              let path = values.allValues[.canonicalPathKey] as? String else { return self }
+        let suffix = hasDirectoryPath && !path.hasSuffix("/") ? "/" : ""
+        return fileURLPreservingUnicode(path: path + suffix) ?? self
     }
 }
 
