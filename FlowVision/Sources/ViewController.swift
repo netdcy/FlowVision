@@ -309,7 +309,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     var currLargeImagePos = -1
     var fileDB = DatabaseModel()
     
-    var readInfoTaskPool = [TaskType]()
+    var readInfoTaskPool = ArraySlice<TaskType>()
     var readInfoTaskPoolLock = NSLock()
     
     // var loadImageTaskPool = [(String,String,Int)]()
@@ -1292,6 +1292,11 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                 readInfoTaskPoolLock.lock()
                 if readInfoTaskPool.count != 0 {
                     let firstTask = readInfoTaskPool.removeFirst()
+                    if readInfoTaskPool.isEmpty {
+                        // ArraySlice 出队不释放底层存储，耗尽时显式清空。
+                        // ArraySlice retains consumed elements until its storage is cleared.
+                        readInfoTaskPool.removeAll()
+                    }
                     readInfoTaskPoolLock.unlock()
                     // (dir,key,i,doNotActualRead)
                     fileDB.lock()
@@ -2074,7 +2079,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                    let key = dirModel.files.elementSafe(atOffset: itemIndex)?.0,
                    let file = dirModel.files.elementSafe(atOffset: itemIndex)?.1,
                    file.image == nil {
-                    loadImageTaskPool.pool[curFolder]?.insert((curFolder,dirModel,key,file,dirModel.ver,OtherTaskInfo(isFromScroll: true, isPriorityScheduled: true)), at: 0)
+                    loadImageTaskPool.pushFront(curFolder,(curFolder,dirModel,key,file,dirModel.ver,OtherTaskInfo(isFromScroll: true, isPriorityScheduled: true)))
                     loadImageTaskPoolSemaphore.signal()
                 }
             }

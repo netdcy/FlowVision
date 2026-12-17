@@ -966,24 +966,66 @@ class OtherTaskInfo {
     }
 }
 
+// 环形缓冲区：两端入队均摊 O(1)，队首出队 O(1)。由 TaskPool.lock 保护。
+// Ring buffer: amortized O(1) insertion at either end, O(1) removal at the front.
+// Access is protected by TaskPool.lock.
+private final class TaskDeque {
+    private var storage = [TaskType?]()
+    private var head = 0
+    private(set) var count = 0
+
+    func append(_ task: TaskType) {
+        growIfNeeded()
+        storage[(head + count) % storage.count] = task
+        count += 1
+    }
+
+    func prepend(_ task: TaskType) {
+        growIfNeeded()
+        head = (head + storage.count - 1) % storage.count
+        storage[head] = task
+        count += 1
+    }
+
+    func popFirst() -> TaskType? {
+        guard count > 0 else { return nil }
+        let task = storage[head]
+        // 立即释放队列对已消费任务的引用，保留空槽位供后续复用。
+        // Release the consumed task's references while retaining capacity for reuse.
+        storage[head] = nil
+        count -= 1
+        head = count == 0 ? 0 : (head + 1) % storage.count
+        return task
+    }
+
+    private func growIfNeeded() {
+        guard count == storage.count else { return }
+        var newStorage = [TaskType?](repeating: nil, count: max(16, storage.count * 2))
+        for offset in 0..<count {
+            newStorage[offset] = storage[(head + offset) % storage.count]
+        }
+        storage = newStorage
+        head = 0
+    }
+}
+
 class TaskPool {
-    var pool = Dictionary<String,[TaskType]>()
+    private var pool = Dictionary<String,TaskDeque>()
     var priority = Dictionary<String,Double>()
     var lock = NSLock()
     func makeQueue(_ queueName: String){
         if pool[queueName] == nil {
-            pool[queueName]=[TaskType]()
+            pool[queueName]=TaskDeque()
             priority[queueName]=10.0
         }
     }
     func push(_ queueName: String, _ ele: TaskType){
-        if pool[queueName] != nil {
-            pool[queueName]?.append(ele)
-        }else{
-            pool[queueName]=[TaskType]()
-            pool[queueName]?.append(ele)
-            priority[queueName]=10.0
-        }
+        makeQueue(queueName)
+        pool[queueName]?.append(ele)
+    }
+    func pushFront(_ queueName: String, _ ele: TaskType){
+        makeQueue(queueName)
+        pool[queueName]?.prepend(ele)
     }
     func pop() -> TaskType? {
         if pool.count == 0 {return nil}
@@ -1007,7 +1049,7 @@ class TaskPool {
             }
         }
         if pool[queueName]!.count != 0 {
-            return pool[queueName]!.removeFirst()
+            return pool[queueName]!.popFirst()
         }else{
             return nil
         }
