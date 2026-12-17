@@ -277,6 +277,17 @@ extension ViewController {
         var properties: [URLResourceKey] = [.isHiddenKey, .isDirectoryKey, .fileSizeKey, .contentModificationDateKey, .creationDateKey, .addedToDirectoryDateKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey, .tagNamesKey, .isAliasFileKey, .isSymbolicLinkKey]
         if VolumeManager.shared.isExternalVolume(folderURL) {
             properties = [.isHiddenKey, .isDirectoryKey, .fileSizeKey, .contentModificationDateKey, .creationDateKey, .addedToDirectoryDateKey, .tagNamesKey, .isAliasFileKey, .isSymbolicLinkKey]
+        } else if !skip && !publicVar.isRecursiveMode && !folderURL.path.hasPrefix("/VirtualFinderTagsFolder"),
+                  let folderValues = try? folderURL.resourceValues(forKeys: [.isDirectoryKey, .isUbiquitousItemKey]),
+                  folderValues.isDirectory == true {
+            // 仅对实际目录的直接子项使用目录级判断；读取失败、递归及虚拟目录保留逐项请求。
+            // Only use the parent state for direct children; keep per-item reads for unknown or mixed sources.
+            let folderIsUbiquitous = folderValues.isUbiquitousItem ?? FileManager.default.isUbiquitousItem(at: folderURL)
+            if !folderIsUbiquitous {
+                // 枚举、缓存参数及后续模型读取共用此集合，避免重新读取已省略的云属性。
+                // Share these keys with enumeration, cache parameters and model reads.
+                properties.removeAll { $0 == .isUbiquitousItemKey || $0 == .ubiquitousItemDownloadingStatusKey }
+            }
         }
         var isInSameDir = true
         if !skip {

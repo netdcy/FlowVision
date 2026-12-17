@@ -684,7 +684,18 @@ class TreeViewModel {
                     }
                 }
             } else if folderURL.path != "root" {
-                contents = try FileManager.default.contentsOfDirectory(at: folderURL, includingPropertiesForKeys: [.isDirectoryKey, .isUbiquitousItemKey, .isHiddenKey, .contentModificationDateKey, .creationDateKey, .addedToDirectoryDateKey], options: [])
+                var properties: [URLResourceKey] = [.isDirectoryKey, .isUbiquitousItemKey, .isHiddenKey, .contentModificationDateKey, .creationDateKey, .addedToDirectoryDateKey]
+                if !folderURL.path.hasPrefix("/VirtualFinderTagsFolder"),
+                   let folderValues = try? folderURL.resourceValues(forKeys: [.isDirectoryKey, .isUbiquitousItemKey]),
+                   folderValues.isDirectory == true {
+                    let folderIsUbiquitous = folderValues.isUbiquitousItem ?? FileManager.default.isUbiquitousItem(at: folderURL)
+                    if !folderIsUbiquitous {
+                        // 仅省略直接子项的云属性预取；后续子目录的云状态和可展开性仍单独判断。
+                        // Skip only prefetching; retain the cloud and expandability checks for subdirectories.
+                        properties.removeAll { $0 == .isUbiquitousItemKey }
+                    }
+                }
+                contents = try FileManager.default.contentsOfDirectory(at: folderURL, includingPropertiesForKeys: properties, options: [])
             }else{
 
                 let fileManager = FileManager.default
