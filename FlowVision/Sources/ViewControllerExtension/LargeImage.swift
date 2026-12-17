@@ -993,14 +993,14 @@ extension ViewController {
                     return
                 }
                 
-                var task: DispatchWorkItem? = nil
-                task = DispatchWorkItem { [weak self] in
-                    guard let self = self else { return }
+                weak var weakTask: DispatchWorkItem?
+                let task = DispatchWorkItem { [weak self] in
+                    guard let self = self, let task = weakTask else { return }
                     if pos != currLargeImagePos && !isThisFromFinder {return}
                     
                     largeImageLoadQueueLock.lock()
                     
-                    if task?.isCancelled ?? false {
+                    if task.isCancelled {
                         log("1 - Load large image replace task was cancelled.")
                         largeImageLoadQueueLock.unlock()
                         return
@@ -1031,7 +1031,7 @@ extension ViewController {
                         }
                     }
                     
-                    if task?.isCancelled ?? false {
+                    if task.isCancelled {
                         log("2 - Load large image replace task was cancelled.")
                         largeImageLoadQueueLock.unlock()
                         return
@@ -1062,6 +1062,7 @@ extension ViewController {
                 }
                 // 保存新的任务
                 // Save new task
+                weakTask = task
                 largeImageLoadTask = task
                 
                 // 是否阻塞执行新的任务
@@ -1069,10 +1070,10 @@ extension ViewController {
                 if publicVar.isLaunchFromFile_changeLargeImage {
                     // 直接执行任务（当前已在主线程），避免死锁
                     // Execute task directly (currently on main thread) to avoid deadlock
-                    task!.perform()
+                    task.perform()
                     publicVar.isLaunchFromFile_changeLargeImage = false
                 } else {
-                    DispatchQueue.global(qos: .userInitiated).async(execute: task!)
+                    DispatchQueue.global(qos: .userInitiated).async(execute: task)
                 }
                 
             } else if file.type == .video {
