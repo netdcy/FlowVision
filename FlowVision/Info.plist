@@ -37,7 +37,7 @@
 			<string>Default</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>public.gif</string>
+				<string>com.compuserve.gif</string>
 			</array>
 		</dict>
 		<dict>
