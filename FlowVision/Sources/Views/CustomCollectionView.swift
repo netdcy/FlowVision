@@ -8,6 +8,11 @@ import Cocoa
 
 class CustomCollectionView: NSCollectionView {
 
+    override func reloadData() {
+        (collectionViewLayout as? CachedCollectionViewLayout)?.resetLayoutCache()
+        super.reloadData()
+    }
+
     private var mouseDownLocation: NSPoint? = nil
     
     private lazy var folderInfoLabel: NSTextField = {

@@ -53,6 +53,13 @@ extension ViewController {
         let count = dirModel.files.count
         let fileCount = dirModel.fileCount
         let layoutCalcPos = dirModel.layoutCalcPos
+        // 缩放或刷新可能重算已缓存项目（包括稍后才算完的末行），此时不能继续复用旧 frame。
+        // Query the layout cache directly; querying collectionView counts while holding fileDB would reenter its lock.
+        if targetFolder == fileDB.curFolder,
+           let layout = collectionView.collectionViewLayout as? CachedCollectionViewLayout,
+           layout.layoutAttributesForItem(at: IndexPath(item: layoutCalcPos, section: 0)) != nil {
+            layout.resetLayoutCache()
+        }
         // let startKey = fileDB.db[targetFolder]!.files.elementSafe(atOffset: layoutCalcPos).0
         if layoutCalcPos>0 {
             if let thumbSize=dirModel.files.elementSafe(atOffset: layoutCalcPos-1)?.1.thumbSize {

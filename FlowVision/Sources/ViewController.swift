@@ -1421,7 +1421,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                 //                                fileDB.db[SortKeyDir(dir)]!.layoutCalcPos=nowLayoutCalcPos
                                 //                                fileDB.unlock()
                                 //                            }
-                                if(nowLayoutCalcPos > lastLayoutCalcPosUsed && (publicVar.timer.intervalSafe(name: "insertItems", second: min(0.02+Double(i)*0.0001,4.0)) || nowLayoutCalcPos == count)){
+                                if(nowLayoutCalcPos > lastLayoutCalcPosUsed && (publicVar.timer.intervalSafe(name: "insertItems", second: 0.016) || nowLayoutCalcPos == count)){
                                     var indexPaths = [IndexPath]()
                                     for x in lastLayoutCalcPosUsed...nowLayoutCalcPos-1{
                                         indexPaths.append(IndexPath(item: x, section: 0))
@@ -1435,6 +1435,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                         if curItemCount + indexPaths.count >= nowLayoutCalcPos {
                                             if !keepScrollPos {
                                                 let newIndexPaths = indexPaths.dropFirst(curItemCount + indexPaths.count - nowLayoutCalcPos)
+                                                (collectionView.collectionViewLayout as? CachedCollectionViewLayout)?.willAppendItems(until: nowLayoutCalcPos)
                                                 collectionView.insertItems(at: Set(newIndexPaths))
                                                 setProgress(Double(curItemCount+newIndexPaths.count)/Double(count))
                                                 selectItemsNewChanged(isFinal: false, checkRange: indexPaths)
@@ -1462,10 +1463,9 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                             break
                                         }
                                         fileDB.lock()
-                                        let curKey = dirModel.files.elementSafe(atOffset: x)?.0
-                                        let file = dirModel.files.elementSafe(atOffset: x)?.1
+                                        let entry = dirModel.files.elementSafe(atOffset: x)
                                         fileDB.unlock()
-                                        guard let curKey=curKey,let file=file else{continue}
+                                        guard let (curKey, file) = entry else { continue }
                                         loadImageTaskPool.lock.lock()
                                         loadImageTaskPool.push(dir,(dir,dirModel,curKey,file,dirModel.ver,OtherTaskInfo()))
                                         loadImageTaskPoolSemaphore.signal()

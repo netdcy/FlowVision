@@ -37,9 +37,85 @@ class LeftAlignedCollectionViewFlowLayout: NSCollectionViewFlowLayout {
     }
 }
 
-class CustomFlowLayout: NSCollectionViewLayout {
+// 尾部追加时保留缓存；reload、布局参数变化、数量减少仍完整重算。
+// AppKit may defer insertion invalidation until the next prepare().
+class CachedCollectionViewLayout: NSCollectionViewLayout {
+    private var rebuildCache = true
+    private var pendingAppendEnd: Int?
+    private var cachedParameters: [CGFloat] = []
+
+    func willAppendItems(until count: Int) {
+        pendingAppendEnd = count
+    }
+
+    func resetLayoutCache() {
+        pendingAppendEnd = nil
+        rebuildCache = true
+    }
+
+    override func invalidateLayout() {
+        if pendingAppendEnd == nil { rebuildCache = true }
+        super.invalidateLayout()
+    }
+
+    override func invalidateLayout(with context: NSCollectionViewLayoutInvalidationContext) {
+        if pendingAppendEnd == nil { rebuildCache = true }
+        super.invalidateLayout(with: context)
+    }
+
+    func shouldRebuildCache(itemCount: Int, cachedCount: Int, parameters: [CGFloat]) -> Bool {
+        if let end = pendingAppendEnd, itemCount >= end { pendingAppendEnd = nil }
+        let rebuild = rebuildCache || parameters != cachedParameters || itemCount < cachedCount
+        cachedParameters = parameters
+        rebuildCache = false
+        return rebuild
+    }
+}
+
+// 用前缀最大底边、后缀最小顶边二分缩小候选范围，再做原来的相交判断。
+// This also handles unequal item heights and overlapping items without missing tall images.
+private struct LayoutVisibleIndex {
+    private var attributes: [NSCollectionViewLayoutAttributes] = []
+    private var maxY: [CGFloat] = []
+    private var minY: [CGFloat] = []
+
+    mutating func append(_ attribute: NSCollectionViewLayoutAttributes) {
+        attributes.append(attribute)
+        maxY.append(max(maxY.last ?? -.infinity, attribute.frame.maxY))
+        minY.append(attribute.frame.minY)
+        var i = minY.count - 2
+        // 通常只更新当前行；瀑布流每列的 Y 递增时无需回溯。
+        while i >= 0 && minY[i] > attribute.frame.minY {
+            minY[i] = attribute.frame.minY
+            i -= 1
+        }
+    }
+
+    func attributes(in rect: NSRect) -> [NSCollectionViewLayoutAttributes] {
+        guard !rect.isEmpty else { return [] }
+        var low = 0
+        var high = attributes.count
+        while low < high {
+            let mid = (low + high) / 2
+            if maxY[mid] < rect.minY { low = mid + 1 } else { high = mid }
+        }
+        let start = low
+        high = attributes.count
+        while low < high {
+            let mid = (low + high) / 2
+            if minY[mid] <= rect.maxY { low = mid + 1 } else { high = mid }
+        }
+        return attributes[start..<low].filter { $0.frame.intersects(rect) }
+    }
+}
+
+class CustomFlowLayout: CachedCollectionViewLayout {
     private var cache: [NSCollectionViewLayoutAttributes] = []
     private var contentHeight: CGFloat = 0
+    private var xOffset: CGFloat = 0
+    private var yOffset: CGFloat = 0
+    private var rowHeight: CGFloat = 0
+    private var visibleIndex = LayoutVisibleIndex()
     private var contentWidth: CGFloat {
         guard let collectionView = collectionView else { return 0 }
         return getViewController(collectionView)?.mainScrollView.bounds.width ?? collectionView.bounds.width
@@ -50,28 +126,35 @@ class CustomFlowLayout: NSCollectionViewLayout {
     var lineSpacing: CGFloat = 0
 
     override func prepare() {
+        super.prepare()
         guard let collectionView = collectionView else { return }
         guard let viewController = getViewController(collectionView) else { return }
         guard let delegate = collectionView.delegate as? NSCollectionViewDelegateFlowLayout else { return }
 
-        cache.removeAll()
-        contentHeight = 0
-
+        let layoutWidth = viewController.mainScrollView.bounds.width
         let cellPadding = viewController.publicVar.profile.ThumbnailCellPadding
         let borderThickness = viewController.publicVar.profile.ThumbnailBorderThickness
         let lineSpaceAdjust = viewController.publicVar.profile.ThumbnailLineSpaceAdjust
-        var xOffset: CGFloat = cellPadding
-        var yOffset: CGFloat = cellPadding
-        var rowHeight: CGFloat = 0
+        let itemCount = collectionView.numberOfItems(inSection: 0)
+        if shouldRebuildCache(itemCount: itemCount, cachedCount: cache.count,
+                              parameters: [layoutWidth, cellPadding, borderThickness, lineSpaceAdjust, itemSpacing, lineSpacing, collectionView.userInterfaceLayoutDirection == .rightToLeft ? 1 : 0]) {
+            cache.removeAll(keepingCapacity: true)
+            contentHeight = 0
+            xOffset = cellPadding
+            yOffset = cellPadding
+            rowHeight = 0
+            visibleIndex = LayoutVisibleIndex()
+        }
+        let startItem = cache.count
 
-        for item in 0 ..< collectionView.numberOfItems(inSection: 0) {
+        for item in startItem ..< itemCount {
             let indexPath = IndexPath(item: item, section: 0)
             let itemSize = delegate.collectionView!(collectionView, layout: self, sizeForItemAt: indexPath)
             
             let width = itemSize.width + 2 * cellPadding
             let height = itemSize.height + 2 * cellPadding
 
-            if xOffset + width > contentWidth {
+            if xOffset + width > layoutWidth {
                 xOffset = cellPadding
                 yOffset += rowHeight + lineSpacing + lineSpaceAdjust
                 rowHeight = 0
@@ -82,6 +165,7 @@ class CustomFlowLayout: NSCollectionViewLayout {
             let attributes = NSCollectionViewLayoutAttributes(forItemWith: indexPath)
             attributes.frame = insetFrame
             cache.append(attributes)
+            visibleIndex.append(attributes)
 
             contentHeight = max(contentHeight, frame.maxY + cellPadding)
             rowHeight = max(rowHeight, height)
@@ -92,8 +176,8 @@ class CustomFlowLayout: NSCollectionViewLayout {
         // RTL: mirror flip x coordinates for all items
         if collectionView.userInterfaceLayoutDirection == .rightToLeft {
             let scrollbarWidth = viewController.publicVar.profile.ThumbnailScrollbarWidth
-            let mirrorWidth = contentWidth - scrollbarWidth
-            for attributes in cache {
+            let mirrorWidth = layoutWidth - scrollbarWidth
+            for attributes in cache[startItem...] {
                 attributes.frame.origin.x = mirrorWidth - attributes.frame.origin.x - attributes.frame.width
             }
         }
@@ -107,15 +191,7 @@ class CustomFlowLayout: NSCollectionViewLayout {
     }
 
     override func layoutAttributesForElements(in rect: NSRect) -> [NSCollectionViewLayoutAttributes] {
-        var visibleLayoutAttributes: [NSCollectionViewLayoutAttributes] = []
-
-        for attributes in cache {
-            if attributes.frame.intersects(rect) {
-                visibleLayoutAttributes.append(attributes)
-            }
-        }
-
-        return visibleLayoutAttributes
+        return visibleIndex.attributes(in: rect)
     }
 
     override func layoutAttributesForItem(at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
@@ -124,9 +200,13 @@ class CustomFlowLayout: NSCollectionViewLayout {
     }
 }
 
-class CustomGridLayout: NSCollectionViewLayout {
+class CustomGridLayout: CachedCollectionViewLayout {
     private var cache: [NSCollectionViewLayoutAttributes] = []
     private var contentHeight: CGFloat = 0
+    private var xOffset: CGFloat = 0
+    private var yOffset: CGFloat = 0
+    private var rowHeight: CGFloat = 0
+    private var visibleIndex = LayoutVisibleIndex()
     private var contentWidth: CGFloat {
         guard let collectionView = collectionView else { return 0 }
         return getViewController(collectionView)?.mainScrollView.bounds.width ?? collectionView.bounds.width
@@ -137,34 +217,41 @@ class CustomGridLayout: NSCollectionViewLayout {
     var lineSpacing: CGFloat = 0
 
     override func prepare() {
+        super.prepare()
         guard let collectionView = collectionView else { return }
         guard let viewController = getViewController(collectionView) else { return }
         guard let delegate = collectionView.delegate as? NSCollectionViewDelegateFlowLayout else { return }
 
-        cache.removeAll()
-        contentHeight = 0
-
+        let layoutWidth = viewController.mainScrollView.bounds.width
         let filenamePadding = viewController.publicVar.profile.ThumbnailFilenamePadding
         let cellPadding = viewController.publicVar.profile.ThumbnailCellPadding
         let borderThickness = viewController.publicVar.profile.ThumbnailBorderThickness
         let numberOfColumns = Double(viewController.publicVar.waterfallLayout.numberOfColumns)
         let scrollbarWidth = viewController.publicVar.profile.ThumbnailScrollbarWidth
-        var totalWidth = contentWidth - scrollbarWidth - 2 * cellPadding
+        let totalWidth = layoutWidth - scrollbarWidth - 2 * cellPadding
         
-        var xOffset: CGFloat = cellPadding
-        var yOffset: CGFloat = cellPadding
-        var rowHeight: CGFloat = 0
+        let itemCount = collectionView.numberOfItems(inSection: 0)
+        if shouldRebuildCache(itemCount: itemCount, cachedCount: cache.count,
+                              parameters: [layoutWidth, cellPadding, borderThickness, filenamePadding, CGFloat(numberOfColumns), scrollbarWidth, itemSpacing, lineSpacing, collectionView.userInterfaceLayoutDirection == .rightToLeft ? 1 : 0]) {
+            cache.removeAll(keepingCapacity: true)
+            contentHeight = 0
+            xOffset = cellPadding
+            yOffset = cellPadding
+            rowHeight = 0
+            visibleIndex = LayoutVisibleIndex()
+        }
+        let startItem = cache.count
 
-        for item in 0 ..< collectionView.numberOfItems(inSection: 0) {
+        // 使用固定尺寸计算位置
+        // Use fixed size to calculate position
+        let positionWidth: CGFloat = floor(totalWidth/CGFloat(numberOfColumns+1))
+        let positionHeight: CGFloat = positionWidth + filenamePadding
+
+        for item in startItem ..< itemCount {
             let indexPath = IndexPath(item: item, section: 0)
             let itemSize = delegate.collectionView!(collectionView, layout: self, sizeForItemAt: indexPath)
             
-            // 使用固定尺寸计算位置
-            // Use fixed size to calculate position
-            let positionWidth: CGFloat = floor(totalWidth/CGFloat(numberOfColumns+1))
-            let positionHeight: CGFloat = positionWidth + filenamePadding
-
-            if xOffset + positionWidth > contentWidth {
+            if xOffset + positionWidth > layoutWidth {
                 xOffset = cellPadding
                 yOffset += rowHeight + lineSpacing
                 rowHeight = 0
@@ -184,6 +271,7 @@ class CustomGridLayout: NSCollectionViewLayout {
             let attributes = NSCollectionViewLayoutAttributes(forItemWith: indexPath)
             attributes.frame = insetFrame
             cache.append(attributes)
+            visibleIndex.append(attributes)
 
             contentHeight = max(contentHeight, yOffset + positionHeight + cellPadding)
             // 使用固定高度计算行高
@@ -197,8 +285,8 @@ class CustomGridLayout: NSCollectionViewLayout {
         // RTL: 镜像翻转所有item的x坐标
         // RTL: mirror flip x coordinates for all items
         if collectionView.userInterfaceLayoutDirection == .rightToLeft {
-            let mirrorWidth = contentWidth - scrollbarWidth
-            for attributes in cache {
+            let mirrorWidth = layoutWidth - scrollbarWidth
+            for attributes in cache[startItem...] {
                 attributes.frame.origin.x = mirrorWidth - attributes.frame.origin.x - attributes.frame.width
             }
         }
@@ -212,15 +300,7 @@ class CustomGridLayout: NSCollectionViewLayout {
     }
 
     override func layoutAttributesForElements(in rect: NSRect) -> [NSCollectionViewLayoutAttributes] {
-        var visibleLayoutAttributes: [NSCollectionViewLayoutAttributes] = []
-
-        for attributes in cache {
-            if attributes.frame.intersects(rect) {
-                visibleLayoutAttributes.append(attributes)
-            }
-        }
-
-        return visibleLayoutAttributes
+        return visibleIndex.attributes(in: rect)
     }
 
     override func layoutAttributesForItem(at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
@@ -229,9 +309,11 @@ class CustomGridLayout: NSCollectionViewLayout {
     }
 }
 
-class WaterfallLayout: NSCollectionViewLayout {
+class WaterfallLayout: CachedCollectionViewLayout {
     private var cache: [NSCollectionViewLayoutAttributes] = []
     private var contentHeight: CGFloat = 0
+    private var columnOffsets: [CGFloat] = []
+    private var visibleColumns: [LayoutVisibleIndex] = []
     private var contentWidth: CGFloat {
         guard let collectionView = collectionView else { return 0 }
         return getViewController(collectionView)?.mainScrollView.bounds.width ?? collectionView.bounds.width
@@ -241,6 +323,7 @@ class WaterfallLayout: NSCollectionViewLayout {
     // var cellPadding: CGFloat = 5
 
     override func prepare() {
+        super.prepare()
         guard let collectionView = collectionView else { return }
         guard let viewController = getViewController(collectionView) else { return }
         guard let delegate = collectionView.delegate as? NSCollectionViewDelegateFlowLayout else { return }
@@ -255,12 +338,17 @@ class WaterfallLayout: NSCollectionViewLayout {
         for column in 0 ..< numberOfColumns {
             xOffset.append(cellPadding + CGFloat(column) * columnWidth)
         }
-        var yOffset: [CGFloat] = .init(repeating: cellPadding, count: numberOfColumns)
+        let itemCount = collectionView.numberOfItems(inSection: 0)
+        if shouldRebuildCache(itemCount: itemCount, cachedCount: cache.count,
+                              parameters: [totalWidth, cellPadding, borderThickness, lineSpaceAdjust, scrollbarWidth, CGFloat(numberOfColumns), collectionView.userInterfaceLayoutDirection == .rightToLeft ? 1 : 0]) {
+            cache.removeAll(keepingCapacity: true)
+            contentHeight = 0
+            columnOffsets = .init(repeating: cellPadding, count: numberOfColumns)
+            visibleColumns = .init(repeating: LayoutVisibleIndex(), count: numberOfColumns)
+        }
+        let startItem = cache.count
         
-        cache.removeAll()
-        contentHeight = 0
-        
-        for item in 0 ..< collectionView.numberOfItems(inSection: 0) {
+        for item in startItem ..< itemCount {
             let indexPath = IndexPath(item: item, section: 0)
             let itemSize = delegate.collectionView!(collectionView, layout: self, sizeForItemAt: indexPath)
             let width = columnWidth - (cellPadding * 2)
@@ -268,24 +356,25 @@ class WaterfallLayout: NSCollectionViewLayout {
             
             // 找到所有列中高度最小的列
             // Find the column with minimum height among all columns
-            let minYOffset = yOffset.min() ?? 0
-            let column = yOffset.firstIndex(of: minYOffset) ?? 0
+            let minYOffset = columnOffsets.min() ?? 0
+            let column = columnOffsets.firstIndex(of: minYOffset) ?? 0
             
-            let frame = CGRect(x: xOffset[column], y: yOffset[column], width: columnWidth, height: height)
+            let frame = CGRect(x: xOffset[column], y: columnOffsets[column], width: columnWidth, height: height)
             let insetFrame = frame.insetBy(dx: cellPadding, dy: cellPadding)
             let attributes = NSCollectionViewLayoutAttributes(forItemWith: indexPath)
             attributes.frame = insetFrame
             cache.append(attributes)
+            visibleColumns[column].append(attributes)
 
             contentHeight = max(contentHeight, frame.maxY + cellPadding)
-            yOffset[column] = yOffset[column] + height + lineSpaceAdjust
+            columnOffsets[column] = columnOffsets[column] + height + lineSpaceAdjust
         }
 
         // RTL: 镜像翻转所有item的x坐标
         // RTL: mirror flip x coordinates for all items
         if collectionView.userInterfaceLayoutDirection == .rightToLeft {
-            let mirrorWidth = contentWidth - scrollbarWidth
-            for attributes in cache {
+            let mirrorWidth = totalWidth - scrollbarWidth
+            for attributes in cache[startItem...] {
                 attributes.frame.origin.x = mirrorWidth - attributes.frame.origin.x - attributes.frame.width
             }
         }
@@ -299,15 +388,7 @@ class WaterfallLayout: NSCollectionViewLayout {
     }
 
     override func layoutAttributesForElements(in rect: NSRect) -> [NSCollectionViewLayoutAttributes] {
-        var visibleLayoutAttributes: [NSCollectionViewLayoutAttributes] = []
-        
-        for attributes in cache {
-            if attributes.frame.intersects(rect) {
-                visibleLayoutAttributes.append(attributes)
-            }
-        }
-        
-        return visibleLayoutAttributes
+        return visibleColumns.flatMap { $0.attributes(in: rect) }
     }
 
     override func layoutAttributesForItem(at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
