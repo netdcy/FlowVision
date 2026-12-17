@@ -1203,8 +1203,9 @@ extension ViewController {
         }
 
         func removeItem(at url: URL) throws {
+            let deletedPath = url.resolvingActualFilePath().path
             try FileManager.default.removeItem(at: url)
-            deletedPaths.insert(url.path)
+            deletedPaths.insert(deletedPath)
         }
 
         func updateIndex() {
@@ -1238,11 +1239,12 @@ extension ViewController {
             return false
         }
         
+        let actualDestURL = destURL.resolvingActualFilePath()
         var allSuccess = true
         for itemURL in contents {
             if state.cancelled { return false }
             
-            var destItemURL = destURL.appendingPathComponent(itemURL.lastPathComponent)
+            var destItemURL = actualDestURL.appendingPathComponent(itemURL.lastPathComponent)
             
             var srcIsDir: ObjCBool = false
             fm.fileExists(atPath: itemURL.path, isDirectory: &srcIsDir)
@@ -1377,11 +1379,12 @@ extension ViewController {
             return false
         }
         
+        let actualDestURL = destURL.resolvingActualFilePath()
         var allSuccess = true
         for itemURL in contents {
             if state.cancelled { return false }
             
-            var destItemURL = destURL.appendingPathComponent(itemURL.lastPathComponent)
+            var destItemURL = actualDestURL.appendingPathComponent(itemURL.lastPathComponent)
             
             var srcIsDir: ObjCBool = false
             fm.fileExists(atPath: itemURL.path, isDirectory: &srcIsDir)
