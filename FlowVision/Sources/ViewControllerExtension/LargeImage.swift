@@ -624,15 +624,15 @@ extension ViewController {
         // 排序后预载入
         // Preload after sorting
         fileDB.lock()
-        fileQueue.sort { $0.1 > $1.1 }
-        for (file,priority) in fileQueue {
-            preloadLargeImageForFile(file: file, priority: priority)
+        fileQueue.sort { $0.1 < $1.1 }
+        for (file, _) in fileQueue {
+            preloadLargeImageForFile(file: file)
         }
         fileDB.unlock()
 
     }
     
-    func preloadLargeImageForFile(file: FileModel, priority: Double){
+    func preloadLargeImageForFile(file: FileModel){
         if file.type != .image {return}
 
         let url=URL(string:file.path)!
@@ -642,6 +642,7 @@ extension ViewController {
         
         var largeSize: NSSize
         var originalSize: NSSize? = file.originalSize
+        let rotate = publicVar.isRotationLocked ? publicVar.rotationLock : file.rotate
         
         // 当文件被修改，列表重新读取但大小还没来得及获取时可能为空，此时需要获取一下
         // When file is modified, list is re-read but size may not be obtained yet, need to get it
@@ -661,13 +662,19 @@ extension ViewController {
             }
         }
         
-        if let originalSize=originalSize{
+        if var originalSize=originalSize{
             
             // 判断HDR
             // Determine HDR
             var isHDR = (file.imageInfo?.isHDR ?? false) && publicVar.isEnableHDR
             if globalVar.HandledRawExtensions.contains(url.pathExtension.lowercased()) && publicVar.isRawUseEmbeddedThumb {
                 isHDR = false
+            }
+            
+            // 判断旋转
+            // Determine rotation
+            if rotate%2 == 1 {
+                originalSize=NSSize(width: originalSize.height, height: originalSize.width)
             }
             
             // 计算宽高
@@ -684,6 +691,13 @@ extension ViewController {
                 largeSize=NSSize(width: originalSize.width/scale, height: originalSize.height/scale)
             }
             
+            // 缩放锁定
+            // Zoom lock
+            if publicVar.isZoomLocked,
+               let ratio = publicVar.zoomLock {
+                largeSize=NSSize(width: originalSize.width/scale*ratio, height: originalSize.height/scale*ratio)
+            }
+            
             // 整数缩放
             // Integer scaling
             largeSize = NSSize(width: round(largeSize.width), height: round(largeSize.height))
@@ -693,6 +707,12 @@ extension ViewController {
             var doNotGenResized=false
             if largeSize.width*scale>=originalSize.width && largeSize.height*scale>=originalSize.height {
                 doNotGenResized=true
+            }
+            
+            // 但如果是旋转，还是缩放占用更小
+            // But if rotated, scaling still takes up less space
+            if rotate != 0 {
+                doNotGenResized=false
             }
             
             // 如果RAW使用Exif内嵌缩略图，则不使用原图（进行缩放）
@@ -709,7 +729,7 @@ extension ViewController {
 
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 guard let self = self else { return }
-                _ = LargeImageProcessor.getImageCache(url: url, size: largeSize, rotate: 0, ver: file.ver, useOriginalImage: doNotGenResized, isHDR: isHDR, isRawUseEmbeddedThumb: publicVar.isRawUseEmbeddedThumb, needWaitWhenSame: false)
+                _ = LargeImageProcessor.getImageCache(url: url, size: largeSize, rotate: rotate, ver: file.ver, useOriginalImage: doNotGenResized, isHDR: isHDR, isRawUseEmbeddedThumb: publicVar.isRawUseEmbeddedThumb, needWaitWhenSame: false)
             }
             
         }

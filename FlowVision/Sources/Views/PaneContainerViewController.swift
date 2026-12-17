@@ -250,6 +250,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
     // Tear down every pane when the window closes
     func prepareForDeinit() {
         for pane in panes {
+            pane.largeImageView.stopVideo()
             pane.largeImageView.prepareForDeinit()
             pane.prepareForDeinit()
         }
