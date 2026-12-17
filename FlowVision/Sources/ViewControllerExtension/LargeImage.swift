@@ -636,7 +636,7 @@ extension ViewController {
         if file.type != .image {return}
 
         let url=URL(string:file.path)!
-        let scale = NSScreen.main?.backingScaleFactor ?? 1
+        let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
         let maxBounds=largeImageView.bounds
         // print(maxBounds)
         
@@ -802,7 +802,7 @@ extension ViewController {
             file.originalSize=file.imageInfo?.size
         }
         
-        let scale = NSScreen.main?.backingScaleFactor ?? 1
+        let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
         
         var maxBounds=largeImageView.imageView.bounds
         if resetSize{maxBounds=largeImageView.bounds}

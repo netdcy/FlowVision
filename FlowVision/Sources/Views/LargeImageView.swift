@@ -1529,9 +1529,9 @@ class LargeImageView: NSView {
     func getCurrentImageOriginalSizeInScreenScale() -> NSSize? {
         var result: NSSize?
         if let originalSize=file.originalSize{
-            // 判断是否Retina，NSScreen.main是当前具有键盘焦点的屏幕，通常是用户正在与之交互的屏幕
-            // Determine if Retina, NSScreen.main is the screen with keyboard focus, usually the screen user is interacting with
-            let scale = NSScreen.main?.backingScaleFactor ?? 1
+            // 优先使用当前窗口的倍率，避免其他屏幕上的窗口获得焦点时算错原图尺寸。
+            // Use this window's scale even when a window on another display has keyboard focus.
+            let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
             result=NSSize(width: originalSize.width/scale, height: originalSize.height/scale)
             if file.rotate%2 == 1 {
                 result=NSSize(width: originalSize.height/scale, height: originalSize.width/scale)

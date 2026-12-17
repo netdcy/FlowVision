@@ -53,10 +53,9 @@ extension ViewController {
     }
     
     func adjustWindowImageActual(refSize:NSSize? = nil, firstShowThumb: Bool = false, animate: Bool = true){
-        // let zoomSize=largeImageView.customZoomSize()
-        let scale = NSScreen.main?.backingScaleFactor ?? 1
-        var tmpSize=largeImageView.file.originalSize ?? NSSize(width: 800, height: 600)
-        if refSize != nil {tmpSize=refSize!}
+        let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        var tmpSize = refSize ?? largeImageView.file.originalSize ?? NSSize(width: 800, height: 600)
+        if largeImageView.file.rotate % 2 == 1 { swap(&tmpSize.width, &tmpSize.height) }
         tmpSize = NSSize(width: tmpSize.width/scale, height: tmpSize.height/scale)
         var zoomLockStore = publicVar.isZoomLocked
         publicVar.isZoomLocked = false
@@ -66,7 +65,7 @@ extension ViewController {
     }
     
     func adjustWindowImageCurrent(){
-        var zoomSize=largeImageView.imageView.frame.size
+        var zoomSize = largeImageView.imageView.getIntFrame().size
         if largeImageView.file.type == .video,
            let originalSize = largeImageView.file.originalSize {
             let rect = AVMakeRect(aspectRatio: originalSize, insideRect: largeImageView.frame)
@@ -81,20 +80,20 @@ extension ViewController {
 
     func adjustWindowPortable(refSize:NSSize? = nil, firstShowThumb: Bool, animate: Bool, justAdjustWindowFrame: Bool = false, isToCenter: Bool = false) {
         if publicVar.isInLargeView {
-            var scale = NSScreen.main?.backingScaleFactor ?? 1.0
+            var scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1.0
             if publicVar.isZoomLocked,
                let zoomLock = publicVar.zoomLock {
                 scale = scale / zoomLock
             }
-            var tmpSize = largeImageView.file.originalSize
-            if refSize != nil {tmpSize=refSize}
-            if tmpSize == nil {tmpSize=NSSize(width: 400, height: 400)}
-            tmpSize = NSSize(width: tmpSize!.width/scale, height: tmpSize!.height/scale)
+            var tmpSize = refSize ?? largeImageView.file.originalSize ?? NSSize(width: 400, height: 400)
+            let rotate = publicVar.isRotationLocked ? publicVar.rotationLock : largeImageView.file.rotate
+            if rotate % 2 == 1 { swap(&tmpSize.width, &tmpSize.height) }
+            tmpSize = NSSize(width: tmpSize.width/scale, height: tmpSize.height/scale)
             
             if publicVar.isLargeImageFitWindow && !publicVar.isZoomLocked {
                 adjustWindowToImageRatio(refSize: tmpSize, firstShowThumb: firstShowThumb, animate: animate, justAdjustWindowFrame: justAdjustWindowFrame, isToCenter: isToCenter)
             }else{
-                adjustWindowTo(tmpSize!, firstShowThumb: firstShowThumb, animate: false, justAdjustWindowFrame: justAdjustWindowFrame, isToCenter: isToCenter)
+                adjustWindowTo(tmpSize, firstShowThumb: firstShowThumb, animate: false, justAdjustWindowFrame: justAdjustWindowFrame, isToCenter: isToCenter)
             }
         }else{
             adjustWindowToRatio(animate: animate, isToCenter: isToCenter)
@@ -125,8 +124,8 @@ extension ViewController {
             
             // 计算新的窗口位置，使其居中
             // Calculate new window position to center it
-            let newX = visibleFrame.origin.x + round((visibleFrame.width - newWindowSize.width) / 2)
-            let newY = visibleFrame.origin.y + round((visibleFrame.height - newWindowSize.height) / 2)
+            let newX = round(visibleFrame.origin.x + (visibleFrame.width - newWindowSize.width) / 2)
+            let newY = round(visibleFrame.origin.y + (visibleFrame.height - newWindowSize.height) / 2)
             let newOrigin = NSPoint(x: newX, y: newY)
             
             // 设置窗口的新框架并居中显示
@@ -198,15 +197,15 @@ extension ViewController {
                 if isToCenter {
                     // 计算新的窗口位置，使其居中
                     // Calculate new window position to center it
-                    let newX = visibleFrame.origin.x + round((visibleFrame.width - newWindowSize.width) / 2)
-                    let newY = visibleFrame.origin.y + round((visibleFrame.height - newWindowSize.height) / 2)
+                    let newX = round(visibleFrame.origin.x + (visibleFrame.width - newWindowSize.width) / 2)
+                    let newY = round(visibleFrame.origin.y + (visibleFrame.height - newWindowSize.height) / 2)
                     newOrigin = NSPoint(x: newX, y: newY)
                 } else {
                     // 保持窗口的中心位置不变
                     // Keep window center position unchanged
                     let oldCenter = NSPoint(x: windowFrame.midX, y: windowFrame.midY)
-                    let newX = oldCenter.x - round(newWindowSize.width / 2)
-                    let newY = oldCenter.y - round(newWindowSize.height / 2)
+                    let newX = round(oldCenter.x - newWindowSize.width / 2)
+                    let newY = round(oldCenter.y - newWindowSize.height / 2)
                     newOrigin = NSPoint(x: newX, y: newY)
                 }
                 
@@ -315,15 +314,15 @@ extension ViewController {
             if isToCenter {
                 // 计算新的窗口位置，使其居中
                 // Calculate new window position to center it
-                let newX = visibleFrame.origin.x + round((visibleFrame.width - newWindowSize.width) / 2)
-                let newY = visibleFrame.origin.y + round((visibleFrame.height - newWindowSize.height) / 2)
+                let newX = round(visibleFrame.origin.x + (visibleFrame.width - newWindowSize.width) / 2)
+                let newY = round(visibleFrame.origin.y + (visibleFrame.height - newWindowSize.height) / 2)
                 newOrigin = NSPoint(x: newX, y: newY)
             } else {
                 // 保持窗口的中心位置不变
                 // Keep window center position unchanged
                 let oldCenter = NSPoint(x: windowFrame.midX, y: windowFrame.midY)
-                let newX = oldCenter.x - round(newWindowSize.width / 2)
-                let newY = oldCenter.y - round(newWindowSize.height / 2)
+                let newX = round(oldCenter.x - newWindowSize.width / 2)
+                let newY = round(oldCenter.y - newWindowSize.height / 2)
                 newOrigin = NSPoint(x: newX, y: newY)
             }
             
@@ -401,15 +400,15 @@ extension ViewController {
             if isToCenter {
                 // 计算新的窗口位置，使其居中
                 // Calculate new window position to center it
-                let newX = visibleFrame.origin.x + round((visibleFrame.width - newWindowSize.width) / 2)
-                let newY = visibleFrame.origin.y + round((visibleFrame.height - newWindowSize.height) / 2)
+                let newX = round(visibleFrame.origin.x + (visibleFrame.width - newWindowSize.width) / 2)
+                let newY = round(visibleFrame.origin.y + (visibleFrame.height - newWindowSize.height) / 2)
                 newOrigin = NSPoint(x: newX, y: newY)
             } else {
                 // 保持窗口的中心位置不变
                 // Keep window center position unchanged
                 let oldCenter = NSPoint(x: windowFrame.midX, y: windowFrame.midY)
-                let newX = oldCenter.x - round(newWindowSize.width / 2)
-                let newY = oldCenter.y - round(newWindowSize.height / 2)
+                let newX = round(oldCenter.x - newWindowSize.width / 2)
+                let newY = round(oldCenter.y - newWindowSize.height / 2)
                 newOrigin = NSPoint(x: newX, y: newY)
             }
             
