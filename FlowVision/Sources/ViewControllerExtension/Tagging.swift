@@ -10,7 +10,7 @@ import Cocoa
 extension ViewController {
     func handleToggleFinderTag(_ tagName: String) {
         var urls: [URL] = []
-        if publicVar.isCollectionViewFirstResponder {
+        if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
             urls = publicVar.selectedUrls()
         } else if publicVar.isOutlineViewFirstResponder {
             
@@ -194,7 +194,7 @@ extension ViewController {
     }
 
     func handleRating(rating: Int) {
-        guard publicVar.isCollectionViewFirstResponder else { return }
+        guard publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder else { return }
         let urls: [URL] = publicVar.selectedUrls()
         var successUrls: [URL] = []
         publicVar.isInFileOperation = true

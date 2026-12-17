@@ -93,17 +93,41 @@ extension ViewController {
         return container.activePane === self
     }
 
+    // 当前窗口第一响应者是否已落在本窗格的合法浏览控件上
+    // Whether the window's first responder is already a valid browser control in this pane
+    func hasValidBrowserFocus() -> Bool {
+        guard let window = view.window else { return false }
+        if publicVar.isInSearchState {
+            if let editor = searchField?.currentEditor(), window.firstResponder === editor { return true }
+            return window.firstResponder === searchField
+        }
+        if window.firstResponder === collectionView { return true }
+        return !publicVar.isInLargeView && !publicVar.profile.isDirTreeHidden && window.firstResponder === outlineView
+    }
+
+    // 仅当本窗格是活动窗格时，把缺失或失效的焦点恢复到默认宿主控件
+    // Restore missing or invalid focus to this pane's default host when active
+    func restoreBrowserFocus() {
+        guard isActivePane, let window = view.window, !hasValidBrowserFocus() else { return }
+        window.makeFirstResponder(publicVar.isInSearchState ? (searchField ?? collectionView) : collectionView)
+    }
+
     // 沿用已有焦点标记，按窗格顺序循环目录树和collectionView。
     // Use the existing focus flags to cycle through each pane's tree and collection.
     func moveBrowserFocus(backward: Bool) -> Bool {
-        guard publicVar.isKeyEventEnabled, let window = view.window else { return false }
+        guard !publicVar.isInSearchState, let window = view.window,
+              NSApp.modalWindow == nil, window.attachedSheet == nil else { return false }
         let currentView: NSView?
         if publicVar.isOutlineViewFirstResponder {
             currentView = outlineView
         } else if publicVar.isCollectionViewFirstResponder {
             currentView = collectionView
         } else {
-            return false
+            // 焦点意外丢失到窗口本身或非文本控件时，按Tab主动拉回活动窗格
+            // Recover focus into the active pane if it drifted to the window or a non-text control
+            if window.firstResponder is NSText { return false }
+            restoreBrowserFocus()
+            return true
         }
         var targets: [(pane: ViewController, view: NSView)] = []
         for pane in paneContainer?.panes ?? [self] {
@@ -115,7 +139,7 @@ extension ViewController {
         for distance in 1...targets.count {
             let target = targets[(current + step * distance + targets.count) % targets.count]
             let visibleArea = target.view.enclosingScrollView ?? target.view
-            guard target.pane.publicVar.isKeyEventEnabled, target.view.window === window,
+            guard !target.pane.publicVar.isInSearchState, target.view.window === window,
                   !target.view.isHiddenOrHasHiddenAncestor, !visibleArea.visibleRect.isEmpty else { continue }
             if target.view === target.pane.outlineView &&
                 (target.pane.publicVar.profile.isDirTreeHidden || target.pane.publicVar.isInLargeView) {
@@ -132,6 +156,19 @@ extension ViewController {
             }
         }
         return true
+    }
+
+    private func isClickTargetingOutlineView(_ event: NSEvent) -> Bool {
+        guard !publicVar.isInLargeView, !publicVar.profile.isDirTreeHidden,
+              let outlineView = outlineView, !outlineView.isHiddenOrHasHiddenAncestor,
+              let contentView = view.window?.contentView else { return false }
+        let hitPoint = contentView.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+        guard let hitView = contentView.hitTest(hitPoint),
+              hitView === outlineView || hitView.isDescendant(of: outlineView),
+              !(hitView is NSButton) else { return false }
+        if event.type == .rightMouseDown { return true }
+        let pointInOutline = outlineView.convert(event.locationInWindow, from: nil)
+        return outlineView.row(at: pointInOutline) >= 0
     }
 
     // 鼠标事件是否发生在本窗格内
@@ -174,10 +211,11 @@ extension ViewController {
             shouldHandle = isEventInThisPane(event)
         }
         guard shouldHandle else { return false }
-        if activate && !isActivePane {
-            // 不抢占第一响应者，让这次点击自己去决定焦点落在缩略图还是目录树上
-            // Leave the first responder alone so the click itself decides whether focus lands on the thumbnails or the sidebar
-            paneContainer?.setActivePane(self, moveFocus: false)
+        if activate && !isActivePane,
+           NSApp.modalWindow == nil, view.window?.attachedSheet == nil {
+            // 点击目录树有效行时交由其自身获取焦点；其余区域（大图、空白处、滚动条等）同步把焦点切到本窗格
+            // Let clicks on outline rows focus the tree directly; move focus to this pane for everything else
+            paneContainer?.setActivePane(self, moveFocus: !isClickTargetingOutlineView(event))
         }
         return true
     }

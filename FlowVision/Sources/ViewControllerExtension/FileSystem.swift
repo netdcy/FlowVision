@@ -182,10 +182,7 @@ extension ViewController {
             statusLabel.stringValue = String(format: NSLocalizedString("scanned-files-progress", comment: "已扫描 %d 个文件，其中图像 %d 个，视频 %d 个"), fc, ic, vc)
             progressIndicator.startAnimation(nil)
             
-            let storeIsKeyEventEnabled = publicVar.isKeyEventEnabled
-            publicVar.isKeyEventEnabled = false
             NSApp.runModal(for: panel)
-            publicVar.isKeyEventEnabled = storeIsKeyEventEnabled
             panel.close()
             withExtendedLifetime(cancelHandler) {}
         }
@@ -239,10 +236,7 @@ extension ViewController {
             alert.addButton(withTitle: NSLocalizedString("Continue", comment: "继续"))
             alert.addButton(withTitle: NSLocalizedString("Stop", comment: "停止"))
             
-            let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-            publicVar.isKeyEventEnabled = false
             let response = alert.runModal()
-            publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
             
             if response != .alertFirstButtonReturn {
                 return true

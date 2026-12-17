@@ -101,13 +101,10 @@ extension ViewController {
         alert.addButton(withTitle: NSLocalizedString("OK", comment: "确定"))
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
         
-        let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-        publicVar.isKeyEventEnabled=false
         DispatchQueue.main.async {
-            _ = inputTextField.becomeFirstResponder()
+            alert.window.makeFirstResponder(inputTextField)
         }
         let response = alert.runModal()
-        publicVar.isKeyEventEnabled=StoreIsKeyEventEnabled
         
         if response == .alertFirstButtonReturn {
             let folderName = inputTextField.stringValue
@@ -172,13 +169,10 @@ extension ViewController {
         alert.addButton(withTitle: NSLocalizedString("OK", comment: "确定"))
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
         
-        let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-        publicVar.isKeyEventEnabled=false
         DispatchQueue.main.async {
-            _ = inputTextField.becomeFirstResponder()
+            alert.window.makeFirstResponder(inputTextField)
         }
         let response = alert.runModal()
-        publicVar.isKeyEventEnabled=StoreIsKeyEventEnabled
         
         if response == .alertFirstButtonReturn {
             var fileName = inputTextField.stringValue
@@ -408,11 +402,6 @@ extension ViewController {
             alert.addButton(withTitle: NSLocalizedString("Auto Rename", comment: "自动重命名"))
             alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
             
-            let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-            publicVar.isKeyEventEnabled = false
-            defer {
-                publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
-            }
             let response = alert.runModal()
             if response == .alertFirstButtonReturn {
                 ifAutoRenameWhenDifferentSource = true
@@ -483,8 +472,6 @@ extension ViewController {
         var shouldAutoRenameAll = false
         let sharedMergeState = MergeConflictState()
         
-        let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-        publicVar.isKeyEventEnabled = false
         for item in items {
             guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { continue }
             guard FileManager.default.fileExists(atPath: fileURL.path) else {
@@ -529,7 +516,6 @@ extension ViewController {
                         publicVar.fileChangedCount += 1
                     }
                     if sharedMergeState.cancelled {
-                        publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
                         return
                     }
                 } else if shouldSkipAll {
@@ -575,7 +561,6 @@ extension ViewController {
                             publicVar.fileChangedCount += 1
                         }
                         if sharedMergeState.cancelled {
-                            publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
                             return
                         }
                     case .mergeAll:
@@ -585,7 +570,6 @@ extension ViewController {
                             publicVar.fileChangedCount += 1
                         }
                         if sharedMergeState.cancelled {
-                            publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
                             return
                         }
                     case .autoRename:
@@ -613,7 +597,6 @@ extension ViewController {
                         shouldSkipAll = true
                         continue
                     case .cancel:
-                        publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
                         return
                     }
                 }
@@ -632,7 +615,6 @@ extension ViewController {
                 indexCopyPairs.append((sourcePath: fileURL.path, destPath: destPath))
             }
         }
-        publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
     }
     
     func handleMoveToDownload() {
@@ -718,11 +700,6 @@ extension ViewController {
             alert.addButton(withTitle: NSLocalizedString("Auto Rename", comment: "自动重命名"))
             alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
             
-            let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-            publicVar.isKeyEventEnabled = false
-            defer {
-                publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
-            }
             let response = alert.runModal()
             if response == .alertFirstButtonReturn {
                 ifAutoRenameWhenDifferentSource = true
@@ -787,8 +764,6 @@ extension ViewController {
         var shouldAutoRenameAll = false
         let sharedMergeState = MergeConflictState()
         
-        let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-        publicVar.isKeyEventEnabled = false
         for item in items {
             guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { continue }
             guard FileManager.default.fileExists(atPath: fileURL.path) else {
@@ -833,7 +808,6 @@ extension ViewController {
                         publicVar.fileChangedCount += 1
                     }
                     if sharedMergeState.cancelled {
-                        publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
                         return
                     }
                 } else if shouldSkipAll {
@@ -879,7 +853,6 @@ extension ViewController {
                             publicVar.fileChangedCount += 1
                         }
                         if sharedMergeState.cancelled {
-                            publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
                             return
                         }
                     case .mergeAll:
@@ -889,7 +862,6 @@ extension ViewController {
                             publicVar.fileChangedCount += 1
                         }
                         if sharedMergeState.cancelled {
-                            publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
                             return
                         }
                     case .autoRename:
@@ -917,7 +889,6 @@ extension ViewController {
                         shouldSkipAll = true
                         continue
                     case .cancel:
-                        publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
                         return
                     }
                 }
@@ -936,7 +907,6 @@ extension ViewController {
                 indexMovePairs.append((oldPath: fileURL.path, newPath: destPath))
             }
         }
-        publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
     }
     
     func handleDelete(fileUrls: [URL] = [], isShowPrompt: Bool = true) -> Bool {
@@ -975,10 +945,7 @@ extension ViewController {
 
         var response: NSApplication.ModalResponse = .alertFirstButtonReturn
         if isShowPrompt || !ifHasPermission || VolumeManager.shared.isExternalVolume(urls.first!) {
-            let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-            publicVar.isKeyEventEnabled=false
             response = alert.runModal()
-            publicVar.isKeyEventEnabled=StoreIsKeyEventEnabled
         }
 
         // 在文件操作期间抑制文件系统监控触发的刷新，操作完成后主动刷新
@@ -1507,15 +1474,13 @@ extension ViewController {
         
         // 显示对话框
         // Show dialog
-        let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-        publicVar.isKeyEventEnabled = false
         DispatchQueue.main.async {
             // 判断是否是文件夹
             // Check if it's a folder
             var isDirectory: ObjCBool = false
             FileManager.default.fileExists(atPath: urls[0].path, isDirectory: &isDirectory)
             
-            _ = inputTextField.becomeFirstResponder()
+            alert.window.makeFirstResponder(inputTextField)
             if isDirectory.boolValue {
                 // 如果是文件夹，选中全部内容
                 // If it's a folder, select all content
@@ -1524,11 +1489,10 @@ extension ViewController {
                 // 如果是文件，选中文件名不包含扩展名的部分
                 // If it's a file, select the filename part without extension
                 let fileName = urls[0].deletingPathExtension().lastPathComponent
-                inputTextField.currentEditor()?.selectedRange = NSRange(location: 0, length: fileName.count)
+                inputTextField.currentEditor()?.selectedRange = NSRange(location: 0, length: fileName.utf16.count)
             }
         }
         let response = alert.runModal()
-        publicVar.isKeyEventEnabled = StoreIsKeyEventEnabled
 
         // 在文件操作期间抑制文件系统监控触发的刷新，操作完成后主动刷新
         // Suppress FS watcher refreshes during file operations, refresh explicitly after completion

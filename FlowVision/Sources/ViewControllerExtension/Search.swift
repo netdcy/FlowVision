@@ -69,18 +69,21 @@ extension ViewController {
             let caseSensitiveCheckbox = NSButton(checkboxWithTitle: caseSensitiveCheckboxTitle, target: self, action: #selector(caseSensitiveCheckboxChanged(_:)))
             caseSensitiveCheckbox.frame = NSRect(x: 5, y: 6, width: caseSensitiveCheckboxWidth, height: 20)
             caseSensitiveCheckbox.state = search_isCaseSensitive ? .on : .off
+            caseSensitiveCheckbox.refusesFirstResponder = true
             
             // 创建正则表达式复选框 - 放在下面一行
             // Create regex checkbox - place on bottom row
             let regexCheckbox = NSButton(checkboxWithTitle: regexCheckboxTitle, target: self, action: #selector(regexCheckboxChanged(_:)))
             regexCheckbox.frame = NSRect(x: 5 + caseSensitiveCheckboxWidth + 5, y: 6, width: regexCheckboxWidth, height: 20)
             regexCheckbox.state = search_useRegex ? .on : .off
+            regexCheckbox.refusesFirstResponder = true
             
             // 创建使用完整路径复选框 - 放在正则表达式复选框后面
             // Create use full path checkbox - place after regex checkbox
             let fullPathCheckbox = NSButton(checkboxWithTitle: fullPathCheckboxTitle, target: self, action: #selector(fullPathCheckboxChanged(_:)))
             fullPathCheckbox.frame = NSRect(x: 5 + caseSensitiveCheckboxWidth + 5 + regexCheckboxWidth + 5, y: 6, width: fullPathCheckboxWidth, height: 20)
             fullPathCheckbox.state = search_isUseFullPath ? .on : .off
+            fullPathCheckbox.refusesFirstResponder = true
             
             // 创建向前搜索按钮 - 放在下面一行
             // Create previous search button - place on bottom row
@@ -89,6 +92,7 @@ extension ViewController {
             prevButton.image = NSImage(systemSymbolName: "chevron.left", accessibilityDescription: nil)
             prevButton.target = self
             prevButton.action = #selector(prevButtonClicked(_:))
+            prevButton.refusesFirstResponder = true
             
             // 创建向后搜索按钮 - 放在下面一行
             // Create next search button - place on bottom row
@@ -97,6 +101,7 @@ extension ViewController {
             nextButton.image = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)
             nextButton.target = self
             nextButton.action = #selector(nextButtonClicked(_:))
+            nextButton.refusesFirstResponder = true
 
             // 创建应用筛选按钮 - 放在正则表达式复选框后面
             // Create apply filter button - place after regex checkbox
@@ -107,6 +112,7 @@ extension ViewController {
             filterButton.bezelStyle = .regularSquare
             filterButton.target = self
             filterButton.action = #selector(filterButtonClicked(_:))
+            filterButton.refusesFirstResponder = true
 
             // 创建问号按钮 - 放在过滤按钮左边
             // Create help button - place to the left of filter button
@@ -119,6 +125,7 @@ extension ViewController {
             helpButton.font = NSFont.systemFont(ofSize: 15, weight: .regular)
             helpButton.target = self
             helpButton.action = #selector(helpButtonClicked(_:))
+            helpButton.refusesFirstResponder = true
             
             // 添加所有控件到容器视图
             // Add all controls to container view
@@ -174,14 +181,14 @@ extension ViewController {
             containerView.layer?.shadowOpacity = 1
         }
         
-        publicVar.isKeyEventEnabled = false
         publicVar.isInSearchState = true
         // searchOverlay?.isHidden = false
-        searchField?.becomeFirstResponder()
+        if let searchField = searchField {
+            view.window?.makeFirstResponder(searchField)
+        }
     }
 
     @objc func closeSearchOverlay() {
-        publicVar.isKeyEventEnabled = true
         publicVar.isInSearchState = false
 //        if searchOverlay?.isHidden == false {
 //            searchOverlay?.isHidden = true
@@ -191,7 +198,14 @@ extension ViewController {
             searchOverlay?.removeFromSuperview()
             searchOverlay = nil
             searchField = nil
-            view.window?.makeFirstResponder(collectionView)
+            if isActivePane {
+                view.window?.makeFirstResponder(collectionView)
+            }
+            if !publicVar.isCollectionViewFirstResponder {
+                for indexPath in collectionView.selectionIndexPaths {
+                    (collectionView.item(at: indexPath) as? CustomCollectionViewItem)?.selectedColor()
+                }
+            }
         }
     }
     
@@ -418,6 +432,9 @@ extension ViewController {
             return true
         } else if commandSelector == #selector(NSResponder.cancelOperation(_:)) {
             closeSearchOverlay()
+            return true
+        } else if commandSelector == #selector(NSResponder.insertTab(_:))
+                    || commandSelector == #selector(NSResponder.insertBacktab(_:)) {
             return true
         }
         return false

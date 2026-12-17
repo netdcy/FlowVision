@@ -497,10 +497,7 @@ class ProfileOptionsWindow: NSWindow {
 
 func showProfileOptionsPanel(on parentWindow: NSWindow, completion: @escaping (Bool, Bool, Bool, Bool, Bool, Double, Double, Double, Double, Double, Double, Bool) -> Void) {
     let profileOptionsWindow = ProfileOptionsWindow()
-    let StoreIsKeyEventEnabled = getMainViewController()!.publicVar.isKeyEventEnabled
-    getMainViewController()!.publicVar.isKeyEventEnabled=false
     parentWindow.beginSheet(profileOptionsWindow) { response in
-        getMainViewController()!.publicVar.isKeyEventEnabled=StoreIsKeyEventEnabled
         if response == .OK {
             completion(profileOptionsWindow.isWindowTitleUseFullPath,
                        profileOptionsWindow.isWindowTitleShowStatistics,

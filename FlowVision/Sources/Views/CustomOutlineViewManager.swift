@@ -336,7 +336,7 @@ class CustomTableRowView: NSTableRowView {
             
             // 检查是否是第一响应者
             // Check if is first responder
-            if let window = self.window, let firstResponder = window.firstResponder as? NSView, (firstResponder === self || self.isDescendant(of: firstResponder)) {
+            if let window = self.window, window.isKeyWindow, let firstResponder = window.firstResponder as? NSView, (firstResponder === self || self.isDescendant(of: firstResponder)) {
                 if theme == .darkAqua {
                     // 暗模式下的颜色
                     // Color in dark mode

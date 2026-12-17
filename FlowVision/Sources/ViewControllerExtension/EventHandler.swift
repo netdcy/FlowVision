@@ -108,6 +108,7 @@ extension ViewController {
             splitView.setPosition(isRTL ? splitView.bounds.width - splitView.dividerThickness - 270 : 270, ofDividerAt: 0)
         }else{
             splitView.setPosition(isRTL ? splitView.bounds.width : 0, ofDividerAt: 0)
+            restoreBrowserFocus()
         }
 
 //        let defaults = UserDefaults.standard
@@ -339,11 +340,8 @@ extension ViewController {
         // 使用 beginSheetModal 替代 runModal
         // Use beginSheetModal instead of runModal
         if let window = view.window {
-            let StoreIsKeyEventEnabled = publicVar.isKeyEventEnabled
-            publicVar.isKeyEventEnabled=false
             alert.beginSheetModal(for: window) { [weak self] response in
                 guard let self = self else { return }
-                publicVar.isKeyEventEnabled=StoreIsKeyEventEnabled
                 if response == .alertFirstButtonReturn {
                     var path = inputTextField.stringValue
                     // 如果被''或者""包裹则去掉

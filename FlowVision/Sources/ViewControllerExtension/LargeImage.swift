@@ -44,7 +44,7 @@ extension ViewController {
             return
         }
         
-        view.window?.makeFirstResponder(collectionView)
+        restoreBrowserFocus()
         
         // 继续自动滚动
         // Continue auto-scroll
@@ -241,6 +241,9 @@ extension ViewController {
                 NSWorkspace.shared.open(url)
             }else{
                 if largeImageView.isHidden {
+                    if publicVar.isInSearchState {
+                        closeSearchOverlay()
+                    }
                     
                     // 暂停自动滚动
                     // Pause auto-scroll
@@ -267,6 +270,7 @@ extension ViewController {
                     largeImageView.isHidden=false
                     largeImageBgEffectView.isHidden=false
                     publicVar.isInLargeView=true
+                    restoreBrowserFocus()
                     
                     // 便携模式下不使用动画，因为反倒有两次变化
                     // Portable mode doesn't use animation, as it would cause two changes
@@ -491,6 +495,10 @@ extension ViewController {
     }
     
     func OpenLargeImageFromFinder(path: String){
+        if publicVar.isInSearchState {
+            closeSearchOverlay()
+        }
+        largeImageView.unSetOcr()
         currLargeImagePos = -1
         initLargeImagePos = -1
         
@@ -504,6 +512,7 @@ extension ViewController {
         largeImageBgEffectView.isHidden=false
         publicVar.isInLargeView=true
         publicVar.isInLargeViewAfterAnimate=true
+        restoreBrowserFocus()
         largeImageView.alphaValue = 1
         largeImageBgEffectView.alphaValue = 1
         

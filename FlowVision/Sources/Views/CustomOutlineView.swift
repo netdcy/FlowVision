@@ -49,8 +49,9 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
         // To solve the issue where after clicking directory tree, quickly right-clicking and left-clicking in blank area of CollectionView on the right causes abnormal response in directory tree
         // 且弹出重命名对话框时异常响应的问题
         // And abnormal response when rename dialog pops up
-        if clickedRow >= 0 && viewController.publicVar.isKeyEventEnabled {
+        if clickedRow >= 0 && !viewController.publicVar.isInSearchState && NSApp.modalWindow == nil && self.window?.attachedSheet == nil {
             super.mouseDown(with: event)
+            viewController.restoreBrowserFocus()
         } else {
             // 如果点击区域无效，不执行默认的点击处理
             // If click area is invalid, don't execute default click handling
@@ -59,7 +60,11 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
     }
     
     override func rightMouseDown(with event: NSEvent) {
-        self.window?.makeFirstResponder(self)
+        if let viewController = getViewController(self),
+           !viewController.publicVar.isInSearchState,
+           NSApp.modalWindow == nil, self.window?.attachedSheet == nil {
+            self.window?.makeFirstResponder(self)
+        }
         super.rightMouseDown(with: event)
     }
     

@@ -199,6 +199,7 @@ class VideoPlayerControlsView: NSView {
         skipBackwardButton.target = self
         skipBackwardButton.action = #selector(skipBackwardTapped)
         skipBackwardButton.translatesAutoresizingMaskIntoConstraints = false
+        skipBackwardButton.refusesFirstResponder = true
         (skipBackwardButton.cell as? NSButtonCell)?.highlightsBy = []
         addSubview(skipBackwardButton)
         
@@ -211,6 +212,7 @@ class VideoPlayerControlsView: NSView {
         playPauseButton.target = self
         playPauseButton.action = #selector(playPauseTapped)
         playPauseButton.translatesAutoresizingMaskIntoConstraints = false
+        playPauseButton.refusesFirstResponder = true
         (playPauseButton.cell as? NSButtonCell)?.highlightsBy = []
         addSubview(playPauseButton)
         
@@ -223,6 +225,7 @@ class VideoPlayerControlsView: NSView {
         skipForwardButton.target = self
         skipForwardButton.action = #selector(skipForwardTapped)
         skipForwardButton.translatesAutoresizingMaskIntoConstraints = false
+        skipForwardButton.refusesFirstResponder = true
         (skipForwardButton.cell as? NSButtonCell)?.highlightsBy = []
         addSubview(skipForwardButton)
         
@@ -279,6 +282,7 @@ class VideoPlayerControlsView: NSView {
         volumeButton.target = self
         volumeButton.action = #selector(volumeButtonTapped)
         volumeButton.translatesAutoresizingMaskIntoConstraints = false
+        volumeButton.refusesFirstResponder = true
         (volumeButton.cell as? NSButtonCell)?.highlightsBy = []
         addSubview(volumeButton)
         
@@ -296,6 +300,7 @@ class VideoPlayerControlsView: NSView {
         volumeSlider.action = #selector(volumeSliderChanged(_:))
         volumeSlider.translatesAutoresizingMaskIntoConstraints = false
         volumeSlider.controlSize = .small
+        volumeSlider.refusesFirstResponder = true
         volumeSliderContainer.addSubview(volumeSlider)
         
         let loopSymbol = globalVar.videoPlaySequentialPlay ? "repeat" : "repeat.1"
@@ -308,6 +313,7 @@ class VideoPlayerControlsView: NSView {
         loopModeButton.target = self
         loopModeButton.action = #selector(loopModeTapped)
         loopModeButton.translatesAutoresizingMaskIntoConstraints = false
+        loopModeButton.refusesFirstResponder = true
         (loopModeButton.cell as? NSButtonCell)?.highlightsBy = []
         //addSubview(loopModeButton)
         
@@ -320,6 +326,7 @@ class VideoPlayerControlsView: NSView {
         fullscreenButton.target = self
         fullscreenButton.action = #selector(fullscreenTapped)
         fullscreenButton.translatesAutoresizingMaskIntoConstraints = false
+        fullscreenButton.refusesFirstResponder = true
         (fullscreenButton.cell as? NSButtonCell)?.highlightsBy = []
         addSubview(fullscreenButton)
         

@@ -23,6 +23,10 @@ extension ViewController {
         alert.addButton(withTitle: NSLocalizedString("OK", comment: "确定"))
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
         
+        DispatchQueue.main.async {
+            alert.window.makeFirstResponder(inputTextField)
+            inputTextField.selectText(nil)
+        }
         let response = alert.runModal()
         if response == .alertFirstButtonReturn {
             let text = inputTextField.stringValue
@@ -128,6 +132,10 @@ extension ViewController {
         alert.addButton(withTitle: NSLocalizedString("OK", comment: "确定"))
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
         
+        DispatchQueue.main.async {
+            alert.window.makeFirstResponder(inputTextField)
+            inputTextField.selectText(nil)
+        }
         let response = alert.runModal()
         if response == .alertFirstButtonReturn {
             if let text = inputTextField.stringValue as String?,

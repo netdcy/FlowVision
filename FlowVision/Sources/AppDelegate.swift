@@ -852,18 +852,23 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 return false
             }
         }
+        let isBrowserKeyAndUnblocked = NSApp.keyWindow === mainViewController.view.window
+            && NSApp.modalWindow == nil
+            && mainViewController.view.window?.attachedSheet == nil
         // 复制、剪切、删除
         // Copy, cut, delete
         if menuItem.action == #selector(editCopy(_:)) || menuItem.action == #selector(editCut(_:)) || menuItem.action == #selector(editDelete(_:)) {
-            if mainViewController.publicVar.isKeyEventEnabled == false {
+            if !isBrowserKeyAndUnblocked || mainViewController.publicVar.isInSearchState {
                 return false
             }
-//            if !mainViewController.publicVar.isOutlineViewFirstResponder && !mainViewController.publicVar.isCollectionViewFirstResponder {
-//                return false
-//            }
+            if !mainViewController.publicVar.isInLargeView
+                && !mainViewController.publicVar.isOutlineViewFirstResponder
+                && !mainViewController.publicVar.isCollectionViewFirstResponder {
+                return false
+            }
             // 如果焦点在OutlineView
             // If focus is on OutlineView
-            if mainViewController.publicVar.isOutlineViewFirstResponder{
+            if !mainViewController.publicVar.isInLargeView && mainViewController.publicVar.isOutlineViewFirstResponder{
                 if let url = mainViewController.outlineView.getFirstSelectedUrl() {
                     if url.absoluteString.hasPrefix("file:///VirtualFinderTagsFolder") {
                         return false
@@ -874,7 +879,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             }
             // 如果焦点在CollectionView
             // If focus is on CollectionView
-            if mainViewController.publicVar.isCollectionViewFirstResponder{
+            if mainViewController.publicVar.isInLargeView || mainViewController.publicVar.isCollectionViewFirstResponder{
                 if mainViewController.publicVar.selectedUrls().count == 0 {
                     return false
                 }
@@ -883,7 +888,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // 粘贴、移动
         // Paste, move
         if menuItem.action == #selector(editPaste(_:)) || menuItem.action == #selector(editMove(_:)) {
-            if mainViewController.publicVar.isKeyEventEnabled == false {
+            if !isBrowserKeyAndUnblocked || mainViewController.publicVar.isInSearchState {
                 return false
             }
             if !mainViewController.publicVar.isOutlineViewFirstResponder && !mainViewController.publicVar.isCollectionViewFirstResponder {
@@ -901,26 +906,31 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 return false
             }
         }
-        // 选择全部、搜索
-        // Select all, search
-        if menuItem.action == #selector(selectAll(_:)) || menuItem.action == #selector(showSearch(_:)) {
-            if mainViewController.publicVar.isInLargeView {
+        // 选择全部
+        // Select all
+        if menuItem.action == #selector(selectAll(_:)) {
+            if !isBrowserKeyAndUnblocked
+                || mainViewController.publicVar.isInSearchState
+                || mainViewController.publicVar.isInLargeView
+                || !mainViewController.publicVar.isCollectionViewFirstResponder {
+                return false
+            }
+        }
+        // 搜索
+        // Search
+        if menuItem.action == #selector(showSearch(_:)) {
+            if !isBrowserKeyAndUnblocked || mainViewController.publicVar.isInLargeView {
                 return false
             }
         }
         // 取消选择
         // Deselect
         if menuItem.action == #selector(deselectAll(_:)) {
-            if mainViewController.publicVar.isInLargeView {
-                return false
-            }
-            // 如果焦点在CollectionView
-            // If focus is on CollectionView
-            if mainViewController.publicVar.isCollectionViewFirstResponder{
-                if mainViewController.publicVar.selectedUrls().count == 0 {
-                    return false
-                }
-            }else{
+            if !isBrowserKeyAndUnblocked
+                || mainViewController.publicVar.isInSearchState
+                || mainViewController.publicVar.isInLargeView
+                || !mainViewController.publicVar.isCollectionViewFirstResponder
+                || mainViewController.publicVar.selectedUrls().isEmpty {
                 return false
             }
         }
@@ -1053,6 +1063,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         } else if mainViewController.publicVar.isCollectionViewFirstResponder {
             cutUrls = mainViewController.publicVar.selectedUrls()
         }
+        guard !cutUrls.isEmpty else { return }
         
         // 复用复制逻辑，将文件URL复制到剪贴板
         // Reuse copy logic, copy file URLs to pasteboard

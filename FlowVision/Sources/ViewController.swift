@@ -168,7 +168,6 @@ class PublicVar{
     
     var toolbarTitle = ""
     var titleStatisticInfo = ""
-    var isKeyEventEnabled = true
     var folderStepStack = [String]() {
         didSet {updateToolbar()}
     }
@@ -266,13 +265,15 @@ class PublicVar{
     
     var selectedUrls2 = [URL]()
     func selectedUrls() -> [URL] {
-        var urls = viewController.getSelectedURLs()
-        if urls.count == 0,
-           viewController.publicVar.isInLargeView == true,
-           let url=URL(string: viewController.largeImageView.file.path){
-            urls.append(url)
+        if viewController.publicVar.isInLargeView {
+            if let path = viewController.largeImageView?.file.path,
+               !path.isEmpty,
+               let url = URL(string: path) {
+                return [url]
+            }
+            return []
         }
-        return urls
+        return viewController.getSelectedURLs()
     }
     
     func updateToolbar(){

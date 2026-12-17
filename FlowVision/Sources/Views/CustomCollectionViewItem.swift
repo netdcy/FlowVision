@@ -137,8 +137,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
     
     override func viewWillAppear() {
         super.viewWillAppear()
-        guard let viewController = getViewController(collectionView) else { return }
-        if isSelected && !viewController.publicVar.isInLargeView {
+        if isSelected {
             // 选中状态的处理代码
             // Handle selected state
             selectedColor()
@@ -162,7 +161,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
             guard let viewController = getViewController(collectionView) else { return }
             // 在这里处理选中状态变化
             // Handle selection state change here
-            if isSelected && !viewController.publicVar.isInLargeView {
+            if isSelected {
                 // 选中状态的处理代码
                 // Handle selected state
                 selectedColor()
@@ -761,6 +760,10 @@ class CustomCollectionViewItem: NSCollectionViewItem {
     
     func selectedColor(){
         guard let viewController = getViewController(collectionView) else { return }
+        if viewController.publicVar.isInLargeView {
+            deselectedColor()
+            return
+        }
         let style = viewController.publicVar.profile
         
         // 设置frame
@@ -774,7 +777,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         // 失焦
         // Out of focus
         var focusColor = NSColor.systemGray
-        if viewController.publicVar.isCollectionViewFirstResponder || viewController.publicVar.isInSearchState {
+        let isWindowKey = viewController.view.window?.isKeyWindow ?? true
+        if isWindowKey && (viewController.publicVar.isCollectionViewFirstResponder || viewController.publicVar.isInSearchState) {
             // 聚焦
             // In focus
             focusColor = NSColor.controlAccentColor

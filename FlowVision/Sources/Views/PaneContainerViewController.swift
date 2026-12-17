@@ -71,7 +71,9 @@ class PaneFocusIndicatorView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         let path = NSBezierPath(rect: bounds.insetBy(dx: 1, dy: 1))
         path.lineWidth = 2
-        NSColor.controlAccentColor.withAlphaComponent(0.9).setStroke()
+        let isKey = window?.isKeyWindow ?? true
+        let strokeColor = isKey ? NSColor.controlAccentColor.withAlphaComponent(0.9) : NSColor.systemGray.withAlphaComponent(0.5)
+        strokeColor.setStroke()
         path.stroke()
     }
 }
@@ -98,6 +100,7 @@ private class PaneCloseButton: NSButton {
         alphaValue = 0.6
         toolTip = NSLocalizedString("Close Pane", comment: "关闭窗格")
         setAccessibilityLabel(toolTip)
+        refusesFirstResponder = true
     }
 
     required init?(coder: NSCoder) { super.init(coder: coder) }
@@ -203,6 +206,9 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         if makeActive {
             setActivePane(pane)
         } else {
+            if pane.publicVar.isInSearchState {
+                pane.closeSearchOverlay()
+            }
             updateFocusIndicator()
         }
         notifyPanesOfLayoutChange()
@@ -313,17 +319,19 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
 
     func setActivePane(_ pane: ViewController, moveFocus: Bool = true) {
         guard panes.contains(where: { $0 === pane }) else { return }
-        let changed = storedActivePane !== pane
+        let previous = storedActivePane
+        let changed = previous !== pane
         storedActivePane = pane
+        if changed, let previous = previous, previous.publicVar.isInSearchState {
+            previous.closeSearchOverlay()
+        }
         updateFocusIndicator()
+
+        if moveFocus {
+            pane.restoreBrowserFocus()
+        }
         guard changed else { return }
 
-        if moveFocus, let window = view.window {
-            let target: NSView = pane.collectionView
-            if window.firstResponder !== target {
-                window.makeFirstResponder(target)
-            }
-        }
         // 标题栏与工具栏跟随活动窗格
         // Title bar and toolbar follow the active pane
         pane.setWindowTitle()

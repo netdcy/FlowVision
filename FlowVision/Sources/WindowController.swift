@@ -150,6 +150,22 @@ class WindowController: NSWindowController, NSWindowDelegate {
     
     func windowDidBecomeKey(_ notification: Notification) {
         log("windowDidBecomeKey")
+        refreshWindowFocusAppearance()
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        refreshWindowFocusAppearance()
+    }
+
+    private func refreshWindowFocusAppearance() {
+        paneContainer?.refreshPaneAppearance()
+        for pane in paneViewControllers {
+            if !pane.publicVar.isInLargeView, let collectionView = pane.collectionView {
+                for indexPath in collectionView.selectionIndexPaths {
+                    (collectionView.item(at: indexPath) as? CustomCollectionViewItem)?.selectedColor()
+                }
+            }
+        }
     }
     
     func toggleWindowOnTop() {
@@ -584,6 +600,7 @@ extension WindowController: NSToolbarDelegate {
             pathControl.isEditable = false
             pathControl.backgroundColor = .clear
             pathControl.focusRingType = .none
+            pathControl.refusesFirstResponder = true
             pathControl.target = self
             pathControl.action = #selector(pathControlClicked(_:))
             let font = NSFont.systemFont(ofSize: 13, weight: .regular)
@@ -716,6 +733,7 @@ extension WindowController: NSToolbarDelegate {
             ], trackingMode: .selectOne, target: self, action: #selector(viewToggleAction(_:)))
             segmentedControl.selectedSegment = viewController.publicVar.profile.layoutType.rawValue
             segmentedControl.segmentStyle = .automatic
+            segmentedControl.refusesFirstResponder = true
             segmentedControl.setToolTip(NSLocalizedString("Justified View", comment: "自适应视图"), forSegment: 0)
             segmentedControl.setToolTip(NSLocalizedString("Waterfall View", comment: "瀑布流视图"), forSegment: 1)
             segmentedControl.setToolTip(NSLocalizedString("Grid View", comment: "网格视图"), forSegment: 2)
@@ -1005,6 +1023,7 @@ extension WindowController: NSToolbarDelegate {
         button.isBordered = true
 //        button.bezelStyle = .toolbar
         button.showsBorderOnlyWhileMouseInside = true
+        button.refusesFirstResponder = true
     }
     
     @objc func sidebarAction(_ sender: Any?) {

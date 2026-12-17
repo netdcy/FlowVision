@@ -97,8 +97,13 @@ class CustomCollectionView: NSCollectionView {
     }
     
     override func rightMouseDown(with event: NSEvent) {
-        getViewController(self)?.publicVar.isColllectionViewItemRightClicked = false
-        self.window?.makeFirstResponder(self)
+        if let viewController = getViewController(self) {
+            viewController.publicVar.isColllectionViewItemRightClicked = false
+            if !viewController.publicVar.isInSearchState,
+               NSApp.modalWindow == nil, self.window?.attachedSheet == nil {
+                self.window?.makeFirstResponder(self)
+            }
+        }
         self.mouseDownLocation = event.locationInWindow
         super.rightMouseDown(with: event)
     }

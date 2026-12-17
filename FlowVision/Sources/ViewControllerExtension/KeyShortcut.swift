@@ -8,14 +8,61 @@ import Cocoa
 
 extension ViewController {
     
+    private func handleTextEditingShortcuts(
+        characters: String,
+        specialKey: NSEvent.SpecialKey,
+        noModifierKey: Bool,
+        isOnlyShiftPressed: Bool,
+        isOnlyCommandPressed: Bool
+    ) -> Bool {
+        if specialKey == .home {
+            if noModifierKey {
+                NSApp.keyWindow?.firstResponder?.moveToBeginningOfDocument(nil)
+                return true
+            }
+            if isOnlyShiftPressed {
+                NSApp.keyWindow?.firstResponder?.moveToBeginningOfDocumentAndModifySelection(nil)
+                return true
+            }
+            return false
+        }
+        if specialKey == .end {
+            if noModifierKey {
+                NSApp.keyWindow?.firstResponder?.moveToEndOfDocument(nil)
+                return true
+            }
+            if isOnlyShiftPressed {
+                NSApp.keyWindow?.firstResponder?.moveToEndOfDocumentAndModifySelection(nil)
+                return true
+            }
+            return false
+        }
+        if isOnlyCommandPressed {
+            switch characters {
+            case "a":
+                NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil)
+                return true
+            case "c":
+                NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: nil)
+                return true
+            case "v":
+                NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil)
+                return true
+            case "x":
+                NSApp.sendAction(#selector(NSText.cut(_:)), to: nil, from: nil)
+                return true
+            case "z":
+                NSApp.sendAction(Selector(("undo:")), to: nil, from: nil)
+                return true
+            default:
+                break
+            }
+        }
+        return false
+    }
+
     func KeyShortcutManager (event: NSEvent) -> NSEvent?
     {
-        // 检查事件的窗口是否是当前窗口，如果不是、也非弹窗状态，就不处理，事件继续传递
-        // Check if event's window is current window, if not and not popup state, don't process, continue passing event
-        if event.window != self.view.window && publicVar.isKeyEventEnabled {
-            return event
-        }
-        
         // 分屏时，键盘事件只交给活动窗格，否则同一按键会被每个窗格各处理一次
         // When split, only the active pane takes keyboard events, otherwise every pane would handle the same key
         if !isActivePane {
@@ -50,6 +97,23 @@ extension ViewController {
         let characters = (event.charactersIgnoringModifiers ?? "").lowercased()
         let specialKey = event.specialKey ?? .f30
 
+        // 严格按窗口隔离：非本窗口事件只对本窗口挂载的Sheet或当前Modal放行文本编辑键，绝不劫持其他窗口/标签页
+        // Isolate by window: only forward text-editing keys for this window's sheet or the active modal, never hijack other windows/tabs
+        guard let browserWindow = self.view.window else { return event }
+        if event.window !== browserWindow {
+            guard let eventWindow = event.window else { return event }
+            let isOwnedSheet = (eventWindow.sheetParent === browserWindow)
+            let primaryBrowserWindow: NSWindow? = (NSApp.mainWindow?.paneContainer != nil)
+                ? NSApp.mainWindow
+                : (NSApp.delegate as? AppDelegate)?.windowControllers.first?.window
+            let isActiveModal = (eventWindow === NSApp.modalWindow && browserWindow === primaryBrowserWindow)
+            if (isOwnedSheet || isActiveModal),
+               handleTextEditingShortcuts(characters: characters, specialKey: specialKey, noModifierKey: noModifierKey, isOnlyShiftPressed: isOnlyShiftPressed, isOnlyCommandPressed: isOnlyCommandPressed) {
+                return nil
+            }
+            return event
+        }
+
         // 把按键信息打印出来，用于调试不同键盘的键值差异
         var modifierStrings: [String] = []
         if isCommandPressed { modifierStrings.append("Command") }
@@ -60,6 +124,29 @@ extension ViewController {
         let modifierDescription = modifierStrings.isEmpty ? "None" : modifierStrings.joined(separator: "+")
         log("Key Event Debug - characters: \(characters), keyCode: \(event.keyCode), specialKey: \(specialKey), modifierFlags: \(modifierFlags.rawValue), Modifiers: \(modifierDescription)", level: .debug)
 
+        // 模态弹窗或Sheet挂载期间，本窗口不响应浏览器快捷键
+        // Do not handle browser shortcuts while a modal or sheet is active on this window
+        if NSApp.modalWindow != nil || browserWindow.attachedSheet != nil {
+            return event
+        }
+
+        // 搜索浮层打开时，仅处理关闭、文本编辑键与少量全局切换快捷键，其余直接交给searchField
+        // While search overlay is open, only handle dismiss, text-editing keys, and global toggles
+        if publicVar.isInSearchState {
+            if event.keyCode == 53 {
+                closeSearchOverlay()
+                return nil
+            }
+            if handleTextEditingShortcuts(characters: characters, specialKey: specialKey, noModifierKey: noModifierKey, isOnlyShiftPressed: isOnlyShiftPressed, isOnlyCommandPressed: isOnlyCommandPressed) {
+                return nil
+            }
+            let isSearchAllowedShortcut = specialKey == .f3
+                || (isCommandPressed && isShiftPressed && !isAltPressed && !isCtrlPressed && ["r", "f", "t"].contains(characters))
+            if !isSearchAllowedShortcut {
+                return event
+            }
+        }
+
         // Tab按语义识别，并在快捷键节流前处理。
         // Recognize Tab semantically and handle it before shortcut throttling.
         if (specialKey == .tab || specialKey == .backTab) && (noModifierKey || isOnlyShiftPressed),
@@ -69,7 +156,7 @@ extension ViewController {
 
         // 快速搜索
         // Quick search
-        if publicVar.isKeyEventEnabled && characters.count == 1 && (characters.first!.isLetter || characters.first!.isNumber) && noModifierKey {
+        if characters.count == 1 && (characters.first!.isLetter || characters.first!.isNumber) && noModifierKey {
             if !publicVar.isInLargeView {
                 if quickSearchState || globalVar.useQuickSearch {
                     quickSearch(characters)
@@ -80,7 +167,7 @@ extension ViewController {
         
         // 快速搜索唤起键
         // Quick search activation key
-        if publicVar.isKeyEventEnabled && characters == "q" && noModifierKey {
+        if characters == "q" && noModifierKey {
             if !publicVar.isInLargeView {
                 if !quickSearchState && !globalVar.useQuickSearch {
                     quickSearch("backspace")
@@ -91,7 +178,7 @@ extension ViewController {
         
         // 快速搜索删除键
         // Quick search delete key
-        if publicVar.isKeyEventEnabled && specialKey == .delete && noModifierKey {
+        if specialKey == .delete && noModifierKey {
             if !publicVar.isInLargeView {
                 if quickSearchState {
                     quickSearch("backspace")
@@ -105,7 +192,7 @@ extension ViewController {
         
         // 快速搜索Esc退出键
         // Quick search Esc exit key
-        if publicVar.isKeyEventEnabled && event.keyCode == 53 {
+        if event.keyCode == 53 {
             if !publicVar.isInLargeView {
                 if quickSearchState {
                     quickSearchText = ""
@@ -122,40 +209,42 @@ extension ViewController {
             return event
         }
         
-        if publicVar.isInSearchState || publicVar.isKeyEventEnabled {
-            // 检查按键是否是 Command+Shift+"R" 键
-            // Check if key is Command+Shift+"R"
-            if characters == "r" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
-                if !publicVar.isInLargeView{
-                    toggleRecursiveMode()
-                    return nil
-                }
-            }
-            // 检查按键是否是 Command+Shift+"F" 键
-            // Check if key is Command+Shift+"F"
-            if characters == "f" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
-                if !publicVar.isInLargeView{
-                    toggleRecursiveContainFolder()
-                    return nil
-                }
-            }
-            // 检查按键是否是 Command+Shift+"T" 键
-            // Check if key is Command+Shift+"T"
-            if characters == "t" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
-                handleReopenClosedTabs()
+        // 检查按键是否是 Command+Shift+"R" 键
+        // Check if key is Command+Shift+"R"
+        if characters == "r" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
+            if !publicVar.isInLargeView{
+                toggleRecursiveMode()
                 return nil
             }
-            // 检查按键是否是 F3 键
-            // Check if key is F3
-            if specialKey == .f3 {
-                if !publicVar.isInLargeView{
-                    toggleSearchOverlay()
-                    return nil
-                }
+        }
+        // 检查按键是否是 Command+Shift+"F" 键
+        // Check if key is Command+Shift+"F"
+        if characters == "f" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
+            if !publicVar.isInLargeView{
+                toggleRecursiveContainFolder()
+                return nil
+            }
+        }
+        // 检查按键是否是 Command+Shift+"T" 键
+        // Check if key is Command+Shift+"T"
+        if characters == "t" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
+            handleReopenClosedTabs()
+            return nil
+        }
+        // 检查按键是否是 F3 键
+        // Check if key is F3
+        if specialKey == .f3 {
+            if !publicVar.isInLargeView{
+                toggleSearchOverlay()
+                return nil
             }
         }
         
-        if publicVar.isKeyEventEnabled {
+        if publicVar.isInSearchState {
+            return event
+        }
+
+        do {
             
             // 检查按键是否是 "A" 键
             // Check if key is "A"
@@ -244,17 +333,16 @@ extension ViewController {
             // 检查按键是否是 "R" 键
             // Check if key is "R"
             if characters == "r" && noModifierKey {
-                // 如果焦点在OutlineView
-                // If focus is in OutlineView
-                if publicVar.isOutlineViewFirstResponder{
-                    outlineView.actRename(isByKeyboard: true)
+                // 如果焦点在CollectionView或处于大图模式
+                // If focus is in CollectionView or in large view
+                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
+                    _ = handleRename(urls: publicVar.selectedUrls())
                     return nil
                 }
-                
-                // 如果焦点在CollectionView
-                // If focus is in CollectionView
-                if publicVar.isCollectionViewFirstResponder{
-                    handleRename(urls: publicVar.selectedUrls())
+                // 如果焦点在OutlineView
+                // If focus is in OutlineView
+                if publicVar.isOutlineViewFirstResponder {
+                    outlineView.actRename(isByKeyboard: true)
                     return nil
                 }
             }
@@ -489,16 +577,16 @@ extension ViewController {
             // 检查按键是否是 Delete(117) Backspace(51) 键
             // Check if key is Delete(117) Backspace(51)
             if specialKey == .delete || specialKey == .backspace || specialKey == .deleteForward {
-                // 如果焦点在OutlineView
-                // If focus is on OutlineView
-                if publicVar.isOutlineViewFirstResponder{
-                    outlineView.actDelete(isByKeyboard: true, isShowPrompt: !isCommandPressed)
+                // 如果焦点在CollectionView或处于大图模式
+                // If focus is in CollectionView or in large view
+                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
+                    _ = handleDelete(isShowPrompt: !isCommandPressed)
                     return nil
                 }
-                // 如果焦点在CollectionView
-                // If focus is on CollectionView
-                if publicVar.isCollectionViewFirstResponder{
-                    handleDelete(isShowPrompt: !isCommandPressed)
+                // 如果焦点在OutlineView
+                // If focus is on OutlineView
+                if publicVar.isOutlineViewFirstResponder {
+                    outlineView.actDelete(isByKeyboard: true, isShowPrompt: !isCommandPressed)
                     return nil
                 }
             }
@@ -516,17 +604,16 @@ extension ViewController {
             // Check if key is F2, Enter, numpad Enter
             if (specialKey == .f2 || specialKey == .carriageReturn || specialKey == .enter) && noModifierKey {
                 if specialKey == .f2 || !globalVar.isEnterKeyToOpen {
-                    // 如果焦点在OutlineView
-                    // If focus is in OutlineView
-                    if publicVar.isOutlineViewFirstResponder{
-                        outlineView.actRename(isByKeyboard: true)
+                    // 如果焦点在CollectionView或处于大图模式
+                    // If focus is in CollectionView or in large view
+                    if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
+                        _ = handleRename(urls: publicVar.selectedUrls())
                         return nil
                     }
-                    
-                    // 如果焦点在CollectionView
-                    // If focus is in CollectionView
-                    if publicVar.isCollectionViewFirstResponder{
-                        handleRename(urls: publicVar.selectedUrls())
+                    // 如果焦点在OutlineView
+                    // If focus is in OutlineView
+                    if publicVar.isOutlineViewFirstResponder {
+                        outlineView.actRename(isByKeyboard: true)
                         return nil
                     }
                 }else{
@@ -612,9 +699,11 @@ extension ViewController {
             // 检查按键是否是 Command+1~9 键
             // Check if key is Command+1~9
             if ["1","2","3","4","5","6","7","8","9"].contains(characters) && isOnlyCommandPressed {
-                if publicVar.isCollectionViewFirstResponder {
+                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
                     let index = Int(characters)! - 1
-                    handleToggleFinderTag(FinderTag.all[index].name)
+                    if index < FinderTag.all.count {
+                        handleToggleFinderTag(FinderTag.all[index].name)
+                    }
                     return nil
                 }
             }
@@ -632,7 +721,7 @@ extension ViewController {
             // 检查按键是否是 Control+1~5 键
             // Check if key is Command+1~5
             if ["1","2","3","4","5","0"].contains(characters) && isOnlyCtrlPressed {
-                if publicVar.isCollectionViewFirstResponder {
+                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
                     let index = Int(characters)!
                     handleRating(rating: index)
                     return nil
@@ -931,9 +1020,9 @@ extension ViewController {
             // 检查按键是否是 "N" 键
             // Check if key is "N"
             if characters == "n" && noModifierKey {
-                // 如果焦点在CollectionView
-                // If focus is in CollectionView
-                if publicVar.isCollectionViewFirstResponder{
+                // 如果焦点在CollectionView或处于大图模式
+                // If focus is in CollectionView or in large view
+                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder{
                     handleCopyToDownload()
                     return nil
                 }
@@ -942,9 +1031,9 @@ extension ViewController {
             // 检查按键是否是 "M" 键
             // Check if key is "M"
             if characters == "m" && noModifierKey {
-                // 如果焦点在CollectionView
-                // If focus is in CollectionView
-                if publicVar.isCollectionViewFirstResponder{
+                // 如果焦点在CollectionView或处于大图模式
+                // If focus is in CollectionView or in large view
+                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder{
                     handleMoveToDownload()
                     return nil
                 }
@@ -952,41 +1041,11 @@ extension ViewController {
             
         }
         
-        // 处理弹出重命名对话框、OCR状态的 Home/End 光标移动操作
-        // Handle Home/End cursor movement for rename dialog popup and OCR state
-        if !publicVar.isKeyEventEnabled || largeImageView.isInOcrState {
-            if specialKey == .home {
-                NSApp.keyWindow?.firstResponder?.moveToBeginningOfDocument(nil)
-                return nil
-            }
-            if specialKey == .end {
-                NSApp.keyWindow?.firstResponder?.moveToEndOfDocument(nil)
-                return nil
-            }
-        }
-
-        // 处理弹出重命名对话框、OCR状态的复制粘贴、撤销操作
-        // Handle copy/paste and undo operations for rename dialog popup and OCR state
-        if (!publicVar.isKeyEventEnabled || largeImageView.isInOcrState) && isOnlyCommandPressed {
-            switch event.charactersIgnoringModifiers {
-            case "a":
-                NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil)
-                return nil
-            case "c":
-                NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: nil)
-                return nil
-            case "v":
-                NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil)
-                return nil
-            case "x":
-                NSApp.sendAction(#selector(NSText.cut(_:)), to: nil, from: nil)
-                return nil
-            case "z":
-                NSApp.sendAction(Selector(("undo:")), to: nil, from: nil)
-                return nil
-            default:
-                break
-            }
+        // 处理OCR状态的文本编辑快捷键（Home/End、复制/全选等）
+        // Handle text-editing shortcuts in OCR state (Home/End, copy/select all, etc.)
+        if publicVar.isInLargeView && largeImageView.isInOcrState,
+           handleTextEditingShortcuts(characters: characters, specialKey: specialKey, noModifierKey: noModifierKey, isOnlyShiftPressed: isOnlyShiftPressed, isOnlyCommandPressed: isOnlyCommandPressed) {
+            return nil
         }
         
         return event

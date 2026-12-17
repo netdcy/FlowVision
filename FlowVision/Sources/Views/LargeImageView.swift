@@ -90,6 +90,7 @@ class LargeImageView: NSView {
     private var doNotPopRightMenu: Bool = false
     
     var isInOcrState: Bool = false
+    private var ocrTask: Task<Void, Never>?
     
     private var magnificationGesture: NSMagnificationGestureRecognizer?
     
@@ -700,8 +701,12 @@ class LargeImageView: NSView {
             abPlayPositionA = nil
             abPlayPositionB = nil
         }
+        let wasVideoVisible = (videoView?.isHidden == false)
         videoOrderId += 1
         videoView?.isHidden = true
+        if wasVideoVisible {
+            getViewController(self)?.restoreBrowserFocus()
+        }
         videoControlsView.hideControlsImmediately()
         stopPeriodicTimeObserver()
         hideUnsupportedVideoOverlay()
@@ -2276,12 +2281,13 @@ class LargeImageView: NSView {
             overlayView.trackingImageView = imageView
             imageView.addSubview(overlayView)
             
-            Task {
+            ocrTask = Task { @MainActor [weak self] in
                 let configuration = ImageAnalyzer.Configuration([.text])
                 if let analysis = try? await analyzer.analyze(cgImage, orientation: .up, configuration: configuration) {
+                    guard let self = self, !Task.isCancelled, overlayView.superview === self.imageView else { return }
                     overlayView.preferredInteractionTypes = .automatic
                     overlayView.analysis = analysis
-                    isInOcrState = true
+                    self.isInOcrState = true
                 }
             }
             
@@ -2302,14 +2308,21 @@ class LargeImageView: NSView {
     }
     
     func unSetOcr() {
+        ocrTask?.cancel()
+        ocrTask = nil
         if #available(macOS 13.0, *) {
+            var removedOverlay = false
             for subview in imageView.subviews {
                 if let overlayView = subview as? ImageAnalysisOverlayView {
                     overlayView.analysis = nil
                     overlayView.removeFromSuperview()
+                    removedOverlay = true
                 }
             }
             isInOcrState = false
+            if removedOverlay {
+                getViewController(self)?.restoreBrowserFocus()
+            }
         }
     }
 
@@ -2410,6 +2423,8 @@ class LargeImageView: NSView {
         
         snapshotTimer?.cancel()
         snapshotTimer = nil
+        ocrTask?.cancel()
+        ocrTask = nil
         longPressZoomTimer?.invalidate()
         longPressZoomTimer = nil
         wheelZoomRegenTimer?.invalidate()
