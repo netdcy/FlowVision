@@ -359,19 +359,24 @@ extension ViewController {
     }
 
     private func isDestination(_ destinationURL: URL, sameAsOrInside sourceURL: URL) -> Bool {
-        // 仅当源对象本身是真实目录（非软链接）时才判定包含关系；软链接复制/移动到其指向目录内操作的是链接本身，应放行
-        // Only check containment when source is a real directory (not a symlink); copying/moving a symlink into its target acts on the link itself
-        let values = try? sourceURL.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-        guard values?.isDirectory == true, values?.isSymbolicLink != true else {
-            return false
-        }
-        if isSameFileSystemItem(sourceURL, destinationURL) {
+        do {
+            guard let type = try sourceURL.resourceValues(forKeys: [.fileResourceTypeKey]).fileResourceType else { return true }
+            guard type == .directory else { return false }
+
+            var relationship = FileManager.URLRelationship.other
+            try FileManager.default.getRelationship(
+                &relationship,
+                ofDirectoryAt: sourceURL.resolvingSymlinksInPath(),
+                toItemAt: destinationURL.resolvingSymlinksInPath()
+            )
+            return relationship == .same || relationship == .contains
+        } catch CocoaError.fileReadNoSuchFile where !FileManager.default.fileExists(atPath: sourceURL.path) {
+            return false // The copy/move loop skips missing sources.
+        } catch {
+            // 无法确认目录关系时阻止操作，避免误覆盖。
+            // Block the operation if the directory relationship cannot be verified.
             return true
         }
-        let srcPath = sourceURL.resolvingSymlinksInPath().standardizedFileURL.path
-        let dstPath = destinationURL.resolvingSymlinksInPath().standardizedFileURL.path
-        let srcPrefix = srcPath.hasSuffix("/") ? srcPath : srcPath + "/"
-        return dstPath.hasPrefix(srcPrefix)
     }
 
     func handlePaste(targetURL: URL? = nil, pasteboard: NSPasteboard = NSPasteboard.general) {
