@@ -289,6 +289,7 @@ extension ViewController {
         container.setSplitDirection(direction)
 
         for sourceWindow in sourceWindows {
+            guard container.panes.count < PaneContainerViewController.maxPanes else { break }
             guard let sourceContainer = sourceWindow.paneContainer else { continue }
             for pane in sourceContainer.panes {
                 guard container.panes.count < PaneContainerViewController.maxPanes else { break }
@@ -296,7 +297,9 @@ extension ViewController {
                     container.adoptPane(pane, makeActive: false)
                 }
             }
-            sourceWindow.close()
+            if sourceContainer.panes.isEmpty {
+                sourceWindow.close()
+            }
         }
 
         container.equalizePanes()

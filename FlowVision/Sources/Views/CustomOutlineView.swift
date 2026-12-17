@@ -88,8 +88,8 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
         if clickedRow != -1 {
             // self.selectRowIndexes(IndexSet(integer: clickedRow), byExtendingSelection: false)
             
-            let item = self.item(atRow: clickedRow) as? TreeNode
-            curRightClickedPath=item!.fullPath
+            guard let item = self.item(atRow: clickedRow) as? TreeNode else { return nil }
+            curRightClickedPath=item.fullPath
             curRightClickedIndex=clickedRow
             
             (self.delegate as? CustomOutlineViewManager)?.ifActWhenSelected=false
@@ -120,7 +120,7 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
                 
                 menu.addItem(withTitle: NSLocalizedString("Show in Finder", comment: "在Finder中显示"), action: #selector(actShowInFinder), keyEquivalent: "")
                 
-                let actionItemGetInfo = menu.addItem(withTitle: NSLocalizedString("file-rightmenu-get-info", comment: "显示简介"), action: #selector(actGetInfo), keyEquivalent: "i")
+                let actionItemGetInfo = menu.addItem(withTitle: NSLocalizedString("file-rightmenu-get-info", comment: "显示简介"), action: #selector(actGetInfoFromMenu(_:)), keyEquivalent: "i")
                 actionItemGetInfo.keyEquivalentModifierMask = []
                 
                 menu.addItem(NSMenuItem.separator())
@@ -154,15 +154,15 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
                 
                 menu.addItem(NSMenuItem.separator())
                 
-                let actionItemDelete = menu.addItem(withTitle: NSLocalizedString("Move to Trash", comment: "移动到废纸篓"), action: #selector(actDelete), keyEquivalent: "\u{8}")
+                let actionItemDelete = menu.addItem(withTitle: NSLocalizedString("Move to Trash", comment: "移动到废纸篓"), action: #selector(actDeleteFromMenu(_:)), keyEquivalent: "\u{8}")
                 actionItemDelete.keyEquivalentModifierMask = []
                 
                 menu.addItem(NSMenuItem.separator())
                 
-                let actionItemRename = menu.addItem(withTitle: NSLocalizedString("Rename", comment: "重命名"), action: #selector(actRename), keyEquivalent: "r")
+                let actionItemRename = menu.addItem(withTitle: NSLocalizedString("Rename", comment: "重命名"), action: #selector(actRenameFromMenu(_:)), keyEquivalent: "r")
                 actionItemRename.keyEquivalentModifierMask = []
                 
-                let actionItemCopy = menu.addItem(withTitle: NSLocalizedString("Copy", comment: "复制"), action: #selector(actCopy), keyEquivalent: "c")
+                let actionItemCopy = menu.addItem(withTitle: NSLocalizedString("Copy", comment: "复制"), action: #selector(actCopyFromMenu(_:)), keyEquivalent: "c")
                 
                 let actionItemCopyPath = menu.addItem(withTitle: NSLocalizedString("Copy Path", comment: "复制路径"), action: #selector(actCopyPath), keyEquivalent: "")
                 
@@ -228,12 +228,6 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
             let actionItemRefresh = menu.addItem(withTitle: NSLocalizedString("Refresh", comment: "刷新"), action: #selector(refreshAll), keyEquivalent: "r")
             actionItemRefresh.keyEquivalentModifierMask = [.command]
 
-            // 可以将点击的对象传递给菜单项动作
-            // Can pass clicked object to menu item action
-            menu.items.forEach { item in
-                item.representedObject = item
-            }
-            
             menu.delegate = self
 
             return menu
@@ -286,7 +280,11 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
         NSWorkspace.shared.activateFileViewerSelecting([file])
     }
     
-    @objc func actGetInfo(isByKeyboard: Bool = false) {
+    @objc private func actGetInfoFromMenu(_ sender: Any?) {
+        actGetInfo(isByKeyboard: false)
+    }
+
+    func actGetInfo(isByKeyboard: Bool = false) {
         var url: URL?
         if isByKeyboard {
             url = getFirstSelectedUrl()
@@ -298,7 +296,11 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
         getViewController(self)?.handleGetInfo([url])
     }
     
-    @objc func actRename(isByKeyboard: Bool = false) {
+    @objc private func actRenameFromMenu(_ sender: Any?) {
+        actRename(isByKeyboard: false)
+    }
+
+    func actRename(isByKeyboard: Bool = false) {
         var url: URL?
         if isByKeyboard {
             url = getFirstSelectedUrl()
@@ -325,7 +327,11 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
         }
     }
     
-    @objc func actCopy(isByKeyboard: Bool = false) {
+    @objc private func actCopyFromMenu(_ sender: Any?) {
+        actCopy(isByKeyboard: false)
+    }
+
+    func actCopy(isByKeyboard: Bool = false) {
         var url: URL?
         if isByKeyboard {
             url = getFirstSelectedUrl()
@@ -351,7 +357,11 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
         getViewController(self)?.clearCutItemsDimEffect()
     }
     
-    @objc func actDelete(isByKeyboard: Bool = false, isShowPrompt: Bool = true) {
+    @objc private func actDeleteFromMenu(_ sender: Any?) {
+        actDelete(isByKeyboard: false, isShowPrompt: false)
+    }
+
+    func actDelete(isByKeyboard: Bool = false, isShowPrompt: Bool = true) {
         var url: URL?
         if isByKeyboard {
             url = getFirstSelectedUrl()

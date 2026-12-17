@@ -338,6 +338,24 @@ extension ViewController {
         restorePasteboard(items: backupItems)
     }
     
+    private func resolvePasteboardFileURL(from item: NSPasteboardItem) -> URL? {
+        guard let rawStr = item.string(forType: .fileURL),
+              let rawURL = URL(string: rawStr) else {
+            return nil
+        }
+        return (rawURL as NSURL).filePathURL ?? rawURL
+    }
+
+    private func isSameFileSystemItem(_ url1: URL, _ url2: URL) -> Bool {
+        let resolved1 = url1.resolvingSymlinksInPath().standardizedFileURL
+        let resolved2 = url2.resolvingSymlinksInPath().standardizedFileURL
+        if let id1 = try? resolved1.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier,
+           let id2 = try? resolved2.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier {
+            return id1.isEqual(id2)
+        }
+        return resolved1 == resolved2
+    }
+
     func handlePaste(targetURL: URL? = nil, pasteboard: NSPasteboard = NSPasteboard.general) {
         // 如果是剪切模式，执行移动操作而非复制
         // If in cut mode, perform move operation instead of copy
@@ -364,7 +382,7 @@ extension ViewController {
         // 检查待复制的文件/文件夹列表
         // Check list of files/folders to copy
         for item in items {
-            guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { continue }
+            guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
             
             // 检查是否包含目标目录自身或者它的父目录
             // Check if includes destination directory itself or its parent directory
@@ -380,7 +398,7 @@ extension ViewController {
         var fileNames = Set<String>()
         var hasDuplicates = false
         for item in items {
-            guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { continue }
+            guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
             let fileName = fileURL.lastPathComponent
             if fileNames.contains(fileName) {
                 hasDuplicates = true
@@ -413,7 +431,7 @@ extension ViewController {
         // 记录操作到日志
         // Record operation to log
         var sourceFiles = items.compactMap { item -> String? in
-            guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { return nil }
+            guard let fileURL = resolvePasteboardFileURL(from: item) else { return nil }
             return fileURL.lastPathComponent
         }
         
@@ -473,7 +491,7 @@ extension ViewController {
         let sharedMergeState = MergeConflictState()
         
         for item in items {
-            guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { continue }
+            guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
             guard FileManager.default.fileExists(atPath: fileURL.path) else {
                 log("Failed to paste \(fileURL): source does not exist", level: .error)
                 continue
@@ -487,7 +505,7 @@ extension ViewController {
             
             // 如果是在同一目录复制粘贴，则修改名称
             // If copying/pasting in same directory, modify name
-            var isInSameFolder = fileURL.deletingLastPathComponent() == destinationURL
+            let isInSameFolder = isSameFileSystemItem(fileURL.deletingLastPathComponent(), destinationURL)
             if isInSameFolder {
                 destURL = getUniqueDestinationURL(for: destURL, isInPlace: true)
             }
@@ -662,7 +680,7 @@ extension ViewController {
         // 检查待移动的文件/文件夹列表
         // Check list of files/folders to move
         for item in items {
-            guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { continue }
+            guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
             
             // 检查是否包含目标目录自身或者它的父目录
             // Check if includes destination directory itself or its parent directory
@@ -678,7 +696,7 @@ extension ViewController {
         var fileNames = Set<String>()
         var hasDuplicates = false
         for item in items {
-            guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { continue }
+            guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
             let fileName = fileURL.lastPathComponent
             if fileNames.contains(fileName) {
                 hasDuplicates = true
@@ -711,7 +729,7 @@ extension ViewController {
         // 记录操作到日志
         // Record operation to log
         var sourceFiles = items.compactMap { item -> String? in
-            guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { return nil }
+            guard let fileURL = resolvePasteboardFileURL(from: item) else { return nil }
             return fileURL.lastPathComponent
         }
         
@@ -765,7 +783,7 @@ extension ViewController {
         let sharedMergeState = MergeConflictState()
         
         for item in items {
-            guard let fileURL = URL(string: item.string(forType: .fileURL) ?? "") else { continue }
+            guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
             guard FileManager.default.fileExists(atPath: fileURL.path) else {
                 log("Failed to move \(fileURL): source does not exist", level: .error)
                 continue
@@ -775,7 +793,7 @@ extension ViewController {
             
             // 如果是在同一目录移动，则不作动作
             // If moving in same directory, do nothing
-            var isInSameFolder = fileURL.deletingLastPathComponent() == destinationURL
+            let isInSameFolder = isSameFileSystemItem(fileURL.deletingLastPathComponent(), destinationURL)
             if isInSameFolder {
                 continue
             }
@@ -922,12 +940,13 @@ extension ViewController {
         
         let ifHasPermission = requestAppleEventsPermission()
         let isShiftPressed = isShiftKeyPressed()
+        let hasExternalVolume = urls.contains { VolumeManager.shared.isExternalVolume($0) }
         
         let alert = NSAlert()
         alert.messageText = NSLocalizedString("Delete", comment: "删除")
         if isShiftPressed {
             alert.informativeText = NSLocalizedString("ask-to-delete-shift", comment: "你确定要将这些文件永久删除吗？此操作无法撤销。")
-        }else if VolumeManager.shared.isExternalVolume(urls.first!) {
+        }else if hasExternalVolume {
             alert.informativeText = NSLocalizedString("ask-to-delete-external", comment: "此目录不支持移动到废纸篓。将立即删除这些项目，此操作无法撤销。")
         }else{
             if ifHasPermission{
@@ -944,7 +963,7 @@ extension ViewController {
         alert.icon = NSImage(named: NSImage.cautionName)
 
         var response: NSApplication.ModalResponse = .alertFirstButtonReturn
-        if isShowPrompt || !ifHasPermission || VolumeManager.shared.isExternalVolume(urls.first!) {
+        if isShowPrompt || isShiftPressed || !ifHasPermission || hasExternalVolume {
             response = alert.runModal()
         }
 
@@ -1434,8 +1453,8 @@ extension ViewController {
         }
         
         // Remove source directory if it's now empty or all items were moved
-        let remaining = try? fm.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: [])
-        if remaining?.isEmpty ?? true {
+        if let remaining = try? fm.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: nil, options: []),
+           remaining.isEmpty {
             try? fm.removeItem(at: sourceURL)
         }
         
