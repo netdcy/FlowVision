@@ -1582,6 +1582,13 @@ extension ViewController {
                 // Step 1: Generate final target name list
                 var finalNames: [(originalUrl: URL, finalUrl: URL)] = []
                 var nameIndex = 1
+
+                // 用磁盘上的实际路径判断目标是否会在临时重命名阶段腾出。
+                lazy var sourcePaths = Set(urls.map { $0.resolvingActualFilePath().path })
+                func hasRenameConflict(_ target: URL) -> Bool {
+                    FileManager.default.fileExists(atPath: target.path) &&
+                        !sourcePaths.contains(target.resolvingActualFilePath().path)
+                }
                 
                 for originalUrl in urls {
                     var newName = newBaseName
@@ -1602,11 +1609,7 @@ extension ViewController {
                             newUrl = originalUrl.deletingLastPathComponent().appendingPathComponent(newName)
                             nameIndex += 1
                             
-                            // 检查是否存在同名文件，但排除当前待重命名列表中的文件
-                            // Check if file with same name exists, but exclude files in current rename list
-                            if FileManager.default.fileExists(atPath: newUrl.path) &&
-                                 !urls.contains(where: { $0.path.lowercased() == newUrl.path.lowercased() })
-                            {
+                            if hasRenameConflict(newUrl) {
                                 collision = true
                                 
                                 let alert = NSAlert()
@@ -1632,10 +1635,7 @@ extension ViewController {
                             // Name unchanged, nothing to do
                             return false
                         }
-                        // 允许仅大小写变更的重命名（如 A.jpg -> a.jpg），因为在大小写不敏感文件系统上它们指向同一文件
-                        // Allow case-only renames (e.g. A.jpg -> a.jpg) since they refer to the same file on case-insensitive filesystems
-                        let isCaseOnlyRename = originalUrl.path.lowercased() == newUrl.path.lowercased()
-                        if FileManager.default.fileExists(atPath: newUrl.path) && !isCaseOnlyRename {
+                        if hasRenameConflict(newUrl) {
                             showAlert(message: NSLocalizedString("renaming-conflict", comment: "该名称的文件已存在，请选择其他名称。"))
                             allSuccess = false
                             return false
