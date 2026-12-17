@@ -1667,13 +1667,9 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                 log("Time taken to start loading first image: \(timeInterval) seconds")
                             }
                             
-                            var revisedSize = NSSize(width: thumbSize.width-2*publicVar.profile.ThumbnailBorderThickness, height: thumbSize.height-2*publicVar.profile.ThumbnailBorderThickness-publicVar.profile.ThumbnailFilenamePadding)
-                            if publicVar.profile.layoutType == .grid {
-                                var size = originalSize ?? DEFAULT_SIZE
-                                if size.width == 0 || size.height == 0 {size=DEFAULT_SIZE}
-                                let rect = AVMakeRect(aspectRatio: size, insideRect: CGRect(origin: CGPoint(x: 0, y: 0), size: revisedSize))
-                                revisedSize = NSSize(width: round(rect.size.width), height: round(rect.size.height))
-                            }
+                            // recalcLayout 已将网格缩略图等比缩放并取整，再次缩放可能使短边变为 0。
+                            // recalcLayout already fits and rounds grid thumbnails. Fitting again can round the short side to zero.
+                            let revisedSize = NSSize(width: thumbSize.width-2*publicVar.profile.ThumbnailBorderThickness, height: thumbSize.height-2*publicVar.profile.ThumbnailBorderThickness-publicVar.profile.ThumbnailFilenamePadding)
                             // log(max(revisedSize.width,revisedSize.height),level: .debug)
                             
                             var imageExist=false
