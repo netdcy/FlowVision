@@ -1036,19 +1036,20 @@ class TaskPool {
                 prioritySum+=pri
             }
         }
+        if prioritySum <= 0.0 {return nil}
         let randPos=Double.random(in: 0.0...prioritySum)
         prioritySum=0.0
-        var queueName=pool.first!.key
+        var queueName: String? = nil
         for (key,pri) in priority {
             if pool[key]!.count != 0 {
-                prioritySum+=pri
-            }
-            if randPos<=prioritySum {
                 queueName=key
-                break
+                prioritySum+=pri
+                if randPos<=prioritySum {
+                    break
+                }
             }
         }
-        if pool[queueName]!.count != 0 {
+        if let queueName = queueName {
             return pool[queueName]!.popFirst()
         }else{
             return nil
