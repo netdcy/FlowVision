@@ -1305,6 +1305,7 @@ extension WindowController: NSToolbarDelegate {
         }
         
         menu.addItem(exifMenuItem)
+        for item in menu.items where item.action != nil && item.target == nil { item.target = self }
         
         if let button = sender as? NSButton {
             let buttonFrame = button.convert(button.bounds, to: nil)
@@ -1476,6 +1477,7 @@ extension WindowController: NSToolbarDelegate {
         statusItem.isEnabled = false
 
         let clearItem = menu.addItem(withTitle: NSLocalizedString("Clear All Filters", comment: "清除所有过滤条件"), action: #selector(actClearAllTagsAndRatingFilters), keyEquivalent: "")
+        clearItem.target = self
         clearItem.isEnabled = hasActiveFilter
 
         menu.addItem(NSMenuItem.separator())
@@ -1562,7 +1564,7 @@ extension WindowController: NSToolbarDelegate {
 //            menu.addItem(menuItem)
 //        }
         
-        
+        for item in menu.items where item.action != nil { item.target = self }
         if let button = sender as? NSButton {
             let buttonFrame = button.convert(button.bounds, to: nil)
             let menuLocation = NSPoint(x: 0, y: buttonFrame.height + 4)
@@ -1880,6 +1882,7 @@ extension WindowController: NSToolbarDelegate {
             switchToDarkMode.state = (theme == .darkAqua) ? .on : .off
         }
         
+        for item in menu.items where item.action != nil { item.target = self }
         if let button = sender as? NSButton {
             let buttonFrame = button.convert(button.bounds, to: nil)
             let menuLocation = NSPoint(x: 0, y: buttonFrame.height + 4)

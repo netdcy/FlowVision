@@ -144,6 +144,7 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
                 
                 for (sortType, title) in sortTypes {
                     let item = sortSubmenu.addItem(withTitle: title, action: #selector(actSortByType(_:)), keyEquivalent: "")
+                    item.target = self
                     item.representedObject = sortType
                     if sortType == currentDirTreeSortType {
                         item.state = .on
@@ -204,6 +205,7 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
                 finderTagMenu.addItem(NSMenuItem.separator())
                 finderTagMenu.addItem(withTitle: NSLocalizedString("Learn More...", comment: "了解更多..."), action: #selector(actTagLearnMore), keyEquivalent: "")
 
+                for item in finderTagMenu.items where item.action != nil { item.target = self }
                 menu.addItem(finderTagMenuItem)
                 
                 menu.addItem(NSMenuItem.separator())
@@ -228,6 +230,7 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
             let actionItemRefresh = menu.addItem(withTitle: NSLocalizedString("Refresh", comment: "刷新"), action: #selector(refreshAll), keyEquivalent: "r")
             actionItemRefresh.keyEquivalentModifierMask = [.command]
 
+            for item in menu.items where item.action != nil { item.target = self }
             menu.delegate = self
 
             return menu
