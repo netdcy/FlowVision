@@ -5137,6 +5137,113 @@
         }
       }
     },
+    "cannot-replace-source" : {
+      "comment" : "不能替换源项目或包含它的文件夹。",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن استبدال العنصر المصدر أو مجلد يحتوي عليه."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Quellobjekt oder ein Ordner, der es enthält, kann nicht ersetzt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cannot replace the source item or a folder that contains it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede reemplazar el elemento de origen ni una carpeta que lo contenga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de remplacer l’élément source ou un dossier qui le contient."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è possibile sostituire l’elemento di origine o una cartella che lo contiene."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー元または移動元の項目や、その項目を含むフォルダは置き換えられません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원본 항목이나 원본 항목이 포함된 폴더는 대치할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het brononderdeel of een map die het bevat, kan niet worden vervangen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zastąpić elementu źródłowego ani zawierającego go folderu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível substituir o item de origem nem uma pasta que o contenha."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível substituir o elemento de origem nem uma pasta que o contenha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нельзя заменить исходный объект или папку, в которой он находится."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det går inte att ersätta källobjektet eller en mapp som innehåller det."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaynak öğe veya onu içeren bir klasör değiştirilemez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不能替换源项目或包含它的文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法取代來源項目或包含它的檔案夾。"
+          }
+        }
+      }
+    },
     "Case Sensitive" : {
       "comment" : "区分大小写",
       "localizations" : {

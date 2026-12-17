@@ -379,6 +379,14 @@ extension ViewController {
         }
     }
 
+    private func removeReplacementTarget(_ target: URL, source: URL, state: FileOperationState) throws {
+        if isSameFileSystemItem(source, target) || isDestination(source, sameAsOrInside: target) {
+            showAlert(message: NSLocalizedString("cannot-replace-source", comment: "不能替换源项目或包含它的文件夹。") + "\n" + target.path)
+            throw CocoaError(.fileWriteFileExists)
+        }
+        try state.removeItem(at: target)
+    }
+
     func handlePaste(targetURL: URL? = nil, pasteboard: NSPasteboard = NSPasteboard.general) {
         // 如果是剪切模式，执行移动操作而非复制
         // If in cut mode, perform move operation instead of copy
@@ -540,7 +548,7 @@ extension ViewController {
                 
                 if shouldReplaceAll {
                     do {
-                        try sharedMergeState.removeItem(at: destURL)
+                        try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
                         try sharedMergeState.copyItem(at: fileURL, to: destURL)
                         successfulDestURLs.append(destURL.absoluteString)
                         publicVar.fileChangedCount += 1
@@ -575,7 +583,7 @@ extension ViewController {
                     switch userChoice {
                     case .replace:
                         do {
-                            try sharedMergeState.removeItem(at: destURL)
+                            try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
                             try sharedMergeState.copyItem(at: fileURL, to: destURL)
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
@@ -585,7 +593,7 @@ extension ViewController {
                     case .replaceAll:
                         shouldReplaceAll = true
                         do {
-                            try sharedMergeState.removeItem(at: destURL)
+                            try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
                             try sharedMergeState.copyItem(at: fileURL, to: destURL)
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
@@ -823,7 +831,7 @@ extension ViewController {
                 
                 if shouldReplaceAll {
                     do {
-                        try sharedMergeState.removeItem(at: destURL)
+                        try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
                         try sharedMergeState.moveItem(at: fileURL, to: destURL)
                         successfulDestURLs.append(destURL.absoluteString)
                         publicVar.fileChangedCount += 1
@@ -858,7 +866,7 @@ extension ViewController {
                     switch userChoice {
                     case .replace:
                         do {
-                            try sharedMergeState.removeItem(at: destURL)
+                            try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
                             try sharedMergeState.moveItem(at: fileURL, to: destURL)
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
@@ -868,7 +876,7 @@ extension ViewController {
                     case .replaceAll:
                         shouldReplaceAll = true
                         do {
-                            try sharedMergeState.removeItem(at: destURL)
+                            try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
                             try sharedMergeState.moveItem(at: fileURL, to: destURL)
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
@@ -1248,7 +1256,7 @@ extension ViewController {
             } else if destExists {
                 if itemURL.lastPathComponent == ".DS_Store" {
                     do {
-                        try state.removeItem(at: destItemURL)
+                        try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                         try state.copyItem(at: itemURL, to: destItemURL)
                     } catch {
                         log("Merge copy failed (.DS_Store): \(error)", level: .error)
@@ -1257,7 +1265,7 @@ extension ViewController {
                 }
                 if state.shouldReplaceAll {
                     do {
-                        try state.removeItem(at: destItemURL)
+                        try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                         try state.copyItem(at: itemURL, to: destItemURL)
                     } catch {
                         log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
@@ -1278,7 +1286,7 @@ extension ViewController {
                     switch choice {
                     case .replace:
                         do {
-                            try state.removeItem(at: destItemURL)
+                            try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                             try state.copyItem(at: itemURL, to: destItemURL)
                         } catch {
                             log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
@@ -1287,7 +1295,7 @@ extension ViewController {
                     case .replaceAll:
                         state.shouldReplaceAll = true
                         do {
-                            try state.removeItem(at: destItemURL)
+                            try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                             try state.copyItem(at: itemURL, to: destItemURL)
                         } catch {
                             log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
@@ -1300,7 +1308,7 @@ extension ViewController {
                             }
                         } else {
                             do {
-                                try state.removeItem(at: destItemURL)
+                                try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                                 try state.copyItem(at: itemURL, to: destItemURL)
                             } catch {
                                 log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
@@ -1387,7 +1395,7 @@ extension ViewController {
             } else if destExists {
                 if itemURL.lastPathComponent == ".DS_Store" {
                     do {
-                        try state.removeItem(at: destItemURL)
+                        try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                         try state.moveItem(at: itemURL, to: destItemURL)
                     } catch {
                         log("Merge move failed (.DS_Store): \(error)", level: .error)
@@ -1396,7 +1404,7 @@ extension ViewController {
                 }
                 if state.shouldReplaceAll {
                     do {
-                        try state.removeItem(at: destItemURL)
+                        try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                         try state.moveItem(at: itemURL, to: destItemURL)
                     } catch {
                         log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
@@ -1417,7 +1425,7 @@ extension ViewController {
                     switch choice {
                     case .replace:
                         do {
-                            try state.removeItem(at: destItemURL)
+                            try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                             try state.moveItem(at: itemURL, to: destItemURL)
                         } catch {
                             log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
@@ -1426,7 +1434,7 @@ extension ViewController {
                     case .replaceAll:
                         state.shouldReplaceAll = true
                         do {
-                            try state.removeItem(at: destItemURL)
+                            try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                             try state.moveItem(at: itemURL, to: destItemURL)
                         } catch {
                             log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
@@ -1439,7 +1447,7 @@ extension ViewController {
                             }
                         } else {
                             do {
-                                try state.removeItem(at: destItemURL)
+                                try removeReplacementTarget(destItemURL, source: itemURL, state: state)
                                 try state.moveItem(at: itemURL, to: destItemURL)
                             } catch {
                                 log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
