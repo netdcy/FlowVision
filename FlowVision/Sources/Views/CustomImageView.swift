@@ -181,7 +181,10 @@ class IntegerImageView: CustomImageView {
             
             // Calculate rounded origin and size
             let newRoundedOrigin = CGPoint(x: round(newValue.origin.x), y: round(newValue.origin.y))
-            let newRoundedSize = CGSize(width: round(newValue.size.width), height: round(newValue.size.height))
+            // 仅大图按像素取整，避免 Retina 屏幕上 100% 显示时奇数像素的边长多出一个像素。
+            // Round large images to pixels so odd dimensions stay exact at 100% zoom on Retina displays.
+            let scale = self is CustomLargeImageView ? (window?.backingScaleFactor ?? 1) : 1
+            let newRoundedSize = CGSize(width: round(newValue.size.width * scale) / scale, height: round(newValue.size.height * scale) / scale)
             
             // Only update the frame if it actually needs to change
             if super.frame.origin != newRoundedOrigin || super.frame.size != newRoundedSize {
