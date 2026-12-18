@@ -132,6 +132,8 @@ class CoreAreaView: NSView {
     override func awakeFromNib() {
         super.awakeFromNib()
         registerForDraggedTypes([.fileURL] + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) })
+        // Trackpad touches
+        allowedTouchTypes.insert(.indirect)
     }
     
     // 进入、悬停和放下使用同一套判断，避免光标允许但实际执行另一种操作。
