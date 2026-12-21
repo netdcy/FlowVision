@@ -1,101 +1,23 @@
 //
-//  KeyShutcut.swift
+//  KeyShortcut.swift
 //  FlowVision
+//
+//  Dispatcher: receives NSEvent keyDowns, runs the hard-coded keys (quick search,
+//  NavigationKey, text editing) first, then matches the rest against ShortcutStore
+//  and runs the bound action.
 //
 
 import Foundation
 import Cocoa
 
 extension ViewController {
-    
-    private func handleTextEditingShortcuts(
-        characters: String,
-        specialKey: NSEvent.SpecialKey,
-        noModifierKey: Bool,
-        isOnlyShiftPressed: Bool,
-        isOnlyCommandPressed: Bool
-    ) -> Bool {
-        if specialKey == .home {
-            if noModifierKey {
-                NSApp.keyWindow?.firstResponder?.moveToBeginningOfDocument(nil)
-                return true
-            }
-            if isOnlyShiftPressed {
-                NSApp.keyWindow?.firstResponder?.moveToBeginningOfDocumentAndModifySelection(nil)
-                return true
-            }
-            return false
-        }
-        if specialKey == .end {
-            if noModifierKey {
-                NSApp.keyWindow?.firstResponder?.moveToEndOfDocument(nil)
-                return true
-            }
-            if isOnlyShiftPressed {
-                NSApp.keyWindow?.firstResponder?.moveToEndOfDocumentAndModifySelection(nil)
-                return true
-            }
-            return false
-        }
-        if isOnlyCommandPressed {
-            switch characters {
-            case "a":
-                NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil)
-                return true
-            case "c":
-                NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: nil)
-                return true
-            case "v":
-                NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil)
-                return true
-            case "x":
-                NSApp.sendAction(#selector(NSText.cut(_:)), to: nil, from: nil)
-                return true
-            case "z":
-                NSApp.sendAction(Selector(("undo:")), to: nil, from: nil)
-                return true
-            default:
-                break
-            }
-        }
-        return false
-    }
 
-    func KeyShortcutManager (event: NSEvent) -> NSEvent?
-    {
+    func KeyShortcutManager(event: NSEvent) -> NSEvent? {
         // 分屏时，键盘事件只交给活动窗格，否则同一按键会被每个窗格各处理一次
         // When split, only the active pane takes keyboard events, otherwise every pane would handle the same key
         if !isActivePane {
             return event
         }
-        
-        // 获取修饰键
-        // Get modifier keys
-        let modifierFlags = event.modifierFlags
-        // 检测是否按下了 Control 键
-        // Detect if Control key is pressed
-        let isCtrlPressed = modifierFlags.contains(.control)
-        // 检测是否按下了 Command 键
-        // Detect if Command key is pressed
-        let isCommandPressed = modifierFlags.contains(.command)
-        // 检测是否按下了 Option 键
-        // Detect if Option key is pressed
-        let isAltPressed = modifierFlags.contains(.option)
-        // 检测是否按下了 Shift 键
-        // Detect if Shift key is pressed
-        let isShiftPressed = modifierFlags.contains(.shift)
-        // 检测是否按下了 Fn 键 (部分按键例如方向键按下时此值也为true)
-        // Detect if Fn key is pressed (some keys like arrow keys also set this to true)
-        let isFnPressed = modifierFlags.contains(.function)
-        
-        let noModifierKey = !isCommandPressed && !isAltPressed && !isCtrlPressed && !isShiftPressed
-        let isOnlyCommandPressed = isCommandPressed && !isAltPressed && !isCtrlPressed && !isShiftPressed
-        let isOnlyAltPressed = !isCommandPressed && isAltPressed && !isCtrlPressed && !isShiftPressed
-        let isOnlyCtrlPressed = !isCommandPressed && !isAltPressed && isCtrlPressed && !isShiftPressed
-        let isOnlyShiftPressed = !isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed
-        
-        let characters = (event.charactersIgnoringModifiers ?? "").lowercased()
-        let specialKey = event.specialKey ?? .f30
 
         // 严格按窗口隔离：非本窗口事件只对本窗口挂载的Sheet或当前Modal放行文本编辑键，绝不劫持其他窗口/标签页
         // Isolate by window: only forward text-editing keys for this window's sheet or the active modal, never hijack other windows/tabs
@@ -107,22 +29,13 @@ extension ViewController {
                 ? NSApp.mainWindow
                 : (NSApp.delegate as? AppDelegate)?.windowControllers.first?.window
             let isActiveModal = (eventWindow === NSApp.modalWindow && browserWindow === primaryBrowserWindow)
-            if (isOwnedSheet || isActiveModal),
-               handleTextEditingShortcuts(characters: characters, specialKey: specialKey, noModifierKey: noModifierKey, isOnlyShiftPressed: isOnlyShiftPressed, isOnlyCommandPressed: isOnlyCommandPressed) {
+            if (isOwnedSheet || isActiveModal) && handleTextEditingShortcuts(event) {
                 return nil
             }
             return event
         }
 
-        // 把按键信息打印出来，用于调试不同键盘的键值差异
-        var modifierStrings: [String] = []
-        if isCommandPressed { modifierStrings.append("Command") }
-        if isAltPressed { modifierStrings.append("Option") }
-        if isCtrlPressed { modifierStrings.append("Control") }
-        if isShiftPressed { modifierStrings.append("Shift") }
-        if isFnPressed { modifierStrings.append("Fn") }
-        let modifierDescription = modifierStrings.isEmpty ? "None" : modifierStrings.joined(separator: "+")
-        log("Key Event Debug - characters: \(characters), keyCode: \(event.keyCode), specialKey: \(specialKey), modifierFlags: \(modifierFlags.rawValue), Modifiers: \(modifierDescription)", level: .debug)
+        logKeyEvent(event)
 
         // 模态弹窗或Sheet挂载期间，本窗口不响应浏览器快捷键
         // Do not handle browser shortcuts while a modal or sheet is active on this window
@@ -130,925 +43,409 @@ extension ViewController {
             return event
         }
 
-        // 搜索浮层打开时，仅处理关闭、文本编辑键与少量全局切换快捷键，其余直接交给searchField
-        // While search overlay is open, only handle dismiss, text-editing keys, and global toggles
+        // The search field owns typing: only dismiss, text editing and actions scoped
+        // to `.search` run while the overlay is open.
         if publicVar.isInSearchState {
-            if event.keyCode == 53 {
+            if event.keyCode == KeyChord.escKeyCode {
                 closeSearchOverlay()
                 return nil
             }
-            if handleTextEditingShortcuts(characters: characters, specialKey: specialKey, noModifierKey: noModifierKey, isOnlyShiftPressed: isOnlyShiftPressed, isOnlyCommandPressed: isOnlyCommandPressed) {
-                return nil
-            }
-            let isSearchAllowedShortcut = specialKey == .f3
-                || (isCommandPressed && isShiftPressed && !isAltPressed && !isCtrlPressed && ["r", "f", "t"].contains(characters))
-            if !isSearchAllowedShortcut {
-                return event
-            }
+            return (handleTextEditingShortcuts(event) || dispatchBoundKey(event)) ? nil : event
         }
 
         // Tab按语义识别，并在快捷键节流前处理。
         // Recognize Tab semantically and handle it before shortcut throttling.
-        if (specialKey == .tab || specialKey == .backTab) && (noModifierKey || isOnlyShiftPressed),
-           moveBrowserFocus(backward: isShiftPressed || specialKey == .backTab) {
+        if event.navigationKey == .focusCycle
+            && moveBrowserFocus(backward: event.modifierFlags.contains(.shift)) {
             return nil
         }
-
-        // 快速搜索
-        // Quick search
-        if characters.count == 1 && (characters.first!.isLetter || characters.first!.isNumber) && noModifierKey {
-            if !publicVar.isInLargeView {
-                if quickSearchState || globalVar.useQuickSearch {
-                    quickSearch(characters)
-                    return nil
-                }
-            }
-        }
-        
-        // 快速搜索唤起键
-        // Quick search activation key
-        if characters == "q" && noModifierKey {
-            if !publicVar.isInLargeView {
-                if !quickSearchState && !globalVar.useQuickSearch {
-                    quickSearch("backspace")
-                    return nil
-                }
-            }
-        }
-        
-        // 快速搜索删除键
-        // Quick search delete key
-        if specialKey == .delete && noModifierKey {
-            if !publicVar.isInLargeView {
-                if quickSearchState {
-                    quickSearch("backspace")
-                    return nil
-                }
-                if globalVar.useQuickSearch {
-                    return nil
-                }
-            }
-        }
-        
-        // 快速搜索Esc退出键
-        // Quick search Esc exit key
-        if event.keyCode == 53 {
-            if !publicVar.isInLargeView {
-                if quickSearchState {
-                    quickSearchText = ""
-                    quickSearchState = false
-                    coreAreaView.hideInfo(force: true)
-                    return nil
-                }
-            }
-        }
-        
-        // 防止过快触发事件
-        // Prevent events from triggering too quickly
-        if !publicVar.timer.intervalSafe(name: "keyEvent", second: 0.1) {
-            return event
-        }
-        
-        // 检查按键是否是 Command+Shift+"R" 键
-        // Check if key is Command+Shift+"R"
-        if characters == "r" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
-            if !publicVar.isInLargeView{
-                toggleRecursiveMode()
-                return nil
-            }
-        }
-        // 检查按键是否是 Command+Shift+"F" 键
-        // Check if key is Command+Shift+"F"
-        if characters == "f" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
-            if !publicVar.isInLargeView{
-                toggleRecursiveContainFolder()
-                return nil
-            }
-        }
-        // 检查按键是否是 Command+Shift+"T" 键
-        // Check if key is Command+Shift+"T"
-        if characters == "t" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
-            handleReopenClosedTabs()
+        if handleQuickSearch(event) { return nil }
+        // OCR text selection keeps Home/End and Cmd+ACVXZ away from viewer bindings.
+        if publicVar.isInLargeView && largeImageView.isInOcrState && handleTextEditingShortcuts(event) {
             return nil
         }
-        // 检查按键是否是 F3 键
-        // Check if key is F3
-        if specialKey == .f3 {
-            if !publicVar.isInLargeView{
-                toggleSearchOverlay()
-                return nil
-            }
-        }
-        
-        if publicVar.isInSearchState {
-            return event
-        }
-
-        do {
-            
-            // 检查按键是否是 "A" 键
-            // Check if key is "A"
-            // RTL: A/D swap large image and folder direction
-            let isRTL_AD = view.userInterfaceLayoutDirection == .rightToLeft
-            if characters == "a" && noModifierKey {
-                if publicVar.isInLargeView{
-                    isRTL_AD ? nextLargeImage() : previousLargeImage()
-                }else{
-                    closeLargeImage(0)
-                    switchDirByDirection(direction: isRTL_AD ? .right : .left, stackDeep: 0)
-                }
-                return nil
-            }
-            // 检查按键是否是 "D" 键
-            // Check if key is "D"
-            if characters == "d" && noModifierKey {
-                if publicVar.isInLargeView{
-                    isRTL_AD ? previousLargeImage() : nextLargeImage()
-                }else{
-                    closeLargeImage(0)
-                    switchDirByDirection(direction: isRTL_AD ? .left : .right, stackDeep: 0)
-                }
-                return nil
-            }
-            // 检查按键是否是 "W" 键
-            // Check if key is "W"
-            if characters == "w" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.zoom(direction: +1)
-                }else{
-                    closeLargeImage(0)
-                    switchDirByDirection(direction: .up, stackDeep: 0)
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 "Z" 键
-            // Check if key is "Z"
-            if characters == "z" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.zoom100()
-                }
-            }
-            
-            // 检查按键是否是 "X" 键
-            // Check if key is "X"
-            if characters == "x" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.zoomFit()
-                }
-            }
-            
-            // 检查按键是否是 "S" 键
-            // Check if key is "S"
-            if characters == "s" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.zoom(direction: -1)
-                }else{
-                    closeLargeImage(0)
-                    switchDirByDirection(direction: .down, stackDeep: 0)
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 "Q"
-            // Check if key is "Q"
-            if characters == "q" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.actRotateL()
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 "E"
-            // Check if key is "E"
-            if characters == "e" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.actRotateR()
-                }else{
-                    switchDirByDirection(direction: .down_right, stackDeep: 0)
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 "R" 键
-            // Check if key is "R"
-            if characters == "r" && noModifierKey {
-                // 如果焦点在CollectionView或处于大图模式
-                // If focus is in CollectionView or in large view
-                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
-                    _ = handleRename(urls: publicVar.selectedUrls())
-                    return nil
-                }
-                // 如果焦点在OutlineView
-                // If focus is in OutlineView
-                if publicVar.isOutlineViewFirstResponder {
-                    outlineView.actRename(isByKeyboard: true)
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 "," 键
-            // Check if key is ","
-            if characters == "," && noModifierKey {
-                if publicVar.isInLargeView,
-                   largeImageView.file.type == .video {
-                    largeImageView.specifyABPlayPositionA()
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 "." 键
-            // Check if key is "."
-            if characters == "." && noModifierKey {
-                if publicVar.isInLargeView,
-                   largeImageView.file.type == .video {
-                    largeImageView.specifyABPlayPositionB()
-                }
-                return nil
-            }
-
-            // 检查按键是否是 "J" 键
-            // Check if key is "J"
-            if characters == "j" && noModifierKey {
-                if publicVar.isInLargeView,
-                   largeImageView.file.type == .video {
-                    largeImageView.actRememberPlayPosition()
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 "K" 键
-            // Check if key is "K"
-            if characters == "k" && noModifierKey {
-                if publicVar.isInLargeView,
-                   largeImageView.file.type == .video {
-                    largeImageView.actABPlay()
-                }
-                return nil
-            }
-
-            // 检查按键是否是 "L" 键
-            // Check if key is "L"
-            if characters == "l" && noModifierKey {
-                if publicVar.isInLargeView,
-                   largeImageView.file.type == .video {
-                    largeImageView.actSequentialPlay()
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 Cmd + "R" / F5 键
-            // Check if key is Cmd + "R" / F5
-            if (characters == "r" && isOnlyCommandPressed) || specialKey == .f5 {
-                handleUserRefresh()
-                return nil
-            }
-            
-            // 检查按键是否是 Command+[ 键
-            // Check if key is Command+[
-            if characters == "[" && isOnlyCommandPressed {
-                if publicVar.isInLargeView{
-                    previousLargeImage()
-                } else {
-                    handleHistoryBack()
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 Command+] 键
-            // Check if key is Command+]
-            if characters == "]" && isOnlyCommandPressed {
-                if publicVar.isInLargeView{
-                    nextLargeImage()
-                } else {
-                    handleHistoryForward()
-                }
-                return nil
-            }
-
-            // 检查按键是否是 Command+Shift+"N" 键
-            // Check if key is Command+Shift+"N"
-            if characters == "n" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
-                if !publicVar.isInLargeView{
-                    _ = handleNewFolder()
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 Command+Shift+"V" 键
-            // Check if key is Command+Shift+"V"
-            if characters == "v" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed {
-                if !publicVar.isInLargeView{
-                    toggleAutoPlayVisibleVideo()
-                    return nil
-                }
-            }
-
-            // 检查按键是否是 Command+Shift+"E" 键
-            // Check if key is Command+Shift+"E"
-            if characters == "e" && isCommandPressed && !isAltPressed && !isCtrlPressed && isShiftPressed && EDIT_FEATURE_ENABLED {
-                if publicVar.isInLargeView{
-                    largeImageView.enterEditMode(){ editedImage in
-                        // editedImage 是编辑完成后的图片
-                        self.largeImageView.imageView.image = editedImage
-                    }
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 Command+⬅️➡️ 键
-            // Check if key is Command+⬅️➡️
-            // RTL: swap frame seek direction
-            if (specialKey == .leftArrow || specialKey == .rightArrow) && isOnlyCommandPressed {
-                if publicVar.isInLargeView,
-                   largeImageView.file.type == .video {
-                    let isRTL_Cmd = view.userInterfaceLayoutDirection == .rightToLeft
-                    if specialKey == .leftArrow {
-                        largeImageView.seekVideoByFrame(direction: isRTL_Cmd ? 1 : -1)
-                    }else{
-                        largeImageView.seekVideoByFrame(direction: isRTL_Cmd ? -1 : 1)
-                    }
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 Command+⬆️ 键
-            // Check if key is Command+⬆️
-            if (specialKey == .upArrow && isOnlyCommandPressed) || (specialKey == .home && noModifierKey) {
-                if publicVar.isInLargeView{
-                    locateLargeImage(direction: -2)
-                }else{
-                    if let scrollView = collectionView.enclosingScrollView {
-                        scrollView.contentView.scroll(to: NSPoint(x: 0, y: 0))
-                        scrollView.reflectScrolledClipView(scrollView.contentView)
-                        DispatchQueue.main.async { [weak self] in
-                            self?.setLoadThumbPriority(ifNeedVisable: true)
-                        }
-                    }
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 Command+⬇️ 键
-            // Check if key is Command+⬇️
-            if (specialKey == .downArrow && isOnlyCommandPressed) || (specialKey == .end && noModifierKey) {
-                if publicVar.isInLargeView{
-                    locateLargeImage(direction: 2)
-                }else{
-                    if let scrollView = collectionView.enclosingScrollView {
-                        let newOrigin = NSPoint(x: 0, y: collectionView.bounds.height - scrollView.contentSize.height)
-                        scrollView.contentView.scroll(to: newOrigin)
-                        scrollView.reflectScrolledClipView(scrollView.contentView)
-                        DispatchQueue.main.async { [weak self] in
-                            self?.setLoadThumbPriority(ifNeedVisable: true)
-                        }
-                    }
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 Opt+⬆️ 键
-            // Check if key is Opt+⬆️
-            if (specialKey == .upArrow && isOnlyAltPressed) || (specialKey == .pageUp && noModifierKey) {
-                if !publicVar.isInLargeView{
-                    if let scrollView = collectionView.enclosingScrollView {
-                        let currentOrigin = scrollView.contentView.bounds.origin
-                        let pageHeight = scrollView.contentSize.height
-                        
-                        // Calculate the new y position by subtracting the page height from the current y position.
-                        let newY = max(currentOrigin.y - pageHeight, 0)
-                        let newOrigin = NSPoint(x: currentOrigin.x, y: newY)
-                        
-                        // Scroll to the new origin
-                        scrollView.contentView.scroll(to: newOrigin)
-                        scrollView.reflectScrolledClipView(scrollView.contentView)
-                        
-                        DispatchQueue.main.async { [weak self] in
-                            self?.setLoadThumbPriority(ifNeedVisable: true)
-                        }
-                    }
-                    return nil
-                }
-            }
-            
-            
-            // 检查按键是否是 Opt+⬇️ 键
-            // Check if key is Opt+⬇️
-            if (specialKey == .downArrow && isOnlyAltPressed) || (specialKey == .pageDown && noModifierKey) {
-                if !publicVar.isInLargeView{
-                    if let scrollView = collectionView.enclosingScrollView {
-                        let currentOrigin = scrollView.contentView.bounds.origin
-                        let pageHeight = scrollView.contentSize.height
-                        
-                        // Calculate the new y position by adding the page height to the current y position.
-                        let newY = min(currentOrigin.y + pageHeight, collectionView.bounds.height - pageHeight)
-                        let newOrigin = NSPoint(x: currentOrigin.x, y: newY)
-                        
-                        // Scroll to the new origin
-                        scrollView.contentView.scroll(to: newOrigin)
-                        scrollView.reflectScrolledClipView(scrollView.contentView)
-                        
-                        DispatchQueue.main.async { [weak self] in
-                            self?.setLoadThumbPriority(ifNeedVisable: true)
-                        }
-                    }
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 Esc 键
-            // Check if key is Esc
-            if event.keyCode == 53 {
-                if globalVar.isEscKeyToGoBack {                 
-                    if publicVar.isInLargeView{
-                        closeLargeImage(0)
-                        return nil
-                    }else{
-                        if publicVar.isCollectionViewFirstResponder{
-                            collectionView.deselectAll(nil)
-                        }
-                        return nil
-                    }
-                } else {
-                    self.view.window?.close()
-                }
-            }
-            
-            // 检查按键是否是 Delete(117) Backspace(51) 键
-            // Check if key is Delete(117) Backspace(51)
-            if specialKey == .delete || specialKey == .backspace || specialKey == .deleteForward {
-                // 如果焦点在CollectionView或处于大图模式
-                // If focus is in CollectionView or in large view
-                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
-                    _ = handleDelete(isShowPrompt: !isCommandPressed)
-                    return nil
-                }
-                // 如果焦点在OutlineView
-                // If focus is on OutlineView
-                if publicVar.isOutlineViewFirstResponder {
-                    outlineView.actDelete(isByKeyboard: true, isShowPrompt: !isCommandPressed)
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 Opt + 回车、小键盘回车 键
-            // Check if key is Opt + Enter, numpad Enter
-            if (specialKey == .carriageReturn || specialKey == .enter) && isOnlyAltPressed {
-                if let window = view.window {
-                    window.toggleFullScreen(nil)
-                }
-                return nil
-            }
-            
-            // 检查按键是否是 F2、回车、小键盘回车 键
-            // Check if key is F2, Enter, numpad Enter
-            if (specialKey == .f2 || specialKey == .carriageReturn || specialKey == .enter) && noModifierKey {
-                if specialKey == .f2 || !globalVar.isEnterKeyToOpen {
-                    // 如果焦点在CollectionView或处于大图模式
-                    // If focus is in CollectionView or in large view
-                    if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
-                        _ = handleRename(urls: publicVar.selectedUrls())
-                        return nil
-                    }
-                    // 如果焦点在OutlineView
-                    // If focus is in OutlineView
-                    if publicVar.isOutlineViewFirstResponder {
-                        outlineView.actRename(isByKeyboard: true)
-                        return nil
-                    }
-                }else{
-                    if publicVar.isInLargeView{
-                        closeLargeImage(0)
-                        return nil
-                    }else{
-                        if let indexPath = collectionView.selectionIndexPaths.min() {
-                            if publicVar.isCollectionViewFirstResponder{
-                                openLargeImage(indexPath)
-                                return nil
-                            }
-                        }
-                    }
-                }
-            }
-            
-            // 检查按键是否是 空格 键
-            // Check if key is Space
-            if characters == " " && noModifierKey {
-                if publicVar.isInLargeView{
-                    if largeImageView.file.type == .video {
-                        largeImageView.pauseOrResumeVideo()
-                    }else{
-                        closeLargeImage(0)
-                    }
-                    return nil
-                }else{
-                    if let indexPath = collectionView.selectionIndexPaths.min() {
-                        if publicVar.isCollectionViewFirstResponder{
-                            openLargeImage(indexPath)
-                            return nil
-                        }
-                    }
-                }
-            }
-            
-            //                // 检查按键是否是 1、1(小键盘) 键
-            //                if event.keyCode == 18 || event.keyCode == 83 {
-            //                    switchToJustifiedView()
-            //                }
-            //                // 检查按键是否是 2、2(小键盘) 键
-            //                if event.keyCode == 19 || event.keyCode == 84 {
-            //                    switchToWaterfallView()
-            //                }
-            //                // 检查按键是否是 3、3(小键盘) 键
-            //                if event.keyCode == 20 || event.keyCode == 85 {
-            //                    switchToGridView()
-            //                }
-            //                // 检查按键是否是 4、4(小键盘) 键
-            //                if event.keyCode == 21 || event.keyCode == 86 {
-            //                    switchToDetailView()
-            //                }
-            
-            // 检查按键是否是 12345 键
-            // Check if key is 12345
-            if (["1","2","3","4","5"].contains(characters)) && noModifierKey {
-                if view.window?.styleMask.contains(.fullScreen) == true {
-                    return nil
-                }
-                if characters == "1" { // 1
-                    adjustWindowMaximize()
-                    return nil
-                }else if characters == "2"{ // 2
-                    adjustWindowSuitable()
-                    return nil
-                }else if characters == "5"{ // 5
-                    adjustWindowToCenter()
-                    return nil
-                }else{
-                    if publicVar.isInLargeView {
-                        if characters == "3"{ // 3
-                            adjustWindowImageActual()
-                            return nil
-                        }else if characters == "4"{ // 4
-                            adjustWindowImageCurrent()
-                            return nil
-                        }
-                    }
-                }
-            }
-
-            // 检查按键是否是 Command+1~9 键
-            // Check if key is Command+1~9
-            if ["1","2","3","4","5","6","7","8","9"].contains(characters) && isOnlyCommandPressed {
-                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
-                    let index = Int(characters)! - 1
-                    if index < FinderTag.all.count {
-                        handleToggleFinderTag(FinderTag.all[index].name)
-                    }
-                    return nil
-                }
-            }
-
-            // 检查按键是否是 Command+Shift+1~9 键
-            // Check if key is Command+Shift+1~9
-            // if ["1","2","3","4","5","6","7","8","9"].contains(characters) && isCommandPressed && isShiftPressed && !isAltPressed && !isCtrlPressed {
-            //     if publicVar.isCollectionViewFirstResponder {
-            //         let index = Int(characters)! - 1
-            //         toggleFinderTagFilter(index)
-            //         return nil
-            //     }
-            // }
-
-            // 检查按键是否是 Control+1~5 键
-            // Check if key is Command+1~5
-            if ["1","2","3","4","5","0"].contains(characters) && isOnlyCtrlPressed {
-                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
-                    let index = Int(characters)!
-                    handleRating(rating: index)
-                    return nil
-                }
-            }
-
-            // 检查按键是否是 Control+Shift+1~5 键
-            // Check if key is Control+Shift+1~5
-            // if ["1","2","3","4","5","0"].contains(characters) && isCtrlPressed && isShiftPressed && !isAltPressed && !isCommandPressed {
-            //     if publicVar.isCollectionViewFirstResponder {
-            //         let index = Int(characters)!
-            //         toggleRatingFilter(index)
-            //         return nil
-            //     }
-            // }
-            
-            // 检查按键是否是 Opt+1~9 键
-            // Check if key is Opt+1~9
-            if (["1","2","3","4","5","6","7","8","9"].contains(characters)) && isOnlyAltPressed {
-                if !publicVar.isInLargeView {
-                    useCustomProfile(characters)
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 Cmd+Opt+1~9 键
-            // Check if key is Cmd+Opt+1~9
-            if (["1","2","3","4","5","6","7","8","9"].contains(characters)) && isCommandPressed && isAltPressed && !isCtrlPressed && !isShiftPressed {
-                if !publicVar.isInLargeView {
-                    setCustomProfileTo(characters)
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 "U"
-            // Check if key is "U"
-            if characters == "u" && noModifierKey {
-                if publicVar.isInLargeView {
-                    handleGetInfo()
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 "I"
-            // Check if key is "I"
-            if characters == "i" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.actShowExif()
-                    return nil
-                }else{
-                    if publicVar.isOutlineViewFirstResponder{
-                        outlineView.actGetInfo(isByKeyboard: true)
-                        return nil
-                    }
-                    if publicVar.isCollectionViewFirstResponder{
-                        handleGetInfo()
-                        return nil
-                    }
-                }
-            }
-            
-            // 检查按键是否是 "O"
-            // Check if key is "O"
-            if characters == "o" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.actOCR()
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 "P"
-            // Check if key is "P"
-            if characters == "p" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.actQRCode()
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 ➡️、⬇️、PageDown 键
-            // Check if key is ➡️, ⬇️, PageDown
-            let isRTL = view.userInterfaceLayoutDirection == .rightToLeft
-            if (specialKey == .rightArrow || specialKey == .downArrow || specialKey == .pageDown || specialKey == .next) && noModifierKey {
-                if publicVar.isInLargeView{
-                    if largeImageView.file.type == .video && specialKey == .rightArrow {
-                        // RTL: right arrow = backward
-                        largeImageView.seekVideo(direction: isRTL ? -1 : 1)
-                    } else if specialKey == .rightArrow && isRTL {
-                        previousLargeImage()
-                    } else {
-                        nextLargeImage()
-                    }
-                    return nil
-                }
-            }
-            // 检查按键是否是 ⬅️、⬆️、PageUp 键
-            // Check if key is ⬅️, ⬆️, PageUp
-            if (specialKey == .leftArrow || specialKey == .upArrow || specialKey == .pageUp || specialKey == .prev) && noModifierKey {
-                if publicVar.isInLargeView{
-                    if largeImageView.file.type == .video && specialKey == .leftArrow {
-                        // RTL: left arrow = forward
-                        largeImageView.seekVideo(direction: isRTL ? 1 : -1)
-                    } else if specialKey == .leftArrow && isRTL {
-                        nextLargeImage()
-                    } else {
-                        previousLargeImage()
-                    }
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 "⬅️➡️⬆️⬇️" 或 Space/Enter 键
-            // Check if key is "⬅️➡️⬆️⬇️" or Space/Enter
-            if (specialKey == .leftArrow || specialKey == .rightArrow || specialKey == .upArrow || specialKey == .downArrow || characters == " " || ((specialKey == .carriageReturn || specialKey == .enter) && globalVar.isEnterKeyToOpen))
-                && (noModifierKey || isOnlyShiftPressed) {
-                if !publicVar.isInLargeView{
-                    // 如果焦点在OutlineView
-                    // If focus is in OutlineView
-                    if publicVar.isOutlineViewFirstResponder{
-                        if let outlineView = outlineView {
-                            let selectedRow=outlineView.selectedRow
-                            // ⬆️
-                            if specialKey == .upArrow {
-                                if selectedRow > 0 {
-                                    let previousRow = selectedRow - 1
-                                    outlineView.selectRowIndexes(IndexSet(integer: previousRow), byExtendingSelection: false)
-                                    // 可选：滚动视图以确保选中的项可见
-                                    // Optional: Scroll view to ensure selected item is visible
-                                    outlineView.scrollRowToVisible(previousRow)
-                                }
-                                // ⬇️
-                            } else if specialKey == .downArrow {
-                                if selectedRow != -1 && selectedRow < outlineView.numberOfRows - 1 {
-                                    let nextRow = selectedRow + 1
-                                    outlineView.selectRowIndexes(IndexSet(integer: nextRow), byExtendingSelection: false)
-                                    // 可选：滚动视图以确保选中的项可见
-                                    // Optional: Scroll view to ensure selected item is visible
-                                    outlineView.scrollRowToVisible(nextRow)
-                                }
-                                // ⬅️➡️、Space/Enter
-                                // ⬅️➡️, Space/Enter
-                            }else {
-                                // 获取行对应的条目
-                                // Get item corresponding to row
-                                if let item = outlineView.item(atRow: selectedRow) {
-                                    if outlineView.isExpandable(item) {
-                                        if outlineView.isItemExpanded(item) {
-                                            outlineView.collapseItem(item)
-                                        } else {
-                                            outlineView.expandItem(item)
-                                        }
-                                    }
-                                }
-                            }
-                            return nil
-                        }
-                    }
-                    
-                    // 如果焦点在CollectionView
-                    // If focus is in CollectionView
-                    if publicVar.isCollectionViewFirstResponder{
-                        if let collectionView = collectionView,
-                           let scrollView = collectionView.enclosingScrollView,
-                           // 有选中项
-                           // Has selected items
-                            !collectionView.selectionIndexPaths.isEmpty
-                        {
-                            if specialKey == .leftArrow || specialKey == .rightArrow || specialKey == .upArrow || specialKey == .downArrow {
-                                let sortedIndexPaths = collectionView.selectionIndexPaths.sorted()
-                                var currentIndexPath = sortedIndexPaths.first!
-                                if specialKey == .rightArrow || specialKey == .downArrow {
-                                    currentIndexPath = sortedIndexPaths.last!
-                                }
-                                
-                                // 存储当前滚动位置，因为findClosestItem期间会多次滚动
-                                // Store current scroll position, as findClosestItem will scroll multiple times
-                                let savedContentOffset = scrollView.contentView.bounds.origin
-                                
-                                var newIndexPath: IndexPath?
-                                newIndexPath = findClosestItem(currentIndexPath: currentIndexPath, direction: specialKey)
-                                
-                                // 还原滚动位置
-                                // Restore scroll position
-                                scrollView.contentView.setBoundsOrigin(savedContentOffset)
-                                scrollView.reflectScrolledClipView(scrollView.contentView)
-                                
-                                if let newIndexPath = newIndexPath {
-                                    if !(isCommandKeyPressed() || isShiftKeyPressed()) {
-                                        collectionView.deselectAll(nil)
-                                    }
-                                    if let toSelect = collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [newIndexPath]) {
-                                        collectionView.scrollToItems(at: [newIndexPath], scrollPosition: .nearestHorizontalEdge)
-                                        // collectionView.reloadData()
-                                        collectionView.selectItems(at: toSelect, scrollPosition: [])
-                                        collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: toSelect)
-                                        setLoadThumbPriority(ifNeedVisable: true)
-                                    }
-                                }
-                            }
-                            
-                            // 无选中项
-                            // No selected items
-                        }else if let collectionView = collectionView {
-                            
-                            var indexPaths = collectionView.indexPathsForVisibleItems()
-                            
-                            let visibleRectRaw = collectionView.visibleRect
-                            let scrollPos = visibleRectRaw.origin
-                            let scrollWidth = visibleRectRaw.width
-                            let scrollHeight = visibleRectRaw.height
-                            // 注意这里乘了1
-                            // Note: multiplied by 1 here
-                            let visibleRect = NSRect(origin: scrollPos, size: CGSize(width: scrollWidth, height: scrollHeight*1))
-                            indexPaths = indexPaths.filter { indexPath in
-                                let itemFrame = collectionView.layoutAttributesForItem(at: indexPath)?.frame ?? .zero
-                                return itemFrame.intersects(visibleRect)
-                            }
-                            let sortedIndexPaths = indexPaths.sorted { $0.item < $1.item }
-                            
-                            if let newIndexPath = sortedIndexPaths.first,
-                               let toSelect = collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [newIndexPath]) {
-                                collectionView.scrollToItems(at: [newIndexPath], scrollPosition: .nearestHorizontalEdge)
-                                // collectionView.reloadData()
-                                collectionView.selectItems(at: toSelect, scrollPosition: [])
-                                collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: [newIndexPath])
-                                setLoadThumbPriority(ifNeedVisable: true)
-                            }
-                        }
-                        return nil
-                    }
-                }
-            }
-            
-            // 检查按键是否是 "F" 键
-            // Check if key is "F"
-            if characters == "f" && noModifierKey && !isFnPressed {
-                if publicVar.isInLargeView{
-                    largeImageView.actMirrorH()
-                }else{
-                    toggleSidebar()
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 "T" 键
-            // Check if key is "T"
-            if characters == "t" && noModifierKey {
-                toggleOnTop()
-                return nil
-            }
-            
-            // 检查按键是否是 -、-(小键盘) 键
-            // Check if key is -, -(numpad)
-            if characters == "-" && noModifierKey {
-                if publicVar.isInLargeView{
-                    if largeImageView.file.type == .video {
-                        largeImageView.decreaseVolume()
-                    }else{
-                        largeImageView.zoom(direction: -1)
-                    }
-                    return nil
-                }else{
-                    adjustThumbSizeByDirection(direction: -1)
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 +(=)、+(小键盘) 键
-            // Check if key is +(=), +(numpad)
-            if (characters == "=" || characters == "+") && noModifierKey {
-                if publicVar.isInLargeView {
-                    if largeImageView.file.type == .video {
-                        largeImageView.increaseVolume()
-                    }else{
-                        largeImageView.zoom(direction: +1)
-                    }
-                    return nil
-                }else{
-                    adjustThumbSizeByDirection(direction: +1)
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 0、0(小键盘) 键
-            // Check if key is 0, 0(numpad)
-            if characters == "0" && noModifierKey {
-                if publicVar.isInLargeView {
-                    changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: true)
-                    return nil
-                }else{
-                    adjustThumbSizeByDirection(direction: 0)
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 "N" 键
-            // Check if key is "N"
-            if characters == "n" && noModifierKey {
-                // 如果焦点在CollectionView或处于大图模式
-                // If focus is in CollectionView or in large view
-                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder{
-                    handleCopyToDownload()
-                    return nil
-                }
-            }
-            
-            // 检查按键是否是 "M" 键
-            // Check if key is "M"
-            if characters == "m" && noModifierKey {
-                // 如果焦点在CollectionView或处于大图模式
-                // If focus is in CollectionView or in large view
-                if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder{
-                    handleMoveToDownload()
-                    return nil
-                }
-            }
-            
-        }
-        
-        // 处理OCR状态的文本编辑快捷键（Home/End、复制/全选等）
-        // Handle text-editing shortcuts in OCR state (Home/End, copy/select all, etc.)
-        if publicVar.isInLargeView && largeImageView.isInOcrState,
-           handleTextEditingShortcuts(characters: characters, specialKey: specialKey, noModifierKey: noModifierKey, isOnlyShiftPressed: isOnlyShiftPressed, isOnlyCommandPressed: isOnlyCommandPressed) {
-            return nil
-        }
-        
-        return event
-        // return nil
+        return dispatchBoundKey(event) ? nil : event
     }
+
+    // MARK: - Helpers
+
+    /// Debounced: hard-coded contextual keys first, then the user's bindings.
+    private func dispatchBoundKey(_ event: NSEvent) -> Bool {
+        // Held-down keys are rate-limited.
+        guard publicVar.timer.intervalSafe(name: "keyEvent", second: 0.1) else { return false }
+        if !publicVar.isInSearchState && handleContextualKey(event) { return true }
+
+        // Layout-aware tiers (exact, symbol, position); see ShortcutMatching. Only the
+        // first tier with an eligible action runs, so a handler that declines (e.g. tag1
+        // without a selection) passes the key on instead of firing another binding.
+        let tiers = ShortcutStore.shared.candidateTiers(for: ShortcutMatching.Input(event: event))
+        return ShortcutMatching.firstEligibleTier(tiers, where: isEligible).contains(where: dispatch)
+    }
+
+    private func isEligible(_ action: ShortcutAction) -> Bool {
+        let context: ContextScope = publicVar.isInSearchState ? .search
+            : publicVar.isInLargeView ? .viewer : .browser
+        return action.scope.contains(context)
+    }
+
+    private var isInFullScreen: Bool {
+        view.window?.styleMask.contains(.fullScreen) == true
+    }
+
+    private var isShowingVideo: Bool {
+        largeImageView.file.type == .video
+    }
+
+    /// File ops, rating and tags act on the viewed image or the grid selection.
+    private var isLargeViewOrCollectionFocused: Bool {
+        publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder
+    }
+
+    /// 把按键信息打印出来，用于调试不同键盘的键值差异
+    /// Logs raw key info to debug keyCode differences across keyboards.
+    private func logKeyEvent(_ event: NSEvent) {
+        log("Key Event Debug - chord: \(KeyChord(event: event).displayString), keyCode: \(event.keyCode), characters: \(event.characters ?? ""), modifierFlags: \(event.modifierFlags.rawValue)", level: .debug)
+    }
+
+    /// Quick search typing in the file browser. Returns true if consumed.
+    private func handleQuickSearch(_ event: NSEvent) -> Bool {
+        guard !publicVar.isInLargeView else { return false }
+        let characters = (event.charactersIgnoringModifiers ?? "").lowercased()
+        let mods = event.shortcutModifiers
+
+        if mods.isEmpty, characters.count == 1, let c = characters.first, c.isLetter || c.isNumber,
+           quickSearchState || globalVar.useQuickSearch {
+            quickSearch(characters)
+            return true
+        }
+        if mods.isEmpty && event.specialKey == .delete {
+            if quickSearchState { quickSearch("backspace"); return true }
+            if globalVar.useQuickSearch { return true }
+        }
+        if event.keyCode == KeyChord.escKeyCode && quickSearchState {
+            quickSearchText = ""
+            quickSearchState = false
+            coreAreaView.hideInfo(force: true)
+            return true
+        }
+        return false
+    }
+
+    /// Keys whose meaning depends on focus or settings rather than a binding: F2/Return
+    /// rename or open, Esc closing the window, sidebar and grid arrows. Returns true if consumed.
+    private func handleContextualKey(_ event: NSEvent) -> Bool {
+        let navigationKey = event.navigationKey
+        let mods = event.shortcutModifiers
+
+        if navigationKey == .renameOrOpen {
+            let opens = event.specialKey != .f2 && globalVar.isEnterKeyToOpen
+            let action: ShortcutAction = !opens ? .fileRename
+                : publicVar.isInLargeView ? .viewerClose : .viewerOpenFromSelection
+            if dispatch(action) { return true }
+        }
+
+        // "Close Window" in settings: Esc pre-empts the Esc-bound viewerClose / browserDeselect.
+        if event.keyCode == KeyChord.escKeyCode && mods.isEmpty && !globalVar.isEscKeyToGoBack {
+            view.window?.close()
+            return true
+        }
+
+        let isArrow = navigationKey == .browserArrows
+        let isSpace = event.charactersIgnoringModifiers == " "
+        let isEnterToOpen = (event.specialKey == .carriageReturn || event.specialKey == .enter)
+            && globalVar.isEnterKeyToOpen
+        guard (isArrow || isSpace || isEnterToOpen) && mods.isSubset(of: .shift)
+              && !publicVar.isInLargeView else {
+            return false
+        }
+
+        // Sidebar: ↑ ↓ move the selection, ← → / Space / Return toggle expansion.
+        if publicVar.isOutlineViewFirstResponder, let outlineView {
+            let row = outlineView.selectedRow
+            if event.specialKey == .upArrow || event.specialKey == .downArrow {
+                let target = row + (event.specialKey == .upArrow ? -1 : 1)
+                if row >= 0 && target >= 0 && target < outlineView.numberOfRows {
+                    outlineView.selectRowIndexes(IndexSet(integer: target), byExtendingSelection: false)
+                    outlineView.scrollRowToVisible(target)
+                }
+            } else if let item = outlineView.item(atRow: row), outlineView.isExpandable(item) {
+                outlineView.isItemExpanded(item) ? outlineView.collapseItem(item) : outlineView.expandItem(item)
+            }
+            return true
+        }
+
+        // Grid: arrows only. Space / Return fall through to the rebindable `viewerOpenFromSelection`.
+        guard publicVar.isCollectionViewFirstResponder && isArrow,
+              let direction = event.specialKey,
+              let collectionView,
+              let scrollView = collectionView.enclosingScrollView else {
+            return false
+        }
+
+        let selection = collectionView.selectionIndexPaths
+        let target: IndexPath?
+        if selection.isEmpty {
+            // No selection: anchor on the first visible item.
+            let visibleRect = collectionView.visibleRect
+            target = collectionView.indexPathsForVisibleItems()
+                .filter { (collectionView.layoutAttributesForItem(at: $0)?.frame ?? .zero).intersects(visibleRect) }
+                .min { $0.item < $1.item }
+        } else {
+            let forward = direction == .rightArrow || direction == .downArrow
+            // findClosestItem scrolls while searching; restore the offset so the view doesn't jitter.
+            let savedOrigin = scrollView.contentView.bounds.origin
+            target = findClosestItem(currentIndexPath: forward ? selection.max()! : selection.min()!,
+                                     direction: direction)
+            scrollView.contentView.setBoundsOrigin(savedOrigin)
+            scrollView.reflectScrolledClipView(scrollView.contentView)
+            if target != nil && !(isCommandKeyPressed() || isShiftKeyPressed()) {
+                collectionView.deselectAll(nil)
+            }
+        }
+
+        if let target,
+           let toSelect = collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [target]) {
+            collectionView.scrollToItems(at: [target], scrollPosition: .nearestHorizontalEdge)
+            collectionView.selectItems(at: toSelect, scrollPosition: [])
+            collectionView.delegate?.collectionView?(collectionView,
+                                                      didSelectItemsAt: selection.isEmpty ? [target] : toSelect)
+            setLoadThumbPriority(ifNeedVisable: true)
+        }
+        return true
+    }
+
+    /// Home/End (Shift extends the selection) and Cmd+A/C/V/X/Z for the key window's
+    /// text responder. Returns true if consumed.
+    private func handleTextEditingShortcuts(_ event: NSEvent) -> Bool {
+        let responder = NSApp.keyWindow?.firstResponder
+        switch (event.specialKey, event.shortcutModifiers) {
+        case (.home?, []):     responder?.moveToBeginningOfDocument(nil)
+        case (.home?, .shift): responder?.moveToBeginningOfDocumentAndModifySelection(nil)
+        case (.end?, []):      responder?.moveToEndOfDocument(nil)
+        case (.end?, .shift):  responder?.moveToEndOfDocumentAndModifySelection(nil)
+        case (_, .command):
+            // Lowercased so Caps Lock doesn't break the chords.
+            guard let key = event.charactersIgnoringModifiers?.lowercased(),
+                  let selector = Self.textEditingSelectors[key] else { return false }
+            NSApp.sendAction(selector, to: nil, from: nil)
+        default:
+            return false
+        }
+        return true
+    }
+
+    private static let textEditingSelectors: [String: Selector] = [
+        "a": #selector(NSText.selectAll(_:)),
+        "c": #selector(NSText.copy(_:)),
+        "v": #selector(NSText.paste(_:)),
+        "x": #selector(NSText.cut(_:)),
+        "z": Selector(("undo:")),
+    ]
+
+    private enum BrowserScroll { case top, bottom, pageUp, pageDown }
+
+    private func scrollBrowser(_ target: BrowserScroll) {
+        guard let scrollView = collectionView.enclosingScrollView else { return }
+        let origin = scrollView.contentView.bounds.origin
+        let page = scrollView.contentSize.height
+        let bottom = collectionView.bounds.height - page
+        let newOrigin: NSPoint
+        switch target {
+        case .top:      newOrigin = .zero
+        case .bottom:   newOrigin = NSPoint(x: 0, y: bottom)
+        case .pageUp:   newOrigin = NSPoint(x: origin.x, y: max(origin.y - page, 0))
+        case .pageDown: newOrigin = NSPoint(x: origin.x, y: min(origin.y + page, bottom))
+        }
+        scrollView.contentView.scroll(to: newOrigin)
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+        DispatchQueue.main.async { [weak self] in
+            self?.setLoadThumbPriority(ifNeedVisable: true)
+        }
+    }
+
+    // MARK: - Dispatch table
+
+    /// Runs one action. Returns false when its context gate is closed (e.g. a video-only
+    /// key on an image), so the key passes on. The switch stays exhaustive so every
+    /// action needs a handler.
+    func dispatch(_ action: ShortcutAction) -> Bool {
+        let isRTL = view.userInterfaceLayoutDirection == .rightToLeft
+
+        switch action {
+
+        // MARK: Browser nav
+        case .browserDirLeft:       switchDirByDirection(direction: isRTL ? .right : .left, stackDeep: 0)
+        case .browserDirRight:      switchDirByDirection(direction: isRTL ? .left : .right, stackDeep: 0)
+        case .browserDirUp:         switchDirByDirection(direction: .up, stackDeep: 0)
+        case .browserDirDown:       switchDirByDirection(direction: .down, stackDeep: 0)
+        case .browserDirDownRight:  switchDirByDirection(direction: .down_right, stackDeep: 0)
+        case .browserBack:          handleHistoryBack()
+        case .browserForward:       handleHistoryForward()
+        case .browserScrollTop:     scrollBrowser(.top)
+        case .browserScrollBottom:  scrollBrowser(.bottom)
+        case .browserPageUp:        scrollBrowser(.pageUp)
+        case .browserPageDown:      scrollBrowser(.pageDown)
+        case .browserToggleSidebar: toggleSidebar()
+        case .browserDeselect:
+            if publicVar.isCollectionViewFirstResponder { collectionView.deselectAll(nil) }
+
+        // MARK: Viewer nav
+        case .viewerPrev:        isRTL ? nextLargeImage() : previousLargeImage()
+        case .viewerNext:        isRTL ? previousLargeImage() : nextLargeImage()
+        case .viewerLocateFirst: locateLargeImage(direction: -2)
+        case .viewerLocateLast:  locateLargeImage(direction: 2)
+        case .viewerClose:       closeLargeImage(0)
+        case .viewerOpenFromSelection:
+            guard let indexPath = collectionView.selectionIndexPaths.min(),
+                  publicVar.isCollectionViewFirstResponder else { return false }
+            openLargeImage(indexPath)
+
+        // MARK: Viewer ops. Zoom keys adjust the volume on video.
+        case .viewerZoomIn:      isShowingVideo ? largeImageView.increaseVolume() : largeImageView.zoom(direction: +1)
+        case .viewerZoomOut:     isShowingVideo ? largeImageView.decreaseVolume() : largeImageView.zoom(direction: -1)
+        case .viewerZoom100:     largeImageView.zoom100()
+        case .viewerZoomFit:     largeImageView.zoomFit()
+        case .viewerZoomReset:   changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: true)
+        case .viewerRotateLeft:  largeImageView.actRotateL()
+        case .viewerRotateRight: largeImageView.actRotateR()
+        case .viewerMirrorH:     largeImageView.actMirrorH()
+        case .viewerOCR:         largeImageView.actOCR()
+        case .viewerQRCode:      largeImageView.actQRCode()
+        case .viewerGetInfo:     handleGetInfo()
+        case .viewerShowExif:    largeImageView.actShowExif()
+        case .viewerEditMode:
+            guard EDIT_FEATURE_ENABLED else { return false }
+            largeImageView.enterEditMode { [weak self] editedImage in
+                self?.largeImageView.imageView.image = editedImage
+            }
+
+        // MARK: Video. On an image, pause closes the viewer and seek steps through images.
+        case .videoPauseResume: isShowingVideo ? largeImageView.pauseOrResumeVideo() : closeLargeImage(0)
+        case .videoSeekFwd:
+            guard isShowingVideo else { return dispatch(.viewerNext) }
+            largeImageView.seekVideo(direction: isRTL ? -1 : 1)
+        case .videoSeekBack:
+            guard isShowingVideo else { return dispatch(.viewerPrev) }
+            largeImageView.seekVideo(direction: isRTL ? 1 : -1)
+        case .videoSeekFrameFwd where isShowingVideo:     largeImageView.seekVideoByFrame(direction: isRTL ? -1 : 1)
+        case .videoSeekFrameBack where isShowingVideo:    largeImageView.seekVideoByFrame(direction: isRTL ? 1 : -1)
+        case .videoSetA where isShowingVideo:             largeImageView.specifyABPlayPositionA()
+        case .videoSetB where isShowingVideo:             largeImageView.specifyABPlayPositionB()
+        case .videoABPlay where isShowingVideo:           largeImageView.actABPlay()
+        case .videoSequentialPlay where isShowingVideo:   largeImageView.actSequentialPlay()
+        case .videoRememberPosition where isShowingVideo: largeImageView.actRememberPlayPosition()
+        case .videoSeekFrameFwd, .videoSeekFrameBack, .videoSetA, .videoSetB, .videoABPlay,
+             .videoSequentialPlay, .videoRememberPosition:
+            return false
+
+        // MARK: Window. Resizing is skipped in full screen.
+        case .windowMaximize where !isInFullScreen:     adjustWindowMaximize()
+        case .windowSuitable where !isInFullScreen:     adjustWindowSuitable()
+        case .windowImageActual where !isInFullScreen:  adjustWindowImageActual()
+        case .windowImageCurrent where !isInFullScreen: adjustWindowImageCurrent()
+        case .windowCenter where !isInFullScreen:       adjustWindowToCenter()
+        case .windowMaximize, .windowSuitable, .windowImageActual, .windowImageCurrent, .windowCenter:
+            return false
+        case .windowToggleFullscreen:       view.window?.toggleFullScreen(nil)
+        case .windowToggleOnTop:            toggleOnTop()
+        case .windowRefresh:                handleUserRefresh()
+        case .windowNew:                    _ = (NSApp.delegate as? AppDelegate)?.createNewWindow()
+        case .windowNewTab:                 NSApp.sendAction(#selector(AppDelegate.fileNewTab(_:)), to: nil, from: nil)
+        case .windowClose, .windowCloseTab: view.window?.performClose(nil)
+        case .windowReopenClosedTab:        handleReopenClosedTabs()
+        case .quitApp:                      NSApp.terminate(nil)
+
+        // MARK: File ops. The viewed image or grid selection first, then the sidebar.
+        case .fileRename:
+            if isLargeViewOrCollectionFocused {
+                _ = handleRename(urls: publicVar.selectedUrls())
+            } else if publicVar.isOutlineViewFirstResponder {
+                outlineView.actRename(isByKeyboard: true)
+            } else {
+                return false
+            }
+        case .fileDelete, .fileDeleteNoPrompt:
+            let isShowPrompt = action == .fileDelete
+            if isLargeViewOrCollectionFocused {
+                _ = handleDelete(isShowPrompt: isShowPrompt)
+            } else if publicVar.isOutlineViewFirstResponder {
+                outlineView.actDelete(isByKeyboard: true, isShowPrompt: isShowPrompt)
+            } else {
+                return false
+            }
+        case .fileGetInfo:
+            if publicVar.isOutlineViewFirstResponder {
+                outlineView.actGetInfo(isByKeyboard: true)
+            } else if publicVar.isCollectionViewFirstResponder {
+                handleGetInfo()
+            } else {
+                return false
+            }
+        case .fileNewFolder: _ = handleNewFolder()
+        case .fileCopyToDownload where isLargeViewOrCollectionFocused: handleCopyToDownload()
+        case .fileMoveToDownload where isLargeViewOrCollectionFocused: handleMoveToDownload()
+        case .fileCopyToDownload, .fileMoveToDownload: return false
+
+        // MARK: Thumb size
+        case .thumbSizeUp:    adjustThumbSizeByDirection(direction: +1)
+        case .thumbSizeDown:  adjustThumbSizeByDirection(direction: -1)
+        case .thumbSizeReset: adjustThumbSizeByDirection(direction: 0)
+
+        // MARK: View mode
+        case .viewModeJustified: switchToJustifiedView()
+        case .viewModeWaterfall: switchToWaterfallView()
+        case .viewModeGrid:      switchToGridView()
+        case .viewModeDetail:    switchToDetailView()
+
+        // MARK: Visibility toggles
+        case .toggleHiddenFiles:             toggleIsShowHiddenFile()
+        case .toggleImageFiles:              toggleIsShowImageFile()
+        case .toggleRawFiles:                toggleIsShowRawFile()
+        case .toggleVideoFiles:              toggleIsShowVideoFile()
+        case .toggleAllFiles:                toggleIsShowAllTypeFile()
+        case .toggleShowFinderTagsAndRating: toggleLargeImageViewShowTagsAndRating()
+        case .toggleRawUseEmbeddedThumb:     toggleRawUseEmbeddedThumb()
+        case .toggleAutoPlayVideo:           toggleAutoPlayVisibleVideo()
+
+        // MARK: Viewer behavior
+        case .lockRotation:      toggleLockRotation()
+        case .lockZoom:          toggleLockZoom()
+        case .lockMirror:        toggleLockMirror()
+        case .activatePanScroll: togglePanWhenZoomed()
+
+        // MARK: Rating and tags act on the viewed image or the grid selection.
+        case .rating0, .rating1, .rating2, .rating3, .rating4, .rating5:
+            guard isLargeViewOrCollectionFocused else { return false }
+            handleRating(rating: action.slot!)
+        case .tag1, .tag2, .tag3, .tag4, .tag5, .tag6, .tag7, .tag8, .tag9:
+            guard isLargeViewOrCollectionFocused, action.slot! <= FinderTag.all.count else { return false }
+            handleToggleFinderTag(FinderTag.all[action.slot! - 1].name)
+
+        // MARK: Profiles
+        case .profileUse1, .profileUse2, .profileUse3, .profileUse4, .profileUse5,
+             .profileUse6, .profileUse7, .profileUse8, .profileUse9:
+            useCustomProfile(String(action.slot!))
+        case .profileSave1, .profileSave2, .profileSave3, .profileSave4, .profileSave5,
+             .profileSave6, .profileSave7, .profileSave8, .profileSave9:
+            setCustomProfileTo(String(action.slot!))
+
+        // MARK: Search
+        case .searchToggleOverlay:         toggleSearchOverlay()
+        case .searchToggleRecursive:       toggleRecursiveMode()
+        case .searchToggleRecursiveFolder: toggleRecursiveContainFolder()
+
+        // MARK: Quick search
+        case .quickSearchActivate:
+            guard !quickSearchState, !globalVar.useQuickSearch else { return false }
+            quickSearch("backspace")
+        }
+        return true
+    }
+}
+
+private extension NSEvent {
+    /// ⌘⌥⌃⇧ held for this key. Fn is ignored: macOS sets it on arrows, Home/End and F-keys.
+    var shortcutModifiers: Modifiers { Modifiers(modifierFlags).subtracting(.function) }
+
+    var navigationKey: NavigationKey? { NavigationKey(keyCode: keyCode, modifiers: Modifiers(modifierFlags)) }
 }
