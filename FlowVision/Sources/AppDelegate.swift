@@ -65,6 +65,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
         log("Start applicationWillFinishLaunching")
         // Start applicationWillFinishLaunching
+
+        // Load user shortcut bindings before any window opens.
+        ShortcutStore.shared.load()
         
         func generateRoundedArrayDeprecated() -> [Int] {
             var result: [Int] = []
@@ -282,6 +285,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 //            FFmpegKitWrapper.shared.loadFFmpegKitIfNeeded()
 //        }
         
+        NSApp.mainMenu?.syncShortcutKeyEquivalents()
+        NotificationCenter.default.addObserver(forName: .shortcutsChanged, object: nil, queue: .main) { _ in
+            NSApp.mainMenu?.syncShortcutKeyEquivalents()
+        }
+
         log("End applicationDidFinishLaunching")
         // End applicationDidFinishLaunching
     }
