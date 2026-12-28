@@ -13,6 +13,8 @@ class CustomOutlineViewManager: NSObject {
     weak var outlineView: NSOutlineView?
     
     private var adjustColumnWidthWorkItem: DispatchWorkItem?
+    private let expandedItemsKey = "dirTreeExpandedItems"
+    private var isRestoring = false
     
     init(fileDB: DatabaseModel, treeViewData: TreeViewModel, outlineView: NSOutlineView) {
         self.fileDB = fileDB
@@ -141,6 +143,7 @@ extension CustomOutlineViewManager: NSOutlineViewDelegate {
     
     func outlineViewItemDidExpand(_ notification: Notification) {
         adjustColumnWidth()
+        saveExpandedItems()
         
         // 重新选中之前选中的项
         // Re-select previously selected item
@@ -166,6 +169,38 @@ extension CustomOutlineViewManager: NSOutlineViewDelegate {
     
     func outlineViewItemDidCollapse(_ notification: Notification) {
         adjustColumnWidth()
+        saveExpandedItems()
+    }
+
+    func saveExpandedItems() {
+        guard !globalVar.dirTreeAutoExpand, !isRestoring, let outlineView else { return }
+
+        let paths = (0..<outlineView.numberOfRows).compactMap { row -> String? in
+            guard let item = outlineView.item(atRow: row) as? TreeNode,
+                  outlineView.isItemExpanded(item) else { return nil }
+            return item.fullPath
+        }
+        UserDefaults.standard.set(paths, forKey: expandedItemsKey)
+    }
+
+    func restoreExpandedItems() {
+        guard !globalVar.dirTreeAutoExpand, let outlineView,
+              let paths = UserDefaults.standard.stringArray(forKey: expandedItemsKey) else { return }
+
+        isRestoring = true
+        defer { isRestoring = false }
+
+        // 展开后会插入子节点，每次都要重新读取行数。
+        // Expanding a node inserts child rows, so recheck the row count each time.
+        var remaining = Set(paths)
+        var row = 0
+        while !remaining.isEmpty, row < outlineView.numberOfRows {
+            if let item = outlineView.item(atRow: row) as? TreeNode,
+               remaining.remove(item.fullPath) != nil {
+                outlineView.expandItem(item)
+            }
+            row += 1
+        }
     }
     
     func adjustColumnWidth() {
