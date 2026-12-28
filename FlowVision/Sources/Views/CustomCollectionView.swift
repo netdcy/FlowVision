@@ -11,6 +11,82 @@ class CustomCollectionView: NSCollectionView {
     override func reloadData() {
         (collectionViewLayout as? CachedCollectionViewLayout)?.resetLayoutCache()
         super.reloadData()
+        updateSelectionSummary()
+    }
+
+    // AppKit 通过代码更改选择时不一定触发 delegate 回调。
+    override func selectItems(at indexPaths: Set<IndexPath>, scrollPosition: NSCollectionView.ScrollPosition) {
+        super.selectItems(at: indexPaths, scrollPosition: scrollPosition)
+        updateSelectionSummary()
+    }
+
+    override func deselectItems(at indexPaths: Set<IndexPath>) {
+        super.deselectItems(at: indexPaths)
+        updateSelectionSummary()
+    }
+
+    override func selectAll(_ sender: Any?) {
+        super.selectAll(sender)
+        updateSelectionSummary()
+    }
+
+    override func deselectAll(_ sender: Any?) {
+        super.deselectAll(sender)
+        updateSelectionSummary()
+    }
+
+    private final class SelectionSummary: InfoView {
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+
+    private let selectionSummary = SelectionSummary()
+    private var summaryUpdatePending = false
+
+    func updateSelectionSummary() {
+        // 合并一次选择操作中的多次回调，等列表更新完成并释放文件锁后再统计。
+        guard !summaryUpdatePending else { return }
+        summaryUpdatePending = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            summaryUpdatePending = false
+            let indexes = selectionIndexes
+            guard indexes.count > 1, let pane = getViewController(self), !pane.publicVar.isInLargeView,
+                  let scroll = enclosingScrollView, let parent = scroll.superview else {
+                selectionSummary.isHidden = true
+                return
+            }
+
+            let db = pane.fileDB
+            db.lock()
+            let files = db.db[SortKeyDir(db.curFolder)]?.files
+            db.unlock()
+            guard let files, let last = indexes.last, last < files.count else {
+                selectionSummary.isHidden = true
+                return
+            }
+
+            var bytes: Int?
+            func include(_ file: FileModel) {
+                if !file.isDir, let size = file.fileSize { bytes = (bytes ?? 0) + size }
+            }
+            if indexes.count == files.count {
+                for (_, file) in files { include(file) }
+            } else {
+                for index in indexes { include(files.element(atOffset: index).1) }
+            }
+
+            if selectionSummary.superview == nil {
+                selectionSummary.setupView(fontSize: 12, fontWeight: .medium, cornerRadius: 14, edge: (12, 6))
+                parent.addSubview(selectionSummary, positioned: .above, relativeTo: scroll)
+                NSLayoutConstraint.activate([
+                    selectionSummary.trailingAnchor.constraint(equalTo: scroll.trailingAnchor, constant: -16),
+                    selectionSummary.bottomAnchor.constraint(equalTo: scroll.bottomAnchor, constant: -16),
+                    selectionSummary.widthAnchor.constraint(lessThanOrEqualTo: scroll.widthAnchor, multiplier: 0.9)
+                ])
+            }
+            let size = bytes.map { "  ·  " + readableFileSize($0) } ?? ""
+            selectionSummary.showInfo(text: "\(indexes.count) / \(files.count)" + size, timeOut: .infinity, duration: 0)
+        }
     }
 
     private var mouseDownLocation: NSPoint? = nil

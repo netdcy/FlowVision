@@ -42,6 +42,7 @@ class CustomCollectionViewManager: NSObject, NSCollectionViewDataSource, NSColle
     }
     
     func collectionView(_ collectionView: NSCollectionView, didSelectItemsAt indexPaths: Set<IndexPath>) {
+        (collectionView as? CustomCollectionView)?.updateSelectionSummary()
         // guard let viewController = getViewController(collectionView) else { return }
         // for indexPath in indexPaths{
             // 注意：下面这句当item不在视野内时为nil
@@ -58,6 +59,7 @@ class CustomCollectionViewManager: NSObject, NSCollectionViewDataSource, NSColle
     }
     
     func collectionView(_ collectionView: NSCollectionView, didDeselectItemsAt indexPaths: Set<IndexPath>) {
+        (collectionView as? CustomCollectionView)?.updateSelectionSummary()
         // guard let viewController = getViewController(collectionView) else { return }
         // for indexPath in indexPaths {
             // 注意：下面这句当item不在视野内时为nil
