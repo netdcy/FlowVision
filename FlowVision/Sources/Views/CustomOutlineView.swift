@@ -9,28 +9,40 @@ import Cocoa
 final class SidebarScrollView: NSScrollView {
     static let outlineBackground = NSColor(named: "OutlineViewBgColor") ?? .controlBackgroundColor
 
-    // 两条常驻滚动条交汇处由系统单独绘制，统一为目录树底色。
-    // Match the system corner between two legacy scrollers to the outline.
-    private let corner: NSBox = {
+    private let leftGap = makeGapView()
+    private let rightGap = makeGapView()
+
+    private static func makeGapView() -> NSBox {
         let box = NSBox()
         box.boxType = .custom
         box.borderWidth = 0
         box.titlePosition = .noTitle
-        box.fillColor = SidebarScrollView.outlineBackground
+        box.fillColor = outlineBackground
         return box
-    }()
+    }
 
     override func tile() {
         super.tile()
         guard scrollerStyle == .legacy,
-              let vertical = verticalScroller, !vertical.isHidden,
               let horizontal = horizontalScroller, !horizontal.isHidden else {
-            corner.removeFromSuperview()
+            leftGap.removeFromSuperview()
+            rightGap.removeFromSuperview()
             return
         }
-        corner.frame = NSRect(x: vertical.frame.minX, y: horizontal.frame.minY,
-                              width: vertical.frame.width, height: horizontal.frame.height)
-        if corner.superview == nil { addSubview(corner) }
+
+        // 填充窗口圆角和滚动条交汇处的留白，保留系统的滚动条布局。
+        // Fill the gaps at the window corner and scroller junction without moving the scroller.
+        let frame = horizontal.frame
+        func fillGap(_ box: NSBox, from minX: CGFloat, to maxX: CGFloat) {
+            guard maxX > minX else {
+                box.removeFromSuperview()
+                return
+            }
+            box.frame = NSRect(x: minX, y: frame.minY, width: maxX - minX, height: frame.height)
+            if box.superview == nil { addSubview(box) }
+        }
+        fillGap(leftGap, from: bounds.minX, to: frame.minX)
+        fillGap(rightGap, from: frame.maxX, to: bounds.maxX)
     }
 }
 
@@ -38,14 +50,33 @@ final class SidebarScroller: NSScroller {
     override class var isCompatibleWithOverlayScrollers: Bool { true }
     override var isOpaque: Bool { false }
 
+    override var scrollerStyle: NSScroller.Style {
+        didSet { updateBackground() }
+    }
+
     private var isHovered = false {
         didSet { needsDisplay = true }
     }
 
     override func awakeFromNib() {
         super.awakeFromNib()
+        updateBackground()
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
                                        owner: self, userInfo: nil))
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateBackground()
+    }
+
+    // AppKit 可能裁剪轨道绘制区域，用整个滚动条的背景层铺满常驻滚动条。
+    // AppKit may clip the slot, so color the full backing layer for legacy scrollers.
+    private func updateBackground() {
+        guard let layer else { return }
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer.backgroundColor = scrollerStyle == .legacy ? SidebarScrollView.outlineBackground.cgColor : nil
+        }
     }
 
     override func mouseEntered(with event: NSEvent) {
@@ -58,14 +89,7 @@ final class SidebarScroller: NSScroller {
         isHovered = false
     }
 
-    // 覆盖式滚动条不绘制轨道，常驻滚动条的预留空间与目录树同色。
-    // Leave the overlay track transparent and blend the legacy strip into the outline.
-    override func drawKnobSlot(in slotRect: NSRect, highlight flag: Bool) {
-        if scrollerStyle == .legacy {
-            SidebarScrollView.outlineBackground.setFill()
-            bounds.fill()
-        }
-    }
+    override func drawKnobSlot(in slotRect: NSRect, highlight flag: Bool) {}
 
     override func drawKnob() {
         // 系统已在两端预留 1 或 2 pt，仅在绘制时补足到 5 pt，保留原有拖动范围。
