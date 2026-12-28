@@ -8,7 +8,6 @@ import Cocoa
 class WindowController: NSWindowController, NSWindowDelegate {
     
     var pathShortenStore = ""
-    var windowFrameBeforeFullScreen: NSRect?
     var cursorHideTimer: Timer?
     var favoritesPopover: NSPopover?
 
@@ -174,13 +173,11 @@ class WindowController: NSWindowController, NSWindowDelegate {
         viewController.toggleOnTop()
     }
 
-    // 在窗口将要进入全屏模式时执行
-    // Execute when window is about to enter full screen mode
-    func windowWillEnterFullScreen(_ notification: Notification) {
-        guard let window = self.window else { return }
-        // 保存当前窗口大小
-        // Save current window size
-        windowFrameBeforeFullScreen = window.frame
+    // 全屏时由 AppKit 将工具栏和标签栏一起收起，避免单独切换工具栏导致标签栏跳动。
+    // Let AppKit slide the toolbar and tabs together without relaying out the tab strip.
+    func window(_ window: NSWindow, willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions) -> NSApplication.PresentationOptions {
+        guard !globalVar.autoHideToolbar else { return proposedOptions }
+        return proposedOptions.union(.autoHideToolbar)
     }
     
     // 在窗口已经进入全屏模式时执行
@@ -191,11 +188,6 @@ class WindowController: NSWindowController, NSWindowDelegate {
         // 启动延迟隐藏光标的定时器
         // Start timer to delay hiding cursor
         scheduleCursorHide()
-
-        if !globalVar.autoHideToolbar {
-            window?.titlebarAppearsTransparent = true
-            window?.toolbar?.isVisible = false
-        }
 
         if viewController.publicVar.isInLargeView {
             if viewController.largeImageView.file.type == .image {
@@ -216,16 +208,6 @@ class WindowController: NSWindowController, NSWindowDelegate {
         cancelCursorHideTimer()
         NSCursor.unhide()
 
-        if !globalVar.autoHideToolbar {
-            if window?.toolbar?.isVisible == false {
-                window?.titlebarAppearsTransparent = false
-                window?.toolbar?.isVisible = true
-                if let frame = windowFrameBeforeFullScreen {
-                    window?.setFrame(frame, display: true)
-                }
-            }
-        }
-        
         if viewController.publicVar.isInLargeView {
             if viewController.largeImageView.file.type == .image {
                 viewController.changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: false)
@@ -249,8 +231,6 @@ class WindowController: NSWindowController, NSWindowDelegate {
     
     override func mouseMoved(with event: NSEvent) {
         guard let window = window else { return }
-        guard let toolbar = window.toolbar else { return }
-        guard let viewController = mainViewController else {return}
         let location = event.locationInWindow
         
         // 在全屏模式下，鼠标移动时显示光标并重置隐藏定时器
@@ -266,20 +246,6 @@ class WindowController: NSWindowController, NSWindowDelegate {
                 showTitleBar()
             } else if !window.styleMask.contains(.fullScreen) || (location.y < window.frame.height - 60) {
                 hideTitleBar()
-            }
-        }else{
-            if location.y > window.frame.height - 10, NSMouseInRect(NSEvent.mouseLocation, window.frame, false) {
-                if toolbar.isVisible == false {
-                    window.titlebarAppearsTransparent = false
-                    toolbar.isVisible = true
-                    viewController.largeImageView.determineBlackBg()
-                }
-            } else if window.styleMask.contains(.fullScreen) && (location.y < window.frame.height - 30) {
-                if toolbar.isVisible == true {
-                    window.titlebarAppearsTransparent = true
-                    toolbar.isVisible = false
-                    viewController.largeImageView.determineBlackBg()
-                }
             }
         }
     }
