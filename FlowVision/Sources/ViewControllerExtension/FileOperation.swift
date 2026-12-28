@@ -1052,14 +1052,20 @@ extension ViewController {
                     if let scriptObject = NSAppleScript(source: script) {
                         scriptObject.executeAndReturnError(&error)
                         if let error = error, let errorCode = error[NSAppleScript.errorNumber] as? Int, errorCode == -1743 {
-                            // AppleScript 无权限，回退到 NSWorkspace.shared.recycle
-                            NSWorkspace.shared.recycle(urlsToDelete, completionHandler: { (newURLs, error) in
-                                if let error = error {
-                                    log("Failed to delete: \(error)", level: .error)
-                                } else {
-                                    log("File moved to trash")
+                            // AppleScript 无权限，回退到同步的 FileManager.trashItem
+                            var trashError: Error?
+                            for url in urlsToDelete {
+                                do {
+                                    try fileManager.trashItem(at: url, resultingItemURL: nil)
+                                } catch {
+                                    trashError = error
                                 }
-                            })
+                            }
+                            if let error = trashError {
+                                log("Failed to delete: \(error)", level: .error)
+                            } else {
+                                log("File moved to trash")
+                            }
                         } else if let error = error {
                             log("Failed to delete: \(error)", level: .error)
                         } else {
