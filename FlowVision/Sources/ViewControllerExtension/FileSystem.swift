@@ -613,41 +613,45 @@ extension ViewController {
             for ele in dirModel.files{
                 ele.1.ver = dirModel.ver
                 ele.1.canBeCalcued = false
-                let fileURL = URL(string: ele.1.path)!
-                let isNotFalseTsVideoFile = isNotFalseTsVideoFile(fileURL)
-                if !ele.1.isDir{
-                    ele.1.ext=fileURL.pathExtension.lowercased()
-                    if ele.1.isAlias {
-                        ele.1.type = .other
-                        if let resolved = try? URL(resolvingAliasFileAt: fileURL) {
-                            ele.1.aliasActualExt = resolved.pathExtension.lowercased()
-                            if globalVar.HandledImageAndRawExtensions.contains(ele.1.aliasActualExt) {
-                                ele.1.aliasActualType = .image
-                            } else if globalVar.HandledVideoExtensions.contains(ele.1.aliasActualExt) && isNotFalseTsVideoFile {
-                                ele.1.aliasActualType = .video
+                if !dryRun || ele.1.type == .notSet {
+                    let fileURL = URL(string: ele.1.path)!
+                    let isNotFalseTsVideoFile = isNotFalseTsVideoFile(fileURL)
+                    if !ele.1.isDir{
+                        ele.1.ext=fileURL.pathExtension.lowercased()
+                        if ele.1.isAlias {
+                            ele.1.type = .other
+                            if let resolved = try? URL(resolvingAliasFileAt: fileURL) {
+                                ele.1.aliasActualExt = resolved.pathExtension.lowercased()
+                                if globalVar.HandledImageAndRawExtensions.contains(ele.1.aliasActualExt) {
+                                    ele.1.aliasActualType = .image
+                                } else if globalVar.HandledVideoExtensions.contains(ele.1.aliasActualExt) && isNotFalseTsVideoFile {
+                                    ele.1.aliasActualType = .video
+                                } else {
+                                    ele.1.aliasActualType = .other
+                                }
                             } else {
                                 ele.1.aliasActualType = .other
+                                ele.1.aliasActualExt = ""
                             }
-                        } else {
-                            ele.1.aliasActualType = .other
-                            ele.1.aliasActualExt = ""
+                        } else if globalVar.HandledImageAndRawExtensions.contains(ele.1.ext) {
+                            ele.1.type = .image
+                        }else if globalVar.HandledVideoExtensions.contains(ele.1.ext) && isNotFalseTsVideoFile {
+                            ele.1.type = .video
+                        }else{
+                            ele.1.type = .other
                         }
-                    } else if globalVar.HandledImageAndRawExtensions.contains(ele.1.ext) {
-                        ele.1.type = .image
-                        ele.1.idInImage = idInImage
-                        ele.1.idInImageAndVideo = idInImageAndVideo
-                        idInImage += 1
-                        idInImageAndVideo += 1
-                    }else if globalVar.HandledVideoExtensions.contains(ele.1.ext) && isNotFalseTsVideoFile {
-                        ele.1.type = .video
-                        ele.1.idInImageAndVideo = idInImageAndVideo
-                        idInImageAndVideo += 1
                     }else{
-                        ele.1.type = .other
+                        ele.1.type = .folder
+                        ele.1.aliasActualType = .folder
                     }
-                }else{
-                    ele.1.type = .folder
-                    ele.1.aliasActualType = .folder
+                }
+                if ele.1.type == .image {
+                    ele.1.idInImage = idInImage
+                    idInImage += 1
+                }
+                if ele.1.type == .image || ele.1.type == .video {
+                    ele.1.idInImageAndVideo = idInImageAndVideo
+                    idInImageAndVideo += 1
                 }
                 ele.1.id = id
                 id += 1
