@@ -449,13 +449,7 @@ extension ViewController {
             }
         }
         
-        // 好像没必要排序
-        // Seems no need to sort
-        var filesInFolder = filesUrlInFolder.map{$0.absoluteString}
-        let fileCount=filesInFolder.count
-        for folder in subFolders {
-            filesInFolder.append(folder.absoluteString+"_FolderMark")
-        }
+        let fileCount = filesUrlInFolder.count
         
         // 标记当前节点
         // Mark current node
@@ -507,29 +501,6 @@ extension ViewController {
             }
         }
         
-        
-        // 排序传递性断言
-        // Sort transitivity assertion
-        //            var testList=[SortKey]()
-        //            for filePath in filesInFolder{
-        //                let fileSortKey:SortKey
-        //                // fileSortKey=SortKeyDir(filePath)
-        //                if filePath.hasSuffix("_FolderMark") {
-        //                    fileSortKey=SortKeyDir(String(filePath.dropLast("_FolderMark".count)),isDir: true)
-        //                }else{
-        //                    fileSortKey=SortKeyDir(filePath)
-        //                }
-        //                testList.append(fileSortKey)
-        //                // log(filePath)
-        //            }
-        //            testList.sort()
-        //            for (i, _) in testList.enumerated() {
-        //                for (j,_) in testList.enumerated() where j > i {
-        //                    assert(testList[i] <= testList[j], "Sort order \(i) and \(j) is incorrect \(testList[i].path.removingPercentEncoding!) and \(testList[j].path.removingPercentEncoding!)")
-        //                }
-        //            }
-        
-        
         // 处理当前节点，注意检查skip，否则向上时会清空
         // Process current node, note check skip, otherwise will clear when going up
         fileDB.lock()
@@ -537,17 +508,16 @@ extension ViewController {
             let folderpath = folderURL.absoluteString
             let dirModel = fileDB.db[SortKeyDir(folderpath)]!
             let propertySet = Set(properties)
-            // log(filesInFolder.count)
-            for (i,filePath) in filesInFolder.enumerated(){
-                var fileSortKey:SortKeyFile
-                let isDir: Bool
-                if filePath.hasSuffix("_FolderMark") {
-                    fileSortKey = SortKeyFile(String(filePath.dropLast("_FolderMark".count)), isDir: true, isInSameDir: isInSameDir, sortType: publicVar.profile.sortType, isSortFolderFirst: publicVar.profile.isSortFolderFirst, isSortUseFullPath: publicVar.profile.isSortUseFullPath, randomSeed: publicVar.randomSeed)
-                    isDir = true
-                }else{
-                    fileSortKey = SortKeyFile(filePath, isInSameDir: isInSameDir, sortType: publicVar.profile.sortType, isSortFolderFirst: publicVar.profile.isSortFolderFirst, isSortUseFullPath: publicVar.profile.isSortUseFullPath, randomSeed: publicVar.randomSeed)
-                    isDir = false
-                }
+            // 目录（含指向目录的替身）排在文件之后，路径始终取自原始 URL。
+            // Directories and directory aliases follow files. Keep each original URL intact.
+            for i in 0..<(fileCount + subFolders.count) {
+                let isDir = i >= fileCount
+                let url = isDir ? subFolders[i - fileCount] : filesUrlInFolder[i]
+                let fileSortKey = SortKeyFile(
+                    url.absoluteString, isDir: isDir, isInSameDir: isInSameDir,
+                    sortType: publicVar.profile.sortType, isSortFolderFirst: publicVar.profile.isSortFolderFirst,
+                    isSortUseFullPath: publicVar.profile.isSortUseFullPath, randomSeed: publicVar.randomSeed
+                )
                 // 读取文件大小日期
                 // Read file size and dates
                 var isAlias: Bool = false
@@ -558,66 +528,30 @@ extension ViewController {
                 var doNotActualRead = false
                 var finderTags: [String] = []
                 var isHiddenFile = false
-                do{
-                    // 文件在前i个，目录在后面
-                    // Files in first i items, directories after
-                    if i < fileCount {
-                        let resourceValues = try filesUrlInFolder[i].resourceValues(forKeys: propertySet)
-                        if let tmp = resourceValues.isAliasFile {
-                            isAlias=tmp
-                        }
-                        if let tmp = resourceValues.fileSize {
-                            fileSize=tmp
-                            fileSortKey.size=tmp
-                        }
-                        if let tmp = resourceValues.creationDate {
-                            createDate=tmp
-                            fileSortKey.createDate=tmp
-                        }
-                        if let tmp = resourceValues.contentModificationDate {
-                            modDate=tmp
-                            fileSortKey.modDate=tmp
-                        }
-                        if let tmp = resourceValues.addedToDirectoryDate {
-                            addDate=tmp
-                            fileSortKey.addDate=tmp
-                        }
-                        doNotActualRead = cloudScan.shouldSkipContentRead(at: filesUrlInFolder[i], resourceValues: resourceValues)
-                        isHiddenFile = resourceValues.isHidden ?? false
-                        let tags = (try? filesUrlInFolder[i].resourceValues(forKeys: [.tagNamesKey]))?.tagNames ?? []
-                        finderTags = tags
-                        // finderTags = resourceValues.tagNames ?? []
-                    // 目录
-                    // Directory
-                    }else{
-                        let resourceValues = try subFolders[i-fileCount].resourceValues(forKeys: propertySet)
-                        if let tmp = resourceValues.isAliasFile {
-                            isAlias=tmp
-                        }
-                        if let tmp = resourceValues.fileSize {
-                            fileSize=tmp
-                            fileSortKey.size=tmp
-                        }
-                        if let tmp = resourceValues.creationDate {
-                            createDate=tmp
-                            fileSortKey.createDate=tmp
-                        }
-                        if let tmp = resourceValues.contentModificationDate {
-                            modDate=tmp
-                            fileSortKey.modDate=tmp
-                        }
-                        if let tmp = resourceValues.addedToDirectoryDate {
-                            addDate=tmp
-                            fileSortKey.addDate=tmp
-                        }
-                        // 子目录及目录替身独立判断自身/目标，不能沿用父目录的跳过策略。
-                        doNotActualRead = cloudScan.shouldSkipContentRead(at: subFolders[i-fileCount], resourceValues: resourceValues)
-                        isHiddenFile = resourceValues.isHidden ?? false
-                        let tags = (try? subFolders[i-fileCount].resourceValues(forKeys: [.tagNamesKey]))?.tagNames ?? []
-                        finderTags = tags
-                        // finderTags = resourceValues.tagNames ?? []
+                do {
+                    let resourceValues = try url.resourceValues(forKeys: propertySet)
+                    isAlias = resourceValues.isAliasFile ?? false
+                    if let size = resourceValues.fileSize {
+                        fileSize = size
+                        fileSortKey.size = size
                     }
-                }catch{
+                    if let date = resourceValues.creationDate {
+                        createDate = date
+                        fileSortKey.createDate = date
+                    }
+                    if let date = resourceValues.contentModificationDate {
+                        modDate = date
+                        fileSortKey.modDate = date
+                    }
+                    if let date = resourceValues.addedToDirectoryDate {
+                        addDate = date
+                        fileSortKey.addDate = date
+                    }
+                    // 子目录及目录替身独立判断自身/目标，不能沿用父目录的跳过策略。
+                    doNotActualRead = cloudScan.shouldSkipContentRead(at: url, resourceValues: resourceValues)
+                    isHiddenFile = resourceValues.isHidden ?? false
+                    finderTags = (try? url.resourceValues(forKeys: [.tagNamesKey]))?.tagNames ?? []
+                } catch {
                     doNotActualRead = true
                     log("Error reading properties.")
                 }
