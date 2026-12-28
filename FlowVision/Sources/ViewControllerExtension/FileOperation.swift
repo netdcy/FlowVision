@@ -1081,6 +1081,13 @@ extension ViewController {
                 
                 EnhancedIndex.handleFilesDeleted(urlsToDelete.map { $0.path })
 
+                if urlsToDelete.count == urls.count,
+                   removeDeletedFilesFromCurrentFolder(urlsToDelete, folder: curFolder) {
+                    publicVar.fileChangedCount = 0
+                    refreshCollectionView(dryRun: true, needStopAutoScroll: false, needLoadThumbPriority: true)
+                    return true
+                }
+
                 // 文件更改计数
                 // File change count
                 publicVar.fileChangedCount += 1
@@ -1109,6 +1116,38 @@ extension ViewController {
         }
     }
     
+    private func removeDeletedFilesFromCurrentFolder(_ urls: [URL], folder: String) -> Bool {
+        // 只在整批文件都确认已删除时更新列表，保留无法访问或仍存在的条目。
+        // Only update the list when every path is confirmed missing, including the link itself.
+        for url in urls {
+            var info = stat()
+            guard lstat(url.path, &info) != 0 && errno == ENOENT else { return false }
+        }
+
+        let paths = Set(urls.map(\.absoluteString))
+        fileDB.lock()
+        defer { fileDB.unlock() }
+        guard fileDB.curFolder == folder, let dir = fileDB.db[SortKeyDir(folder)] else { return false }
+
+        // 使用原排序键，删除文件夹或列表不匹配时沿用原刷新逻辑。
+        // Use the original sort keys. Fall back for folders or an incomplete match.
+        let removed = dir.files.filter { paths.contains($0.1.path) && !$0.1.isDir }
+        guard removed.count == paths.count else { return false }
+
+        for (key, file) in removed {
+            dir.files.removeValue(forKey: key)
+            if file.isAlias { continue }
+            if file.type == .image { dir.imageCount -= 1 }
+            if file.type == .video { dir.videoCount -= 1 }
+            if publicVar.isShowAllTypeFile || file.type == .image || file.type == .video {
+                dir.searchCount -= 1
+            }
+        }
+        dir.fileCount -= removed.count
+        dirURLCache.removeAll { paths.contains($0.absoluteString) }
+        return true
+    }
+
     enum ReplaceDialogUserChoice {
         case replace
         case replaceAll
