@@ -487,7 +487,7 @@ extension ViewController {
             sharedMergeState.updateIndex()
             publicVar.isInFileOperation = false
             if !successfulDestURLs.isEmpty {
-                triggerFinderSound()
+                FileOperationSound.transfer.play()
                 publicVar.filesForLocateAfterChange = successfulDestURLs
                 publicVar.filesForLocateAfterChangeTime = .now()
                 var ifRefresh = true
@@ -776,7 +776,7 @@ extension ViewController {
             sharedMergeState.updateIndex()
             publicVar.isInFileOperation = false
             if !successfulDestURLs.isEmpty {
-                triggerFinderSound()
+                FileOperationSound.transfer.play()
                 publicVar.filesForLocateAfterChange = successfulDestURLs
                 publicVar.filesForLocateAfterChangeTime = .now()
                 // 移动完成后清空通用剪贴板，防止再次粘贴时操作已不存在的源文件
@@ -1054,12 +1054,17 @@ extension ViewController {
                         if let error = error, let errorCode = error[NSAppleScript.errorNumber] as? Int, errorCode == -1743 {
                             // AppleScript 无权限，回退到同步的 FileManager.trashItem
                             var trashError: Error?
+                            var didTrashItem = false
                             for url in urlsToDelete {
                                 do {
                                     try fileManager.trashItem(at: url, resultingItemURL: nil)
+                                    didTrashItem = true
                                 } catch {
                                     trashError = error
                                 }
+                            }
+                            if didTrashItem {
+                                FileOperationSound.trash.play()
                             }
                             if let error = trashError {
                                 log("Failed to delete: \(error)", level: .error)

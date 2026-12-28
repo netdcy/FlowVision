@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E34A60EF0DC84DD499C8B52E /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = E34A60EF0DC84DD499C8B52D /* Sounds */; };
 		F70368E82BF609F300155F36 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F70368E72BF609F300155F36 /* Localizable.xcstrings */; };
 		F70F9FC12BAFE7B300C50CDD /* Common.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70F9FC02BAFE7B300C50CDD /* Common.swift */; };
 		F70F9FC32BAFE85D00C50CDD /* CustomCollectionViewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70F9FC22BAFE85D00C50CDD /* CustomCollectionViewManager.swift */; };
@@ -118,6 +119,7 @@
 
 /* Begin PBXFileReference section */
 		E00E13C3056A4910B242187C /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		E34A60EF0DC84DD499C8B52D /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Sounds; sourceTree = "<group>"; };
 		F70368E72BF609F300155F36 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		F70F9FC02BAFE7B300C50CDD /* Common.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
 		F70F9FC22BAFE85D00C50CDD /* CustomCollectionViewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCollectionViewManager.swift; sourceTree = "<group>"; };
@@ -268,6 +270,7 @@
 			isa = PBXGroup;
 			children = (
 				F7A075572BA1D717009C47A6 /* Assets.xcassets */,
+				E34A60EF0DC84DD499C8B52D /* Sounds */,
 				F70368E72BF609F300155F36 /* Localizable.xcstrings */,
 				F7E65E342C09C7F100ACC4C0 /* icon.png */,
 				F7A075592BA1D717009C47A6 /* Main.storyboard */,
@@ -466,6 +469,7 @@
 				F74636402C4FF9A30086E920 /* GeneralSettingsViewController.xib in Resources */,
 				F7790ED82BA5FB6A00406D35 /* CustomCollectionViewItem.xib in Resources */,
 				F7A075582BA1D717009C47A6 /* Assets.xcassets in Resources */,
+				E34A60EF0DC84DD499C8B52E /* Sounds in Resources */,
 				F72B1E742F713D570056B19F /* TaggingSettingsViewController.xib in Resources */,
 				F70368E82BF609F300155F36 /* Localizable.xcstrings in Resources */,
 				F7A0755B2BA1D717009C47A6 /* Main.storyboard in Resources */,

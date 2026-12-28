@@ -5,6 +5,7 @@
 
 import Foundation
 import Cocoa
+import AudioToolbox
 
 // 每次列表构建或目录缩略图搜索单独创建；仅在所属串行扫描中使用，不跨刷新缓存。
 // Create one context per serial scan; never retain it in a model or global cache.
@@ -821,60 +822,16 @@ func captureSnapshot(of view: NSView) -> NSView? {
     return snapshotView
 }
 
-func triggerFinderSound() {
-    let fileManager = FileManager.default
-    
-    do {
-        // 获取应用支持目录路径
-        // Get application support directory path
-        let appSupportDirectory = try fileManager.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        )
-        
-        // 创建应用专用目录
-        // Create application-specific directory
-        let appDirectory = appSupportDirectory.appendingPathComponent("FlowVision", isDirectory: true)
-        if !fileManager.fileExists(atPath: appDirectory.path) {
-            try fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true, attributes: nil)
+enum FileOperationSound: String {
+    case transfer, trash
+
+    func play() {
+        guard let url = Bundle.main.url(forResource: rawValue, withExtension: "aif", subdirectory: "Sounds") else { return }
+        var soundID: SystemSoundID = 0
+        guard AudioServicesCreateSystemSoundID(url as CFURL, &soundID) == noErr else { return }
+        AudioServicesPlaySystemSoundWithCompletion(soundID) { [soundID] in
+            AudioServicesDisposeSystemSoundID(soundID)
         }
-        
-        // 创建临时文件路径
-        // Create temporary file path
-        let tempFilePath = appDirectory.appendingPathComponent("TempFileForSound.txt")
-        
-        // 创建临时文件
-        // Create temporary file
-        if !fileManager.fileExists(atPath: tempFilePath.path) {
-            fileManager.createFile(atPath: tempFilePath.path, contents: nil, attributes: nil)
-        }
-        
-        // 使用 AppleScript 移动文件以触发 Finder 提示音
-        // Use AppleScript to move file to trigger Finder sound
-        let script = """
-        tell application "Finder"
-            try
-                set tempFile to POSIX file "\(tempFilePath.path)" as alias
-                -- 移动文件到自身位置以触发提示音
-                -- Move file to its own location to trigger sound
-                move tempFile to container of tempFile
-            end try
-        end tell
-        """
-        
-        // 执行 AppleScript
-        // Execute AppleScript
-        var error: NSDictionary?
-        if let scriptObject = NSAppleScript(source: script) {
-            scriptObject.executeAndReturnError(&error)
-            if let error = error {
-                log("AppleScript Error: \(error)")
-            }
-        }
-    } catch {
-        log("Error setting up directories: \(error)")
     }
 }
 
