@@ -268,7 +268,7 @@ class WindowController: NSWindowController, NSWindowDelegate {
                 hideTitleBar()
             }
         }else{
-            if location.y > window.frame.height - 10 {
+            if location.y > window.frame.height - 10, NSMouseInRect(NSEvent.mouseLocation, window.frame, false) {
                 if toolbar.isVisible == false {
                     window.titlebarAppearsTransparent = false
                     toolbar.isVisible = true
