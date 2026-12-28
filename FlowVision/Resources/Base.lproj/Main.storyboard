@@ -1073,7 +1073,7 @@ Gw
                                 <rect key="frame" x="0.0" y="0.0" width="1280" height="720"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
-                                    <splitView fixedFrame="YES" arrangesAllSubviews="NO" dividerStyle="paneSplitter" vertical="YES" translatesAutoresizingMaskIntoConstraints="NO" id="w1O-va-xrK" customClass="CustomSplitView" customModule="FlowVision" customModuleProvider="target">
+                                    <splitView fixedFrame="YES" arrangesAllSubviews="NO" dividerStyle="thin" vertical="YES" translatesAutoresizingMaskIntoConstraints="NO" id="w1O-va-xrK" customClass="CustomSplitView" customModule="FlowVision" customModuleProvider="target">
                                         <rect key="frame" x="0.0" y="0.0" width="1280" height="720"/>
                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                         <subviews>
@@ -1081,7 +1081,7 @@ Gw
                                                 <rect key="frame" x="0.0" y="0.0" width="279" height="720"/>
                                                 <autoresizingMask key="autoresizingMask"/>
                                                 <subviews>
-                                                    <scrollView fixedFrame="YES" borderType="none" autohidesScrollers="YES" horizontalLineScroll="28" horizontalPageScroll="10" verticalLineScroll="28" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="M7J-0g-BMV">
+                                                    <scrollView fixedFrame="YES" borderType="none" autohidesScrollers="YES" horizontalLineScroll="28" horizontalPageScroll="10" verticalLineScroll="28" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="M7J-0g-BMV" customClass="SidebarScrollView" customModule="FlowVision" customModuleProvider="target">
                                                         <rect key="frame" x="0.0" y="0.0" width="279" height="720"/>
                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                         <clipView key="contentView" drawsBackground="NO" id="eGU-7a-G6h">
@@ -1138,11 +1138,11 @@ Gw
                                                             </subviews>
                                                             <color key="backgroundColor" name="alternatingContentBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                         </clipView>
-                                                        <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="VEW-hP-9bP">
+                                                        <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="VEW-hP-9bP" customClass="SidebarScroller" customModule="FlowVision" customModuleProvider="target">
                                                             <rect key="frame" x="1" y="349" width="181" height="15"/>
                                                             <autoresizingMask key="autoresizingMask"/>
                                                         </scroller>
-                                                        <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="FON-A5-Soi">
+                                                        <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="FON-A5-Soi" customClass="SidebarScroller" customModule="FlowVision" customModuleProvider="target">
                                                             <rect key="frame" x="224" y="17" width="15" height="102"/>
                                                             <autoresizingMask key="autoresizingMask"/>
                                                         </scroller>

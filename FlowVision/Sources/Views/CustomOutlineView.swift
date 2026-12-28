@@ -6,6 +6,89 @@
 import Foundation
 import Cocoa
 
+final class SidebarScrollView: NSScrollView {
+    static let outlineBackground = NSColor(named: "OutlineViewBgColor") ?? .controlBackgroundColor
+
+    // 两条常驻滚动条交汇处由系统单独绘制，统一为目录树底色。
+    // Match the system corner between two legacy scrollers to the outline.
+    private let corner: NSBox = {
+        let box = NSBox()
+        box.boxType = .custom
+        box.borderWidth = 0
+        box.titlePosition = .noTitle
+        box.fillColor = SidebarScrollView.outlineBackground
+        return box
+    }()
+
+    override func tile() {
+        super.tile()
+        guard scrollerStyle == .legacy,
+              let vertical = verticalScroller, !vertical.isHidden,
+              let horizontal = horizontalScroller, !horizontal.isHidden else {
+            corner.removeFromSuperview()
+            return
+        }
+        corner.frame = NSRect(x: vertical.frame.minX, y: horizontal.frame.minY,
+                              width: vertical.frame.width, height: horizontal.frame.height)
+        if corner.superview == nil { addSubview(corner) }
+    }
+}
+
+final class SidebarScroller: NSScroller {
+    override class var isCompatibleWithOverlayScrollers: Bool { true }
+    override var isOpaque: Bool { false }
+
+    private var isHovered = false {
+        didSet { needsDisplay = true }
+    }
+
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+                                       owner: self, userInfo: nil))
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        isHovered = true
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        isHovered = false
+    }
+
+    // 覆盖式滚动条不绘制轨道，常驻滚动条的预留空间与目录树同色。
+    // Leave the overlay track transparent and blend the legacy strip into the outline.
+    override func drawKnobSlot(in slotRect: NSRect, highlight flag: Bool) {
+        if scrollerStyle == .legacy {
+            SidebarScrollView.outlineBackground.setFill()
+            bounds.fill()
+        }
+    }
+
+    override func drawKnob() {
+        // 系统已在两端预留 1 或 2 pt，仅在绘制时补足到 5 pt，保留原有拖动范围。
+        // Bring AppKit's 1 or 2 pt end gaps to 5 pt without changing the drag target.
+        let endInset: CGFloat = scrollerStyle == .overlay ? 4 : 3
+        let isVertical = bounds.height > bounds.width
+        var knob = rect(for: .knob).insetBy(dx: isVertical ? 0 : endInset,
+                                            dy: isVertical ? endInset : 0)
+        guard !knob.isEmpty else { return }
+        let width: CGFloat = isHovered ? 6 : 6 // 悬停宽度 : 常态宽度
+        if isVertical {
+            knob.origin.x = (bounds.midX - width / 2).rounded()
+            knob.size.width = width
+        } else {
+            knob.origin.y = (bounds.midY - width / 2).rounded()
+            knob.size.height = width
+        }
+        let alpha: CGFloat = isHovered || NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast ? 0.5 : 0.28
+        NSColor.labelColor.withAlphaComponent(alpha).setFill()
+        NSBezierPath(roundedRect: knob, xRadius: width / 2, yRadius: width / 2).fill()
+    }
+}
+
 class CustomOutlineView: NSOutlineView, NSMenuDelegate {
     
     var curRightClickedPath = ""
