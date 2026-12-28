@@ -231,10 +231,10 @@ extension ViewController {
     // 自动隐藏工具栏的热区位于整个窗口顶部，而不是每个窗格顶部
     // The auto-hidden toolbar hot zone is at the top of the window, not each pane
     func isPointInAutoHiddenToolbar(_ locationInWindow: NSPoint) -> Bool {
-        guard globalVar.autoHideToolbar, let window = view.window else { return false }
+        guard globalVar.autoHideToolbar, let window = view.window, !window.styleMask.contains(.fullScreen) else { return false }
         // 与WindowController.mouseMoved中的工具栏显示阈值保持一致
         // Match the toolbar reveal threshold in WindowController.mouseMoved
-        return locationInWindow.y > window.frame.height - 40
+        return locationInWindow.y > window.frame.height - WindowController.toolbarRevealHeight
     }
 
     // MARK: - 分屏命令

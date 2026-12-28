@@ -13,6 +13,12 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
     private var rightClickedURL: URL?
     private weak var dragHighlightedCell: NSPathComponentCell?
 
+    // 全屏时 AppKit 可能将路径栏放在独立的工具栏窗口中。
+    // AppKit may host the path control in a separate toolbar window in full screen.
+    private var activePane: ViewController? {
+        (target as? WindowController)?.mainViewController
+    }
+
     override func awakeFromNib() {
         super.awakeFromNib()
         // 注册接受文件URL拖拽（仅作为拖拽目标，不支持拖拽出）
@@ -107,7 +113,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
         } else {
             // 最后一个路径项的myUrl为nil，使用当前文件夹路径
             // Last path item has nil myUrl, use current folder path
-            guard let vc = self.window?.flowViewController else { return false }
+            guard let vc = activePane else { return false }
             vc.fileDB.lock()
             let curFolder = vc.fileDB.curFolder
             vc.fileDB.unlock()
@@ -194,7 +200,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
 
     @objc private func actOpen() {
         guard let url = rightClickedURL else { return }
-        guard let vc = self.window?.flowViewController else { return }
+        guard let vc = activePane else { return }
         if vc.publicVar.isInLargeView {
             vc.closeLargeImage(0)
         }
@@ -223,7 +229,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
 
     @objc private func actGetInfo() {
         guard let url = rightClickedURL else { return }
-        guard let vc = self.window?.flowViewController else { return }
+        guard let vc = activePane else { return }
         vc.handleGetInfo([url])
     }
 
@@ -233,7 +239,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
         pasteboard.clearContents()
         pasteboard.writeObjects([url as NSURL])
         globalVar.isCutMode = false
-        self.window?.flowViewController?.clearCutItemsDimEffect()
+        activePane?.clearCutItemsDimEffect()
     }
 
     @objc private func actCopyPath() {
@@ -267,7 +273,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
         }
         // 最后一个路径项的myUrl为nil，使用当前文件夹路径
         // Last path item has nil myUrl, use current folder path
-        guard let vc = self.window?.flowViewController else { return nil }
+        guard let vc = activePane else { return nil }
         vc.fileDB.lock()
         let curFolder = vc.fileDB.curFolder
         vc.fileDB.unlock()
@@ -331,7 +337,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
         defer { updateDragHighlight(for: nil) }
 
         guard let (_, targetUrl) = componentCellAndURL(for: sender) else { return false }
-        guard let viewController = self.window?.flowViewController else { return false }
+        guard let viewController = activePane else { return false }
 
         let pasteboard = sender.draggingPasteboard
 
@@ -350,7 +356,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
         // 同窗口内拖拽时弹出确认对话框防止误操作
         // Show confirmation when dragging within the same window to prevent mistakes
         if let sourceView = sender.draggingSource as? NSView,
-           sourceView.window == self.window,
+           sourceView.window == viewController.view.window,
            let data = pasteboard.data(forType: .fileURL),
            let sourceUrl = URL(dataRepresentation: data, relativeTo: nil) {
             let sourceName = sourceUrl.lastPathComponent

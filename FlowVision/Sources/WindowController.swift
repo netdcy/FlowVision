@@ -6,6 +6,7 @@
 import Cocoa
 
 class WindowController: NSWindowController, NSWindowDelegate {
+    static let toolbarRevealHeight: CGFloat = 40
     
     var pathShortenStore = ""
     var cursorHideTimer: Timer?
@@ -176,8 +177,13 @@ class WindowController: NSWindowController, NSWindowDelegate {
     // 全屏时由 AppKit 将工具栏和标签栏一起收起，避免单独切换工具栏导致标签栏跳动。
     // Let AppKit slide the toolbar and tabs together without relaying out the tab strip.
     func window(_ window: NSWindow, willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions) -> NSApplication.PresentationOptions {
-        guard !globalVar.autoHideToolbar else { return proposedOptions }
         return proposedOptions.union(.autoHideToolbar)
+    }
+
+    func windowWillEnterFullScreen(_ notification: Notification) {
+        if globalVar.autoHideToolbar {
+            showTitleBar()
+        }
     }
     
     // 在窗口已经进入全屏模式时执行
@@ -202,6 +208,10 @@ class WindowController: NSWindowController, NSWindowDelegate {
     // Execute when window has exited full screen mode
     func windowDidExitFullScreen(_ notification: Notification) {
         guard let viewController = mainViewController else {return}
+
+        if globalVar.autoHideToolbar {
+            hideTitleBar()
+        }
         
         // 取消光标隐藏定时器并显示光标
         // Cancel cursor hide timer and show cursor
@@ -238,13 +248,14 @@ class WindowController: NSWindowController, NSWindowDelegate {
         if window.styleMask.contains(.fullScreen) {
             NSCursor.unhide()
             scheduleCursorHide()
+            return
         }
         
         if globalVar.autoHideToolbar {
-            if location.y > window.frame.height - 40 && location.y <= window.frame.height,
+            if location.y > window.frame.height - Self.toolbarRevealHeight && location.y <= window.frame.height,
                location.x >= 0 && location.x <= window.frame.width {
                 showTitleBar()
-            } else if !window.styleMask.contains(.fullScreen) || (location.y < window.frame.height - 60) {
+            } else {
                 hideTitleBar()
             }
         }
